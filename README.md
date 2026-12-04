@@ -207,3 +207,7 @@ Create, edit, import, rename, delete, and export text-based files in a project w
 
 ## AI Coding Agent foundation
 Project chats can include a lightweight file-structure summary and selected file contents as context. When an assistant returns a valid JSON patch envelope (`{"changes":[{"name":"file.ext","content":"complete file content"}]}`), Oddbean shows a **Review as patch** action that stages the proposal in Project Files. Review proposed content before applying; changes are never written automatically. A single local undo snapshot is available for the most recent applied patch.
+
+
+## AI response → Code Lab
+When an assistant response includes at least two labeled HTML, CSS, or JavaScript code blocks, use **Open in Code Lab** beneath the message to load those blocks into the matching editors. The response is staged as an unsaved draft: it does not overwrite Project Files or run automatically. Review the code, choose **Run** to preview it in the sandbox, and choose **Save draft** only when you want to keep it on this device.
