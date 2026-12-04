@@ -72,7 +72,7 @@ Watch answers stream in as they are generated, then read completed replies with 
 
 ### ◉ A place to build
 
-Open Code Lab to edit HTML, CSS, and JavaScript with a live preview in an isolated browser sandbox.
+Open Code Lab to edit HTML, CSS, and JavaScript with a live preview in an isolated browser sandbox, save drafts per project, and send the current code to your connected AI for help.
 
 </td>
 </tr>
@@ -110,7 +110,7 @@ OpenAI-compatible services can differ in model discovery, streaming, and support
 
 ## ⌁ Make something in Code Lab
 
-Code Lab is a lightweight, local playground for HTML, CSS, and JavaScript. Edit each file, run a live preview, and save the draft in your current browser. The preview runs in a sandboxed iframe separated from the main Oddbean app.
+Code Lab is a lightweight, local playground for HTML, CSS, and JavaScript. Edit each file, run a live preview, and save drafts separately for each project in your current browser. Use **Ask AI** to send the current code to your configured model for suggestions or rewritten code. AI responses still need to be reviewed and pasted into the editor; this is not yet an autonomous file-editing agent. The preview runs in a sandboxed iframe separated from the main Oddbean app.
 
 Code Lab is an early foundation for vibecoding — it is not yet a full IDE. It does not currently include a terminal, package installation, Git integration, cloud project storage, or an autonomous agent that edits a project for you.
 
