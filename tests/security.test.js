@@ -103,3 +103,27 @@ test("rejects malformed and unsupported attachments", () => {
     { type: "file", mimeType: "application/pdf", data: "JVBERi0xLjQ=" }
   ] }], "openai"));
 });
+
+
+test("rejects malformed base64 and MIME type spoofing", () => {
+  for (const part of [
+    { type: "image", mimeType: "application/pdf", data: "JVBERi0xLjQ=" },
+    { type: "file", mimeType: "image/png", data: "iVBORw0KGgo=" },
+    { type: "image", mimeType: "image/png", data: "a===" },
+    { type: "image", mimeType: "image/png", data: "" },
+    { type: "image", mimeType: "image/png", data: "abc" }
+  ]) {
+    assert.throws(() => validateMessages([{ role: "user", content: [part] }], "gemini"));
+  }
+});
+
+test("limits attachments per message and validates supported PDF providers", () => {
+  const image = { type: "image", mimeType: "image/png", data: "iVBORw0KGgo=" };
+  assert.throws(() => validateMessages([{ role: "user", content: [image, image, image, image, image, image] }], "gemini"));
+  assert.doesNotThrow(() => validateMessages([{ role: "user", content: [
+    { type: "file", mimeType: "application/pdf", data: "JVBERi0xLjQ=" }
+  ] }], "gemini"));
+  assert.doesNotThrow(() => validateMessages([{ role: "user", content: [
+    { type: "file", mimeType: "application/pdf", data: "JVBERi0xLjQ=" }
+  ] }], "anthropic"));
+});
