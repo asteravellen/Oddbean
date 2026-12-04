@@ -60,7 +60,7 @@ let compareAvailableModels=[];
 function renderComparePicker(){
  const root=$("#compareModelPicker");root.replaceChildren();
  if(!compareAvailableModels.length){const p=document.createElement("p");p.className="compare-picker-empty";p.textContent="Belum ada daftar model. Buka Settings, masukkan API key, lalu tekan Load models.";root.append(p);return}
- const selected=new Set($("#compareModelsInput").value.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean));
+ const selected=new Set($("#compareModelsInput").value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean));
  compareAvailableModels.forEach(model=>{
   const id=typeof model==="string"?model:model.id;if(!id)return;
   const label=document.createElement("label");label.className="compare-model-choice";
@@ -89,7 +89,7 @@ $("#compareRunBtn").onclick=compareModels;
 async function compareModels(){
  if(busy)return;
  const promptText=$("#comparePromptInput").value.trim();
- const modelIds=[...new Set($("#compareModelsInput").value.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean))];
+ const modelIds=[...new Set($("#compareModelsInput").value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))];
  if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Provider belum dikonfigurasi.");return}
  if(!promptText){$("#compareStatus").textContent="Tulis prompt terlebih dahulu.";return}
  if(modelIds.length<2||modelIds.length>3){$("#compareStatus").textContent="Masukkan 2 atau 3 model ID yang berbeda.";return}
