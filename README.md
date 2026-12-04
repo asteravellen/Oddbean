@@ -181,9 +181,34 @@ The privacy document is a template, not legal advice or a claim of compliance wi
 | [License & asset audit](docs/LICENSE-AUDIT.md) | Dependency, branding, and asset notes |
 | [Audit status](docs/AUDIT-STATUS.md) | Current engineering review and release checklist |
 
+## ✦ Project status
+
+Oddbean is an independent project in active development. The core experience is being refined, while production readiness work continues.
+
+| Focus | Status |
+|---|---|
+| Core chat, providers, and workspace | Implemented; ongoing refinement |
+| Backend validation and regression checks | Implemented; continued review |
+| Operational rate limiting and SSRF hardening | Still required |
+| Full browser QA and production verification | Still required |
+| Privacy, licensing, and release review | Still required |
+
+See the [latest audit status](docs/AUDIT-STATUS.md) before treating any deployment as production-ready.
+
+## ◇ Build with Oddbean
+
+Have an idea, found a bug, or want to improve the experience? Start here:
+
+- **Found a bug?** [Open an issue](https://github.com/asteravellen/Oddbean/issues) with steps to reproduce it.
+- **Have a feature idea?** [Start a discussion in Issues](https://github.com/asteravellen/Oddbean/issues) and describe the problem it would solve.
+- **Want to contribute code?** Fork the repository, work on a focused change, and open a pull request with a clear summary and test notes.
+- **Want to follow development?** [Watch the repository](https://github.com/asteravellen/Oddbean) for updates.
+
+Please avoid posting API keys, access tokens, private conversations, or other sensitive information in public issues.
+
 ## 🌱 Help the bean grow
 
-Found the project interesting? A ⭐ helps other curious builders find Oddbean.
+If Oddbean feels useful or interesting, a ⭐ helps more builders discover the project.
 
 <div align="center">
 
@@ -195,15 +220,17 @@ Found the project interesting? A ⭐ helps other curious builders find Oddbean.
 
 <a href="https://github.com/asteravellen/Oddbean/stargazers"><strong>★ STAR ODDbean</strong></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="https://github.com/asteravellen/Oddbean/issues"><strong>REPORT AN ISSUE</strong></a>
+<a href="https://github.com/asteravellen/Oddbean/issues"><strong>✳ SHARE FEEDBACK</strong></a>
+&nbsp;&nbsp;·&nbsp;&nbsp;
+<a href="docs/README.md"><strong>⌘ EXPLORE DOCS</strong></a>
 
 <br /><br />
 
-<sub>Made with curiosity and a little green.</sub>
+<sub>Independent project · Built with curiosity and a little green.</sub>
 
 <br /><br />
 
-<sub>Oddbean is an independent project and is not affiliated with OpenAI, Anthropic, Google, or other AI providers. Provider names are used only to describe compatibility.</sub>
+<sub>Oddbean is not affiliated with OpenAI, Anthropic, Google, or other AI providers. Provider names are used only to describe compatibility.</sub>
 
 <br />
 
