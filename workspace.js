@@ -13,8 +13,20 @@
     catch { return false; }
   };
   let projects = safeRead(PROJECTS_KEY, []);
+  if (!Array.isArray(projects)) projects = [];
+  projects = projects.filter(project => project && typeof project.id === "string").map(project => ({
+    id: project.id,
+    name: String(project.name || "Untitled project").slice(0, 60),
+    description: String(project.description || "").slice(0, 180),
+    instructions: String(project.instructions || "").slice(0, 5000),
+    createdAt: Number(project.createdAt) || Date.now()
+  }));
   let prompts = safeRead(PROMPTS_KEY, []);
-  let activeId = localStorage.getItem(ACTIVE_KEY) || "";
+  if (!Array.isArray(prompts)) prompts = [];
+  prompts = prompts.filter(item => item && typeof item.id === "string" && typeof item.body === "string")
+    .map(item => ({ id: item.id, name: String(item.name || "Untitled prompt").slice(0, 50), body: item.body.slice(0, 12000), createdAt: Number(item.createdAt) || Date.now() }));
+  let activeId = "";
+  try { activeId = localStorage.getItem(ACTIVE_KEY) || ""; } catch {}
   const getActiveProject = () => projects.find(project => project.id === activeId) || null;
   const setActive = (id) => {
     activeId = projects.some(project => project.id === id) ? id : "";
@@ -75,9 +87,13 @@
         if (nextName === null || !nextName.trim()) return;
         const nextDescription = window.prompt("Deskripsi project:", project.description || "") ;
         if (nextDescription === null) return;
+        const previous = { name: project.name, description: project.description };
         project.name = nextName.trim().slice(0, 60);
         project.description = nextDescription.trim().slice(0, 180);
-        safeWrite(PROJECTS_KEY, projects);
+        if (!safeWrite(PROJECTS_KEY, projects)) {
+          Object.assign(project, previous);
+          alert("Penyimpanan browser penuh. Perubahan project belum tersimpan.");
+        }
         renderProjectSelect(); renderProjects();
       });
       const remove = document.createElement("button");
@@ -85,8 +101,14 @@
       remove.textContent = "Delete";
       remove.addEventListener("click", () => {
         if (!window.confirm("Hapus project ini? Chat yang sudah ada tidak ikut dihapus.")) return;
+        const previousProjects = projects;
         projects = projects.filter(item => item.id !== project.id);
-        safeWrite(PROJECTS_KEY, projects);
+        if (!safeWrite(PROJECTS_KEY, projects)) {
+          projects = previousProjects;
+          alert("Penyimpanan browser penuh. Project belum dihapus.");
+          renderProjectSelect(); renderProjects();
+          return;
+        }
         if (activeId === project.id) setActive("");
         else { renderProjectSelect(); renderProjects(); }
       });
