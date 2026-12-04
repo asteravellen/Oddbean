@@ -2,15 +2,13 @@
 
 <img src="https://raw.githubusercontent.com/asteravellen/Oddbean/main/assets/readme-banner.svg" width="100%" alt="Oddbean — One space. Many minds." />
 
-<img src="https://raw.githubusercontent.com/asteravellen/Oddbean/main/public/mascot.svg" width="150" alt="Oddbean's original green bean mascot" />
-
 # Oddbean
 
 ### One space. Many minds.
 
-**Your AI workspace for thinking, creating, and building.**
+**A focused workspace for AI-powered thinking, creating, and building.**
 
-Chat with AI. Compare models. Organize projects. Turn ideas into code.
+Bring your own provider. Switch models. Keep project context organized. Explore ideas in a browser-based code workspace.
 
 <br />
 
@@ -28,7 +26,7 @@ Chat with AI. Compare models. Organize projects. Turn ideas into code.
 
 <br />
 
-<sub>INDEPENDENT PROJECT · MULTI-PROVIDER · SELF-HOSTABLE · IN DEVELOPMENT</sub>
+<sub>INDEPENDENT PROJECT&nbsp; · &nbsp;MULTI-PROVIDER&nbsp; · &nbsp;SELF-HOSTABLE&nbsp; · &nbsp;IN DEVELOPMENT</sub>
 
 </div>
 
@@ -36,11 +34,13 @@ Chat with AI. Compare models. Organize projects. Turn ideas into code.
 
 ## ✳ Meet Oddbean
 
-Oddbean brings your AI workflow into one place. Connect supported providers, choose your model, keep project context close, and experiment with code — all inside one workspace.
+Oddbean brings the everyday parts of an AI workflow into one workspace: conversations, model comparisons, project context, reusable prompts, and a lightweight place to experiment with front-end code.
 
-> **One workspace. Your choice of AI. Room to create.**
+> **Less tab-hopping. More room to think, build, and iterate.**
 
-## The workspace, at a glance
+[Explore the live interface](https://oddbean.vercel.app) · [Read the self-hosting guide](docs/SELF-HOSTING.md) · [Review security notes](docs/SECURITY.md)
+
+## What you can do
 
 |  | Workspace | What you can do |
 |:--:|---|---|
@@ -52,7 +52,7 @@ Oddbean brings your AI workflow into one place. Connect supported providers, cho
 | ⬡ | **Patch Review** | Preview, validate, and approve AI-proposed file changes. |
 | ✧ | **Prompt Library** | Keep reusable prompts close to your workflow. |
 
-## Bring your own AI
+## Connect the AI providers you choose
 
 Connect supported APIs:
 
@@ -62,7 +62,7 @@ Connect supported APIs:
 
 Model availability depends on the provider and selected model. Oddbean does not include AI credits; provider pricing and usage limits still apply.
 
-## From zero to your own workspace
+## Get your own instance
 
 ```text
 Deploy your instance
@@ -76,7 +76,7 @@ Chat · Compare · Create
 
 Start with the **[self-hosting guide](docs/SELF-HOSTING.md)**.
 
-## Your keys. Your deployment. Clear boundaries.
+## Built around your own deployment
 
 Oddbean is designed for **one owner per self-hosted deployment** — not as a shared public API-key proxy.
 
@@ -87,13 +87,13 @@ Oddbean is designed for **one owner per self-hosted deployment** — not as a sh
 
 Only use an instance you operate or trust. The owner instance linked above is access-protected and is not a public shared service.
 
-## What it is — and what it isn't
+## Current scope
 
 Oddbean is in active development. Code Lab is a sandboxed browser preview, **not a full IDE**: it has no terminal, package installation, Git integration, or autonomous agent that edits projects for you.
 
 AI-proposed changes must be reviewed, validated, and explicitly applied. Check important code before using it.
 
-## Explore the docs
+## Documentation
 
 | Guide | Purpose |
 |---|---|
