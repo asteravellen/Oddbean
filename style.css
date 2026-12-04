@@ -277,3 +277,21 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 }
 @media(max-width:390px){.model-pill{max-width:52vw}.model-pill b{max-width:29vw}.workspace-select{max-width:94px}.tool span{display:none}.welcome h1{font-size:35px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Multi-model comparison workspace */
+.compare-launch{display:flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #3b5039;border-radius:10px;background:#17231a;color:#c9e9b2;font:750 10px Manrope,sans-serif;white-space:nowrap}
+.compare-launch:hover{border-color:#86b65c;background:#223321}
+.compare-modal{width:min(900px,94vw);max-height:90vh;overflow:auto}
+.compare-modal .setting-field{display:grid;gap:7px;margin:12px 0}
+.compare-modal textarea{width:100%;resize:vertical;border:1px solid #2c3b30;border-radius:10px;background:#0c130e;color:#e8f0e5;padding:11px 12px;font:12px Manrope,sans-serif;outline:none}
+.compare-modal textarea:focus{border-color:#789e52;box-shadow:0 0 0 3px #b7f36b13}
+.compare-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0}
+.compare-actions span{flex:1;color:#9cac98;font-size:10px}
+.compare-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.compare-card{min-width:0;border:1px solid #304032;border-radius:13px;background:#0c140e;overflow:hidden}
+.compare-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-bottom:1px solid #29372b;background:#152018}
+.compare-card-head b{min-width:0;overflow-wrap:anywhere;color:#dcebd7;font-size:11px}
+.compare-card-head span{flex:none;color:#a7c987;font-size:9px}
+.compare-card-body{max-height:430px;overflow:auto;padding:13px;color:#c7d3c4;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.compare-card-body pre{max-width:100%;overflow:auto}.compare-card-body p{color:inherit;font-size:inherit}
+@media(max-width:760px){.compare-launch{padding:8px}.compare-launch span{display:none}.compare-results{grid-template-columns:1fr}.compare-card-body{max-height:360px}}
