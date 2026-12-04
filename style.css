@@ -130,3 +130,13 @@ body{background:var(--paper);color:var(--ink)}
 .project-file-row .project-file-item{flex:1;min-width:0}
 .project-file-context{display:flex;align-items:center;gap:3px;padding:5px;color:#77776b;font-size:9px;font-weight:700}
 .project-file-context input{accent-color:#718c32;width:13px;height:13px}
+
+/* AI patch review */
+.patch-review{margin:14px 0;padding:13px;border:1px solid #dfe4d2;border-radius:13px;background:#f5f6ee}
+.patch-review[hidden]{display:none}
+.patch-review-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+.patch-review-head b{font-size:12px;color:#526b23}
+.patch-review-head span{font-size:10px;color:#89877b}
+#projectPatchInput{display:block;width:100%;min-height:125px;resize:vertical;border:1px solid #deded2;border-radius:9px;padding:11px;background:#fffefa;color:#35372d;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+#projectPatchDiff{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:9px;background:#292d23;color:#e9eddf;font:10px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+#projectPatchApply:disabled{opacity:.45;cursor:not-allowed}
