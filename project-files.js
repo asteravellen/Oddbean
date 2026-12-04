@@ -222,7 +222,39 @@
   $("#projectPatchApply")?.addEventListener("click", applyPatch);
   $("#projectPatchUndo")?.addEventListener("click", undoPatch);
 
+  function canStagePatch(raw) {
+    try {
+      let payload;
+      const source = String(raw || "").trim();
+      try { payload = JSON.parse(source); }
+      catch {
+        const fence = String.fromCharCode(96).repeat(3);
+        const match = source.match(new RegExp(fence + "(?:json)?\\s*([\\s\\S]*?)" + fence));
+        if (!match) return false;
+        payload = JSON.parse(match[1]);
+      }
+      return !!payload && Array.isArray(payload.changes) && payload.changes.length > 0;
+    } catch { return false; }
+  }
+  function stagePatch(raw, expectedProjectId) {
+    const actualProjectId = activeProject()?.id || "";
+    if ((expectedProjectId || "") !== actualProjectId) { setStatus("Chat ini terhubung ke project lain. Aktifkan project yang sesuai dulu."); return false; }
+    loadProject();
+    const panel = $("#projectPatchReview"), input = $("#projectPatchInput");
+    if (!panel || !input || !canStagePatch(raw)) return false;
+    panel.hidden = false; input.value = String(raw || ""); previewPatch();
+    $("#overlay")?.classList.add("show"); $("#projectFilesModal")?.classList.add("show");
+    return true;
+  }
   window.OddbeanProjectFiles = {
+    canStagePatch,
+    stagePatch,
+    getStructure(projectId) {
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(keyFor(projectId)) || "[]"); } catch {}
+      if (!Array.isArray(saved) || !saved.length) return "No project files yet.";
+      return saved.slice(0, 40).map(file => "- " + String(file.name || "unnamed") + " (" + String(file.content || "").length + " chars)").join("\\n");
+    },
     getContext(projectId) {
       if (!projectId) return "";
       let saved = [];
