@@ -71,7 +71,7 @@ function renderComparePicker(){
   label.append(check,textWrap);root.append(label);
   check.addEventListener("change",()=>{
    const ids=[...root.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
-   $("#compareModelsInput").value=ids.join("\\n");
+   $("#compareModelsInput").value=ids.join("\n");
    root.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.disabled=!input.checked&&ids.length>=3});
   });
  });
@@ -83,7 +83,7 @@ $("#comparePickerToggle").onclick=async()=>{
 };
 $("#compareModelsInput").addEventListener("input",()=>{if(!$("#compareModelPicker").hidden)renderComparePicker()});
 
-$("#compareOpenBtn").onclick=()=>{if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Atur provider dan model dulu.");openSettings();return}$("#compareModelsInput").value=providerConfig.model+"\\n";$("#comparePromptInput").value="";$("#compareResults").replaceChildren();$("#compareModelPicker").hidden=true;renderComparePicker();$("#compareStatus").textContent="Masukkan 2–3 model ID dari provider aktif.";openModal("#compareModal");$("#comparePromptInput").focus()};
+$("#compareOpenBtn").onclick=()=>{if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Atur provider dan model dulu.");openSettings();return}$("#compareModelsInput").value=providerConfig.model+"\n";$("#comparePromptInput").value="";$("#compareResults").replaceChildren();$("#compareModelPicker").hidden=true;renderComparePicker();$("#compareStatus").textContent="Masukkan 2–3 model ID dari provider aktif.";openModal("#compareModal");$("#comparePromptInput").focus()};
 $("#compareStopBtn").onclick=()=>{if(compareController)compareController.abort()};
 $("#compareRunBtn").onclick=compareModels;
 async function compareModels(){
