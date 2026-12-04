@@ -101,7 +101,7 @@ function openAIContent(content) {
 }
 async function chatGemini(config, messages) {
   const { baseUrl, apiKey, model } = config;
-  const system = messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n");
+  const system = messages.filter(m => m.role === "system").map(m => contentText(m.content)).join("\n\n");
   const contents = messages.filter(m => m.role !== "system").map(m => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: geminiParts(m.content)
