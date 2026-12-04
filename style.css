@@ -532,3 +532,14 @@ h1,h2,h3,h4,h5,h6,.brand b,.model-pill b,.modal-head b,.welcome h1,.nav-label,.e
 .message-body pre,.message-body code,.lab-editor textarea,.project-file-editor-wrap textarea,.patch-review pre,.patch-review textarea{font-family:var(--font-code)}
 .message-body code{font-size:.9em}
 button,input,textarea,select{font-synthesis:none}
+
+
+/* Mobile navigation polish */
+@media(max-width:760px){
+  .sidebar{padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+  .sidebar nav.sidebar-nav{flex:0 0 auto;gap:12px}
+  .sidebar .nav-group{min-width:0}
+  .sidebar .nav>span:not(.nav-icon){min-width:0;white-space:nowrap}
+  .sidebar .recents{flex:1 1 auto;min-height:70px;max-height:28dvh;overscroll-behavior:contain}
+  .sidebar .account{margin-top:auto;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+}
