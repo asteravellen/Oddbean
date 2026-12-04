@@ -125,3 +125,8 @@ body{background:var(--paper);color:var(--ink)}
 #projectFileEditor{display:block;width:100%;height:430px;min-height:300px;resize:vertical;border:0;outline:0;padding:17px;background:#282c23;color:#e9eddf;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
 #projectFileEditor:disabled{opacity:.55}
 @media(max-width:760px){.project-files-modal{padding:14px}.project-files-layout{grid-template-columns:1fr;min-height:0}.project-file-list{max-height:150px}.project-file-editor-wrap,#projectFileEditor{min-height:300px;height:300px}.project-files-toolbar button{flex:1}}
+
+.project-file-row{display:flex;align-items:center;gap:5px}
+.project-file-row .project-file-item{flex:1;min-width:0}
+.project-file-context{display:flex;align-items:center;gap:3px;padding:5px;color:#77776b;font-size:9px;font-weight:700}
+.project-file-context input{accent-color:#718c32;width:13px;height:13px}
