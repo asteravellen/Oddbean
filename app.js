@@ -21,7 +21,7 @@ function notify(message){toast.textContent=message;toast.classList.add("show");c
 function persistChats(){try{localStorage.setItem(STORE,JSON.stringify(chats));return true}catch(error){notify("Penyimpanan chat browser penuh atau tidak tersedia. Ekspor chat untuk membuat cadangan.");return false}}
 function persistProvider(){/* API keys remain in memory only; never persist secrets in browser storage. */}
 function openModal(id){$("#sidebar")?.classList.remove("open");$("#overlay").classList.add("show");$(id).classList.add("show")}
-function closeModals(){$("#overlay").classList.remove("show");$("#sidebar")?.classList.remove("open");$(".modal").forEach(m=>m.classList.remove("show"))}
+function closeModals(){$("#overlay").classList.remove("show");$("#sidebar")?.classList.remove("open");$$(".modal").forEach(m=>m.classList.remove("show"))}
 function renderProviderProfiles(){const select=$("#providerProfileSelect");select.innerHTML="";const current=document.createElement("option");current.value="";current.textContent="Current settings";select.append(current);providerProfiles.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.name;select.append(option)});select.value=activeProfileId}
 function fillProviderFields(){$("#apiKeyInput").value=providerConfig.apiKey;$("#baseUrlInput").value=providerConfig.baseUrl;$("#modelIdInput").value=providerConfig.model;$("#protocolInput").value=providerConfig.protocol||"auto"}
 function openSettings(){renderProviderProfiles();fillProviderFields();openModal("#settingsModal")}
