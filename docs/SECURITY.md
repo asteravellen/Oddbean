@@ -48,6 +48,7 @@ This allowlist reduces arbitrary-destination SSRF exposure, but it is not a subs
 - Exact hostname allowlist for official providers; custom hosts require explicit operator approval.
 - Provider redirects are rejected and upstream requests have a timeout.
 - API responses use no-store and nosniff headers; provider error bodies are not returned verbatim.
+- Node's built-in regression tests cover provider host allowlisting, same-origin behavior, and basic message validation; run them with `node --test`.
 - No application-level distributed rate limiter is included. Configure rate limiting at the hosting platform, reverse proxy, or WAF before exposing an instance to the public internet.
 
 These controls are defense-in-depth, not a security certification. Review the implementation and test the deployed environment.
