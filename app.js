@@ -24,7 +24,7 @@ function setSidebarOpen(open){
  const sidebar=$("#sidebar"),overlay=$("#overlay"),trigger=$("#openSide");
  if(!sidebar||!overlay)return;
  sidebar.classList.toggle("open",open);
- overlay.classList.toggle("show",open||$(".modal").some(m=>m.classList.contains("show")));
+ overlay.classList.toggle("show",open||$$(".modal").some(m=>m.classList.contains("show")));
  trigger?.setAttribute("aria-expanded",String(open));
  sidebar.setAttribute("aria-hidden",String(!open&&window.matchMedia("(max-width: 760px)").matches));
  if(open)$("#closeSide")?.focus();
@@ -32,7 +32,7 @@ function setSidebarOpen(open){
 }
 function openModal(id){setSidebarOpen(false);$("#overlay").classList.add("show");$(id).classList.add("show")}
 function closeModals(){
- $(".modal").forEach(m=>m.classList.remove("show"));
+ $$(".modal").forEach(m=>m.classList.remove("show"));
  setSidebarOpen(false);
  $("#overlay").classList.remove("show");
 }
