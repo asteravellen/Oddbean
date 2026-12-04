@@ -211,3 +211,7 @@ Project chats can include a lightweight file-structure summary and selected file
 
 ## AI response → Code Lab
 When an assistant response includes at least two labeled HTML, CSS, or JavaScript code blocks, use **Open in Code Lab** beneath the message to load those blocks into the matching editors. The response is staged as an unsaved draft: it does not overwrite Project Files or run automatically. Review the code, choose **Run** to preview it in the sandbox, and choose **Save draft** only when you want to keep it on this device.
+
+
+## Coordinated multi-file coding workflow
+In coding mode, when you explicitly ask the assistant to implement project changes and project context is available, it is instructed to inspect cross-file dependencies and return complete changed files in a single JSON patch. Use **Review as patch** to inspect the coordinated changes, run validation, and explicitly apply them. Preview alone never enables Apply; validation is required first.
