@@ -20,8 +20,8 @@ try{chats=JSON.parse(localStorage.getItem(STORE)||"[]")}catch{chats=[]}
 function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove("show"),2600)}
 function persistChats(){localStorage.setItem(STORE,JSON.stringify(chats))}
 function persistProvider(){/* API keys remain in memory only; never persist secrets in browser storage. */}
-function openModal(id){$("#overlay").classList.add("show");$(id).classList.add("show")}
-function closeModals(){$("#overlay").classList.remove("show");$$(".modal").forEach(m=>m.classList.remove("show"))}
+function openModal(id){$("#sidebar")?.classList.remove("open");$("#overlay").classList.add("show");$(id).classList.add("show")}
+function closeModals(){$("#overlay").classList.remove("show");$("#sidebar")?.classList.remove("open");$(".modal").forEach(m=>m.classList.remove("show"))}
 function renderProviderProfiles(){const select=$("#providerProfileSelect");select.innerHTML="";const current=document.createElement("option");current.value="";current.textContent="Current settings";select.append(current);providerProfiles.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.name;select.append(option)});select.value=activeProfileId}
 function fillProviderFields(){$("#apiKeyInput").value=providerConfig.apiKey;$("#baseUrlInput").value=providerConfig.baseUrl;$("#modelIdInput").value=providerConfig.model;$("#protocolInput").value=providerConfig.protocol||"auto"}
 function openSettings(){renderProviderProfiles();fillProviderFields();openModal("#settingsModal")}
@@ -67,7 +67,7 @@ $("#settingsBtn").onclick=$("#settingsTop").onclick=openSettings;$("#modelBtn").
 $("#overlay").onclick=closeModals;$$("[data-close]").forEach(b=>b.onclick=closeModals);
 $("#newChatBtn").onclick=newChat;$("#openSide").onclick=()=>{$("#sidebar").classList.add("open");$("#overlay").classList.add("show")};$("#closeSide").onclick=()=>{$("#sidebar").classList.remove("open");$("#overlay").classList.remove("show")};
 $("#searchChats").oninput=e=>renderRecents(e.target.value);$("#shareBtn").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Oddbean chat",url:location.href});else{await navigator.clipboard.writeText(location.href);notify("Link disalin.")}}catch{}};
-$("#modelHubBtn").onclick=()=>{$("#modelBtn").click();$("#sidebar").classList.remove("open");$("#overlay").classList.remove("show")};
+$("#modelHubBtn").onclick=()=>{$("#modelBtn").click();$("#sidebar").classList.remove("open")};
 $("#projectsBtn").onclick=()=>{window.OddbeanWorkspace?.renderProjects?.();openModal("#projectsModal")};
 $("#codeLabBtn").onclick=()=>{openModal("#codeLabModal");$("#sidebar").classList.remove("open")};
 $("#filesBtn").onclick=()=>{showFiles();openModal("#filesModal")};
