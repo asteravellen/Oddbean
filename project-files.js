@@ -253,7 +253,7 @@
       let saved = [];
       try { saved = JSON.parse(localStorage.getItem(keyFor(projectId)) || "[]"); } catch {}
       if (!Array.isArray(saved) || !saved.length) return "No project files yet.";
-      return saved.slice(0, 40).map(file => "- " + String(file.name || "unnamed") + " (" + String(file.content || "").length + " chars)").join("\\n");
+      return saved.slice(0, 40).map(file => "- " + String(file.name || "unnamed") + " (" + String(file.content || "").length + " chars)").join("\n");
     },
     getContext(projectId) {
       if (!projectId) return "";
