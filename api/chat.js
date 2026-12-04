@@ -68,12 +68,43 @@ async function listModels(config) {
   return (data.data || []).map(m => ({ id: String(m.id || ""), name: String(m.name || m.id || ""), free: m.free === true || m.is_free === true || /:free$/i.test(String(m.id || "")) || (m.pricing && Number(m.pricing.prompt) === 0 && Number(m.pricing.completion) === 0) })).filter(m => m.id);
 }
 
+function contentText(content) {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return String(content ?? "");
+  return content.filter(part => part && part.type === "text").map(part => String(part.text || "")).join("\\n");
+}
+function geminiParts(content) {
+  if (typeof content === "string") return [{ text: content }];
+  if (!Array.isArray(content)) return [{ text: String(content ?? "") }];
+  return content.map(part => {
+    if (part.type === "image" || part.type === "file") return { inlineData: { mimeType: part.mimeType, data: part.data } };
+    return { text: String(part.text || "") };
+  }).filter(part => part.text || part.inlineData);
+}
+function anthropicBlocks(content) {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return String(content ?? "");
+  return content.map(part => {
+    if (part.type === "image") return { type: "image", source: { type: "base64", media_type: part.mimeType, data: part.data } };
+    if (part.type === "file" && part.mimeType === "application/pdf") return { type: "document", source: { type: "base64", media_type: "application/pdf", data: part.data } };
+    return { type: "text", text: String(part.text || "") };
+  });
+}
+function openAIContent(content) {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return String(content ?? "");
+  return content.map(part => {
+    if (part.type === "image") return { type: "image_url", image_url: { url: "data:" + part.mimeType + ";base64," + part.data } };
+    if (part.type === "file") throw new Error("PDF belum didukung secara universal oleh provider OpenAI-compatible. Gunakan Gemini/Anthropic atau lampirkan teks hasil ekstraksi.");
+    return { type: "text", text: String(part.text || "") };
+  });
+}
 async function chatGemini(config, messages) {
   const { baseUrl, apiKey, model } = config;
   const system = messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n");
   const contents = messages.filter(m => m.role !== "system").map(m => ({
     role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: String(m.content ?? "") }]
+    parts: geminiParts(m.content)
   }));
   const body = { contents, generationConfig: { temperature: 0.7 } };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
@@ -91,7 +122,7 @@ async function chatAnthropic(config, messages) {
   const system = messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n");
   const conversation = messages.filter(m => m.role !== "system").map(m => ({
     role: m.role === "assistant" ? "assistant" : "user",
-    content: String(m.content ?? "")
+    content: anthropicBlocks(m.content)
   }));
   const data = await request(endpoint(baseUrl, "/v1/messages"), {
     method: "POST",
@@ -110,17 +141,17 @@ async function streamProvider(config, messages, res) {
     url = endpoint(baseUrl, "/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse");
     headers = { "x-goog-api-key": apiKey };
     const system = messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n");
-    body = { contents: messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content ?? "") }] })) };
+    body = { contents: messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: geminiParts(m.content) })) };
     if (system) body.systemInstruction = { parts: [{ text: system }] };
   } else if (protocol === "anthropic") {
     url = endpoint(baseUrl, "/v1/messages");
     headers = { "x-api-key": apiKey, "anthropic-version": "2023-06-01" };
     const system = messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\n\n");
-    body = { model, max_tokens: 2048, stream: true, ...(system ? { system } : {}), messages: messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "") })) };
+    body = { model, max_tokens: 2048, stream: true, ...(system ? { system } : {}), messages: messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: anthropicBlocks(m.content) })) };
   } else {
     url = endpoint(baseUrl, "/chat/completions");
     headers = { Authorization: "Bearer " + apiKey };
-    body = { model, messages, temperature: 0.7, stream: true };
+    body = { model, messages: messages.map(m => ({ ...m, content: openAIContent(m.content) })), temperature: 0.7, stream: true };
   }
   const upstream = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
   if (!upstream.ok) {
@@ -170,7 +201,7 @@ async function chatOpenAI(config, messages) {
   const data = await request(endpoint(baseUrl, "/chat/completions"), {
     method: "POST",
     headers: { Authorization: "Bearer " + apiKey },
-    body: JSON.stringify({ model, messages, temperature: 0.7, stream: false })
+    body: JSON.stringify({ model, messages: messages.map(m => ({ ...m, content: openAIContent(m.content) })), temperature: 0.7, stream: false })
   });
   const reply = data.choices?.[0]?.message?.content;
   if (typeof reply !== "string" && !Array.isArray(reply)) throw new Error("Provider tidak mengembalikan isi jawaban yang dikenali.");
