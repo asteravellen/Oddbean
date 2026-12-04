@@ -125,7 +125,7 @@
     const file = current(); if (!file) return;
     saveCurrent(false);
     const project = activeProject();
-    const request = "Bantu kerjakan project ini. Balas HANYA JSON valid tanpa markdown dengan bentuk {\\"changes\\":[{\\"name\\":\\""+ file.name +\\",\\"content\\":\\"KONTEN FILE LENGKAP\\\"}]}. Kamu boleh mengusulkan beberapa file bila diperlukan; setiap item wajib punya name dan content string lengkap. Jangan mengklaim telah mengubah file.\nProject: " + (project?.name || "Personal workspace") + "\nFile: " + file.name + "\n\nIsi file saat ini:\n\u0060\u0060\u0060\n" + file.content + "\n\u0060\u0060\u0060";
+    const request = `Bantu kerjakan project ini. Balas HANYA JSON valid tanpa markdown dengan bentuk {"changes":[{"name":"${file.name}","content":"KONTEN FILE LENGKAP"}]}. Kamu boleh mengusulkan beberapa file bila diperlukan; setiap item wajib punya name dan content string lengkap. Jangan mengklaim telah mengubah file.\nProject: ${project?.name || "Personal workspace"}\nFile: ${file.name}\n\nIsi file saat ini:\n\u0060\u0060\u0060\n${file.content}\n\u0060\u0060\u0060`;
     const composer = $("#prompt");
     if (!composer) return;
     composer.value = request; composer.dispatchEvent(new Event("input", { bubbles: true }));
