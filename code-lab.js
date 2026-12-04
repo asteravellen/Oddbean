@@ -46,7 +46,9 @@
       'window.addEventListener("unhandledrejection",e=>send(e.reason?.message||e.reason,e.reason?.lineNumber,e.reason?.columnNumber));' +
       'const original=console.error.bind(console);console.error=(...args)=>{send(args.map(x=>{try{return typeof x==="string"?x:JSON.stringify(x)}catch(e){return String(x)}}).join(" ").slice(0,1200));original(...args)};' +
       '})();' + '</scr' + 'ipt>';
-    frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + '</style></head><body>' + html + monitor + '<script>' + userJs + '</scr' + 'ipt></body></html>';
+    const previewPolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'";
+    const policyMeta = '<meta http-equiv="Content-Security-Policy" content="' + previewPolicy + '">';
+    frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + policyMeta + '<style>' + css + '</style></head><body>' + html + monitor + '<script>' + userJs + '</scr' + 'ipt></body></html>';
     status.textContent = "Preview updated · waiting for runtime diagnostics";
   }
   window.addEventListener("message", event => {
