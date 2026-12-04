@@ -56,7 +56,34 @@ async function requestApi(body){const response=await fetch("/api/chat",{method:"
 async function streamApi(body,onText,signal,config=providerConfig){const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,action:"stream",provider:config}),signal});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"Request gagal ("+response.status+")")}if(!response.body)throw new Error("Browser tidak mendukung streaming.");const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",full="";const processEvent=event=>{const raw=event.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).replace(/^ /,"")).join("\n").trim();if(!raw||raw==="[DONE]")return;let item;try{item=JSON.parse(raw)}catch{return}if(item.error)throw new Error(item.error);if(typeof item.text==="string"){full+=item.text;onText(full)}};while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||"";events.forEach(processEvent)}buffer+=decoder.decode();if(buffer.trim())processEvent(buffer);return full}
 
 let compareController=null;
-$("#compareOpenBtn").onclick=()=>{if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Atur provider dan model dulu.");openSettings();return}$("#compareModelsInput").value=providerConfig.model+"\\n";$("#comparePromptInput").value="";$("#compareResults").replaceChildren();$("#compareStatus").textContent="Masukkan 2–3 model ID dari provider aktif.";openModal("#compareModal");$("#comparePromptInput").focus()};
+let compareAvailableModels=[];
+function renderComparePicker(){
+ const root=$("#compareModelPicker");root.replaceChildren();
+ if(!compareAvailableModels.length){const p=document.createElement("p");p.className="compare-picker-empty";p.textContent="Belum ada daftar model. Buka Settings, masukkan API key, lalu tekan Load models.";root.append(p);return}
+ const selected=new Set($("#compareModelsInput").value.split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean));
+ compareAvailableModels.forEach(model=>{
+  const id=typeof model==="string"?model:model.id;if(!id)return;
+  const label=document.createElement("label");label.className="compare-model-choice";
+  const check=document.createElement("input");check.type="checkbox";check.value=id;check.checked=selected.has(id);check.disabled=!check.checked&&selected.size>=3;
+  const name=document.createElement("span");name.textContent=(typeof model==="string"?model:(model.name||id));
+  const meta=document.createElement("small");meta.textContent=id;
+  const textWrap=document.createElement("span");textWrap.className="compare-model-meta";textWrap.append(name,meta);
+  label.append(check,textWrap);root.append(label);
+  check.addEventListener("change",()=>{
+   const ids=[...root.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
+   $("#compareModelsInput").value=ids.join("\\n");
+   root.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.disabled=!input.checked&&ids.length>=3});
+  });
+ });
+}
+$("#comparePickerToggle").onclick=async()=>{
+ const picker=$("#compareModelPicker");picker.hidden=!picker.hidden;
+ if(!picker.hidden&&!compareAvailableModels.length){$("#compareStatus").textContent="Memuat daftar model dari provider aktif...";try{const data=await requestApi({action:"models"});compareAvailableModels=data.models||[];renderComparePicker();$("#compareStatus").textContent=compareAvailableModels.length+" model tersedia dari provider aktif."}catch(error){$("#compareStatus").textContent="Gagal memuat model: "+error.message;renderComparePicker()}}
+ else if(!picker.hidden)renderComparePicker();
+};
+$("#compareModelsInput").addEventListener("input",()=>{if(!$("#compareModelPicker").hidden)renderComparePicker()});
+
+$("#compareOpenBtn").onclick=()=>{if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Atur provider dan model dulu.");openSettings();return}$("#compareModelsInput").value=providerConfig.model+"\\n";$("#comparePromptInput").value="";$("#compareResults").replaceChildren();$("#compareModelPicker").hidden=true;renderComparePicker();$("#compareStatus").textContent="Masukkan 2–3 model ID dari provider aktif.";openModal("#compareModal");$("#comparePromptInput").focus()};
 $("#compareStopBtn").onclick=()=>{if(compareController)compareController.abort()};
 $("#compareRunBtn").onclick=compareModels;
 async function compareModels(){
@@ -80,7 +107,7 @@ async function compareModels(){
  }finally{busy=false;compareController=null;$("#compareRunBtn").disabled=false;$("#compareStopBtn").disabled=true}
 }
 async function loadModels(){const status=$("#configStatus");status.textContent="Memeriksa koneksi dan memuat model...";try{const data=await requestApi({action:"models"});renderModels(data.models||[]);status.textContent=(data.models||[]).length+" model ditemukan. Pilih model dari Model hub.";notify("Provider terhubung.")}catch(e){status.textContent="Gagal: "+e.message}}
-function renderModels(models){const root=$("#modelList");root.innerHTML="";if(!models.length){root.innerHTML='<p class="empty-history">Provider tidak mengembalikan daftar model. Isi Model ID secara manual di Settings.</p>';return}models.forEach(m=>{const b=document.createElement("button");b.className="model-option";b.innerHTML="";const strong=document.createElement("b");strong.textContent=m.name||m.id;if(m.free===true){const tag=document.createElement("span");tag.className="free-model-tag";tag.textContent="FREE";b.append(strong,tag)}const small=document.createElement("small");small.textContent=m.id;b.append(small);b.onclick=()=>{providerConfig.model=m.id;$("#modelIdInput").value=m.id;persistProvider();updateModelLabel();closeModals();notify("Model aktif: "+m.id)};root.append(b)})}
+function renderModels(models){compareAvailableModels=Array.isArray(models)?models:[];const root=$("#modelList");root.innerHTML="";if(!models.length){root.innerHTML='<p class="empty-history">Provider tidak mengembalikan daftar model. Isi Model ID secara manual di Settings.</p>';return}models.forEach(m=>{const b=document.createElement("button");b.className="model-option";b.innerHTML="";const strong=document.createElement("b");strong.textContent=m.name||m.id;if(m.free===true){const tag=document.createElement("span");tag.className="free-model-tag";tag.textContent="FREE";b.append(strong,tag)}const small=document.createElement("small");small.textContent=m.id;b.append(small);b.onclick=()=>{providerConfig.model=m.id;$("#modelIdInput").value=m.id;persistProvider();updateModelLabel();closeModals();notify("Model aktif: "+m.id)};root.append(b)})}
 $("#modelSearch").oninput=e=>{$$("#modelList .model-option").forEach(b=>b.style.display=(b.textContent||"").toLowerCase().includes(e.target.value.toLowerCase())?"":"none")};
 $("#providerProfileSelect").onchange=e=>{const found=providerProfiles.find(p=>p.id===e.target.value);activeProfileId=found?found.id:"";if(found){providerConfig={...found.config,apiKey:""};persistProvider();updateModelLabel();fillProviderFields();$("#modelList").replaceChildren();$("#modelSearch").value="";$("#configStatus").textContent="Profile dipilih. Masukkan API Key untuk mengaktifkan provider ini." ;notify("Profile aktif: "+found.name+". Masukkan API Key untuk profile ini.")}else{providerConfig={apiKey:"",baseUrl:"",model:"",protocol:"auto"};persistProvider();updateModelLabel();fillProviderFields();$("#modelList").replaceChildren();$("#modelSearch").value="";$("#configStatus").textContent="Current settings dipilih. Masukkan konfigurasi provider."}};
 $("#saveProfileBtn").onclick=()=>{const next={apiKey:$("#apiKeyInput").value.trim(),baseUrl:$("#baseUrlInput").value.trim().replace(/\/+$/,""),model:$("#modelIdInput").value.trim(),protocol:$("#protocolInput").value};if(!next.apiKey||!next.baseUrl){$("#configStatus").textContent="Isi API Key dan Base URL sebelum menyimpan profile.";return}try{const url=new URL(next.baseUrl);if(url.protocol!=="https:"||url.username||url.password)throw Error()}catch{$("#configStatus").textContent="Gunakan Base URL HTTPS yang valid tanpa username/password.";return}const name=window.prompt("Nama provider profile:");if(!name||!name.trim())return;const id=crypto.randomUUID();providerProfiles.push({id,name:name.trim().slice(0,60),config:{baseUrl:next.baseUrl,model:next.model,protocol:next.protocol}});try{sessionStorage.setItem(PROFILE_STORE,JSON.stringify(providerProfiles))}catch{providerProfiles.pop();$("#configStatus").textContent="Profile gagal disimpan. Penyimpanan sesi browser tidak tersedia.";return}providerConfig=next;activeProfileId=id;persistProvider();updateModelLabel();renderProviderProfiles();$("#configStatus").textContent="Profile tersimpan untuk sesi browser ini. API Key tetap hanya ada di memori halaman.";notify("Provider profile disimpan.")};
