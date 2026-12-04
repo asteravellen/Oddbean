@@ -1,40 +1,57 @@
 # Third-party and asset license audit
 
-**Status: preliminary inventory — not a legal clearance.** This file records what is visible in the repository and what still needs provenance evidence before redistribution or a public release.
+> **Status: preliminary inventory, not legal clearance.** This document records the current known dependencies and assets. Confirm every item against the exact source, version, and applicable license before redistribution or public release.
+
+[← Back to README](../README.md) · [Documentation index](README.md)
 
 ## Runtime and development packages
 
-- `package.json` currently declares no runtime dependencies.
-- The only declared development dependency is `vercel` (`^39.2.0`).
-- The exact installed dependency tree and transitive licenses must be checked from the lockfile/package manager output used for a release. No lockfile is currently present in the repository tree inspected for this audit.
-- Do not assume the license of a direct package covers every transitive package.
+- The current `package.json` declares no application runtime dependencies.
+- The declared development dependency is `vercel`.
+- Check the exact lockfile and installed dependency tree used for each release. A direct dependency's license does not automatically cover every transitive dependency.
+- Generate and retain a dependency/license inventory for release builds.
 
-## Fonts and external services
+## Fonts and external resources
 
-- `index.html` loads **Manrope** and **JetBrains Mono** from Google Fonts at runtime.
-- Confirm the exact font files and their SIL Open Font License notices from the upstream font repositories before bundling or redistributing font files.
-- Google Fonts is an external request. Operators should consider this in their privacy notice and may self-host properly licensed font files if they want to avoid that third-party browser request.
-- No third-party icon package is declared. The interface primarily uses text glyphs and CSS.
+The current interface typography system references:
 
-## Project assets
+- **Inter** — general UI and body text.
+- **Space Grotesk** — display and heading typography.
+- **JetBrains Mono** — code and technical text.
 
-- `public/mascot.svg` and `assets/oddbean-mascot.png` are project-specific Oddbean branding assets in this repository.
-- Their creator, source files, and ownership/permission evidence are not documented in the repository. The rights holder should confirm authorship or obtain written permission before granting broad redistribution rights.
-- Do not add a project-wide license until rights to all included assets and contributions are confirmed.
+The README banner also references Space Grotesk and Inter. The interface and banner load Google Fonts resources at runtime. Before bundling or redistributing font files, verify the exact upstream font versions and include their applicable SIL Open Font License notices and copyright information.
 
-## Templates and copied source
+Google Fonts requests may disclose connection metadata to Google. Operators should account for this in their privacy notice or choose to self-host properly licensed font files.
 
-- This inventory does not establish the provenance of every source file or any earlier design/code inspiration.
-- Review commit history and source origins. Record upstream URL, exact version/commit, license, copyright notice, and modifications for every copied or adapted template, code snippet, image, and design asset.
-- Remove or replace material whose license or permission cannot be established.
+## Project branding and assets
 
-## Release gate
+- `public/mascot.svg` is used as the Oddbean mascot.
+- `assets/oddbean-mascot.png` is present as a project asset.
+- `assets/readme-banner.svg` is the README banner.
 
-- [ ] Confirm ownership/permission for both mascot assets.
-- [ ] Verify Manrope and JetBrains Mono upstream OFL notices for the exact font versions used.
+The repository does not currently provide complete provenance and rights-holder evidence for every branding asset. Confirm authorship or obtain written permission before granting broad redistribution rights. Do not assume that inclusion in a public repository grants permission to reuse an asset.
+
+## Source code and design provenance
+
+This inventory does not establish the origin or license of every source file, design pattern, copied snippet, or adapted template.
+
+For each third-party component or adapted work, record:
+
+- Original project and source URL.
+- Exact version or commit.
+- License and copyright notice.
+- Files or sections used and modifications made.
+- Required attribution, notice, or source-distribution obligations.
+
+Remove or replace material whose provenance or permission cannot be established.
+
+## Release checklist
+
+- [ ] Confirm rights and provenance for all mascot and branding assets.
+- [ ] Verify the exact Inter, Space Grotesk, and JetBrains Mono font licenses and notices.
 - [ ] Generate and audit a dependency lockfile and all transitive package licenses.
-- [ ] Record provenance and license notices for all copied/adapted code and templates.
-- [ ] Add third-party notices where required.
-- [ ] Only then choose a project-wide license with the rights holder's approval.
+- [ ] Record provenance for copied or adapted code, templates, and design assets.
+- [ ] Include third-party notices where required.
+- [ ] Choose a project-wide license only after the rights holder confirms authority to license all included material.
 
-Until this audit is complete, the repository's no-project-license status remains intentional. A public GitHub repository is not automatically licensed for reuse.
+Until this audit is complete, the absence of a project-wide license is intentional. A public GitHub repository is not automatically licensed for reuse.
