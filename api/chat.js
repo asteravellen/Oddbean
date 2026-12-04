@@ -187,6 +187,19 @@ function validateMessages(messages, protocol) {
     }
   }
 }
+function bindStreamAbort(res) {
+  const controller = new AbortController();
+  const onClose = () => {
+    if (!res.writableEnded) controller.abort(new Error("Client disconnected."));
+  };
+  res.on("close", onClose);
+  return {
+    signal: AbortSignal.any([AbortSignal.timeout(120000), controller.signal]),
+    isClientAborted: () => controller.signal.aborted,
+    dispose: () => res.off("close", onClose)
+  };
+}
+
 async function streamProvider(config, messages, res) {
   const { protocol, baseUrl, apiKey, model } = config;
   let url, headers = {}, body;
@@ -206,19 +219,21 @@ async function streamProvider(config, messages, res) {
     headers = { Authorization: "Bearer " + apiKey };
     body = { model, messages: messages.map(m => ({ ...m, content: openAIContent(m.content) })), temperature: 0.7, stream: true };
   }
-  const upstream = await fetch(url, { method: "POST", redirect: "error", signal: AbortSignal.timeout(120000), headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
-  if (!upstream.ok) {
-    throw new Error("Provider API error (" + upstream.status + "). Periksa konfigurasi dan status provider.");
-  }
-  if (!upstream.body) throw new Error("Provider tidak menyediakan streaming response.");
-  res.status(200);
-  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-  res.setHeader("Cache-Control", "no-cache, no-transform");
-  res.setHeader("Connection", "keep-alive");
-  res.setHeader("X-Accel-Buffering", "no");
-  const reader = upstream.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
+  const abortBinding = bindStreamAbort(res);
+  try {
+    const upstream = await fetch(url, { method: "POST", redirect: "error", signal: abortBinding.signal, headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
+    if (!upstream.ok) {
+      throw new Error("Provider API error (" + upstream.status + "). Periksa konfigurasi dan status provider.");
+    }
+    if (!upstream.body) throw new Error("Provider tidak menyediakan streaming response.");
+    res.status(200);
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
   const emit = value => { if (value) res.write("data: " + JSON.stringify({ text: value }) + "\n\n"); };
   const processEvent = block => {
     const raw = block.split(/\r?\n/).filter(line => line.startsWith("data:"))
@@ -232,7 +247,6 @@ async function streamProvider(config, messages, res) {
     else piece = item.choices?.[0]?.delta?.content || "";
     emit(typeof piece === "string" ? piece : "");
   };
-  try {
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -243,11 +257,14 @@ async function streamProvider(config, messages, res) {
     }
     buffer += decoder.decode();
     if (buffer.trim()) processEvent(buffer);
-    res.write("data: [DONE]\n\n");
+    if (!abortBinding.isClientAborted()) res.write("data: [DONE]\n\n");
   } catch (error) {
-    res.write("data: " + JSON.stringify({ error: "Streaming terputus. Periksa koneksi dan status provider." }) + "\n\n");
+    if (!abortBinding.isClientAborted() && !res.destroyed && !res.writableEnded) {
+      res.write("data: " + JSON.stringify({ error: "Streaming terputus. Periksa koneksi dan status provider." }) + "\n\n");
+    }
   } finally {
-    res.end();
+    abortBinding.dispose();
+    if (!res.destroyed && !res.writableEnded) res.end();
   }
 }
 
