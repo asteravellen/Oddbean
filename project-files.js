@@ -144,6 +144,84 @@
   importInput?.addEventListener("change", importFiles);
   editor?.addEventListener("input", () => saveCurrent(false));
   window.addEventListener("oddbean:project-change", loadProject);
+
+  let pendingChanges = [];
+  const snapshotKey = () => "oddbean_project_files_undo_v1:" + (activeProject()?.id || "personal");
+  function parsePatch() {
+    const raw = $("#projectPatchInput")?.value || "";
+    let payload;
+    try { payload = JSON.parse(raw); }
+    catch {
+      const match = raw.match(/\x60\x60\x60(?:json)?\s*([\s\S]*?)\x60\x60\x60/);
+      if (!match) throw new Error("Format JSON tidak valid. Minta AI mengirim JSON changes.");
+      payload = JSON.parse(match[1]);
+    }
+    if (!payload || !Array.isArray(payload.changes) || !payload.changes.length || payload.changes.length > 12) throw new Error("Patch harus berisi 1–12 item di changes.");
+    const seen = new Set();
+    return payload.changes.map(change => {
+      const name = safeName(change?.name);
+      if (!name || name !== String(change?.name || "").trim() || name.includes("..")) throw new Error("Nama file tidak valid: " + (change?.name || "(kosong)"));
+      if (typeof change.content !== "string" || change.content.length > MAX_FILE_CHARS) throw new Error("Konten file tidak valid atau melebihi 250.000 karakter: " + name);
+      const key = name.toLowerCase();
+      if (seen.has(key)) throw new Error("Nama file duplikat dalam patch: " + name);
+      seen.add(key);
+      return {name, content: change.content};
+    });
+  }
+  function previewPatch() {
+    const diff = $("#projectPatchDiff"), apply = $("#projectPatchApply");
+    try {
+      pendingChanges = parsePatch();
+      const summary = pendingChanges.map(change => {
+        const old = files.find(file => file.name.toLowerCase() === change.name.toLowerCase());
+        return (old ? "UPDATE " : "CREATE ") + change.name + "\n  current: " + (old ? old.content.length : 0) + " chars\n  proposed: " + change.content.length + " chars\n\n" + change.content.slice(0, 1600) + (change.content.length > 1600 ? "\n… preview truncated …" : "");
+      }).join("\n\n────────────────────────\n\n");
+      diff.textContent = summary;
+      apply.disabled = false;
+      setStatus(pendingChanges.length + " perubahan siap ditinjau. Belum ada file yang diubah.");
+    } catch (error) {
+      pendingChanges = []; apply.disabled = true; diff.textContent = error.message; setStatus("Patch tidak valid.");
+    }
+  }
+  function applyPatch() {
+    if (!pendingChanges.length || !window.confirm("Terapkan " + pendingChanges.length + " perubahan ke project ini?")) return;
+    const backup = JSON.stringify(files);
+    try { localStorage.setItem(snapshotKey(), backup); }
+    catch { setStatus("Tidak cukup ruang untuk menyimpan undo. Patch dibatalkan."); return; }
+    const next = files.map(file => ({...file}));
+    for (const change of pendingChanges) {
+      const existing = next.find(file => file.name.toLowerCase() === change.name.toLowerCase());
+      if (existing) { existing.content = change.content; existing.updatedAt = Date.now(); }
+      else next.push({id: crypto.randomUUID(), name: change.name, content: change.content, createdAt: Date.now(), updatedAt: Date.now(), inAiContext: true});
+    }
+    const previous = files; files = next;
+    if (!write()) { files = previous; return; }
+    activeFileId = files.find(file => file.name.toLowerCase() === pendingChanges[0].name.toLowerCase())?.id || activeFileId;
+    pendingChanges = []; $("#projectPatchApply").disabled = true; render();
+    $("#projectPatchDiff").textContent = "Patch diterapkan. Gunakan Undo last patch untuk mengembalikan versi sebelumnya.";
+    setStatus("Patch diterapkan. " + files.length + " file tersedia.");
+  }
+  function undoPatch() {
+    let backup;
+    try { backup = localStorage.getItem(snapshotKey()); } catch {}
+    if (!backup) { setStatus("Belum ada patch untuk di-undo."); return; }
+    let restored;
+    try { restored = JSON.parse(backup); if (!Array.isArray(restored)) throw new Error(); }
+    catch { setStatus("Snapshot undo tidak valid."); return; }
+    if (!window.confirm("Kembalikan semua file ke kondisi sebelum patch terakhir?")) return;
+    const previous = files; files = restored;
+    if (!write()) { files = previous; return; }
+    try { localStorage.removeItem(snapshotKey()); } catch {}
+    activeFileId = files[0]?.id || ""; render(); setStatus("Patch terakhir dibatalkan.");
+  }
+  $("#projectPatchToggle")?.addEventListener("click", () => {
+    const panel = $("#projectPatchReview"); panel.hidden = !panel.hidden;
+    if (!panel.hidden) $("#projectPatchInput")?.focus();
+  });
+  $("#projectPatchPreview")?.addEventListener("click", previewPatch);
+  $("#projectPatchApply")?.addEventListener("click", applyPatch);
+  $("#projectPatchUndo")?.addEventListener("click", undoPatch);
+
   window.OddbeanProjectFiles = {
     getContext(projectId) {
       if (!projectId) return "";
