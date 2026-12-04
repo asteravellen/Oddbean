@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">Oddbean — One space. Many minds.</title>
+<desc id="desc">A dark green banner for the Oddbean AI workspace.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101a14"/><stop offset=".55" stop-color="#0b100d"/><stop offset="1" stop-color="#17251b"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#a3e66b" stop-opacity=".24"/><stop offset="1" stop-color="#a3e66b" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5f58c"/><stop offset="1" stop-color="#6eae45"/></linearGradient>
+</defs>
+<rect width="1200" height="420" rx="28" fill="url(#bg)"/>
+<circle cx="1000" cy="185" r="280" fill="url(#glow)"/>
+<circle cx="1000" cy="185" r="170" fill="none" stroke="#a3e66b" stroke-opacity=".12"/>
+<circle cx="1000" cy="185" r="125" fill="none" stroke="#a3e66b" stroke-opacity=".10"/>
+<path d="M955 74c-73 10-111 88-88 157 22 66 95 106 157 75 53-26 80-91 56-148-22-52-72-92-125-84Z" fill="url(#bean)" transform="rotate(-20 1000 185)"/>
+<path d="M1010 92c-42 44-52 107-25 171" fill="none" stroke="#31552d" stroke-width="13" stroke-linecap="round" opacity=".72" transform="rotate(-20 1000 185)"/>
+<circle cx="1090" cy="86" r="5" fill="#c5f58c"/><circle cx="850" cy="290" r="4" fill="#c5f58c" opacity=".65"/><circle cx="1125" cy="285" r="3" fill="#c5f58c" opacity=".6"/>
+<text x="78" y="105" fill="#a3e66b" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="5">YOUR AI WORKSPACE</text>
+<text x="72" y="205" fill="#f2f7ef" font-family="Arial,sans-serif" font-size="76" font-weight="800" letter-spacing="-3">Oddbean</text>
+<text x="78" y="258" fill="#d2e4cc" font-family="Arial,sans-serif" font-size="27" font-weight="600">One space. Many minds.</text>
+<text x="78" y="312" fill="#a8b8a7" font-family="Arial,sans-serif" font-size="19">Chat · Compare · Create · Build</text>
+<rect x="78" y="345" width="180" height="3" rx="2" fill="#a3e66b"/>
+</svg>
