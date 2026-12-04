@@ -11,3 +11,4 @@
 @media(max-width:760px){.modal{width:min(440px,94vw);padding:16px}.composer-tools{gap:6px}.tool-note{display:none}.share span{display:none}.model-pill{max-width:65vw}.model-pill b{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.welcome{padding-top:38px}.conversation{padding-bottom:15px}}
 
 .free-model-tag{display:inline-flex;align-items:center;margin-left:8px;padding:3px 7px;border-radius:5px;background:#e8f2d7;color:#54751f;font-size:9px;font-weight:800;letter-spacing:.6px;vertical-align:middle}
+\n.avatar{display:grid;place-items:center;overflow:hidden;background:transparent}.avatar img{width:100%;height:100%;object-fit:contain}\n
