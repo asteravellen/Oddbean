@@ -12,8 +12,12 @@
   const importInput = $("#projectFileImport");
   const activeProject = () => window.OddbeanWorkspace?.getActiveProject?.() || null;
   const read = () => {
-    try { const value = JSON.parse(localStorage.getItem(keyFor(activeProject()?.id)) || "[]"); return Array.isArray(value) ? value : []; }
-    catch { return []; }
+    try {
+      const value = JSON.parse(localStorage.getItem(keyFor(activeProject()?.id)) || "[]");
+      if (!Array.isArray(value)) return [];
+      return value.filter(file => file && typeof file.id === "string" && typeof file.name === "string" && typeof file.content === "string")
+        .map(file => ({ ...file, name: safeName(file.name), content: file.content.slice(0, MAX_FILE_CHARS) }));
+    } catch { return []; }
   };
   const write = () => {
     try { localStorage.setItem(keyFor(activeProject()?.id), JSON.stringify(files)); return true; }
@@ -57,8 +61,9 @@
   function saveCurrent(showMessage = true) {
     const file = current(); if (!file || !editor) return true;
     if (editor.value.length > MAX_FILE_CHARS) { setStatus("Batas file 250.000 karakter."); return false; }
+    const previous = { content: file.content, updatedAt: file.updatedAt };
     file.content = editor.value; file.updatedAt = Date.now();
-    if (!write()) return false;
+    if (!write()) { Object.assign(file, previous); return false; }
     if (showMessage) setStatus("Tersimpan otomatis di perangkat ini.");
     const meta = list?.querySelector(".project-file-item.active small");
     if (meta) meta.textContent = file.content.length.toLocaleString() + " karakter";
@@ -78,27 +83,34 @@
     const name = safeName(window.prompt("Nama file:", file.name));
     if (!name) return;
     if (files.some(item => item.id !== file.id && item.name.toLowerCase() === name.toLowerCase())) { setStatus("Nama file sudah dipakai."); return; }
-    file.name = name; file.updatedAt = Date.now(); if (write()) { render(); setStatus("Nama file diperbarui."); }
+    const previous = { name: file.name, updatedAt: file.updatedAt };
+    file.name = name; file.updatedAt = Date.now();
+    if (write()) { render(); setStatus("Nama file diperbarui."); }
+    else { Object.assign(file, previous); render(); }
   }
   function deleteFile() {
     const file = current(); if (!file || !window.confirm("Hapus " + file.name + "?")) return;
+    const previous = files, previousActive = activeFileId;
     files = files.filter(item => item.id !== file.id); activeFileId = files[0]?.id || "";
-    write(); render(); setStatus("File dihapus.");
+    if (!write()) { files = previous; activeFileId = previousActive; render(); return; }
+    render(); setStatus("File dihapus.");
   }
   function download(name, content, type = "text/plain;charset=utf-8") {
     const url = URL.createObjectURL(new Blob([content], { type }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = name;
     document.body.append(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
   }
-  function exportFile() { const file = current(); if (!file) return; saveCurrent(false); download(file.name, file.content); setStatus("File diekspor."); }
+  function exportFile() { const file = current(); if (!file || !saveCurrent(false)) return; download(file.name, file.content); setStatus("File diekspor."); }
   function exportProject() {
-    saveCurrent(false);
+    if (!saveCurrent(false)) return;
     const project = activeProject();
     download((project?.name || "oddbean-project").replace(/[^a-z0-9-_]/gi, "-") + "-files.json", JSON.stringify({ format: "oddbean-project-files-v1", project: project?.name || "Personal workspace", files }, null, 2), "application/json;charset=utf-8");
     setStatus("Project diekspor sebagai JSON.");
   }
   async function importFiles(event) {
     const incoming = [...(event.target.files || [])];
+    const previous = files.map(file => ({ ...file }));
+    const previousActive = activeFileId;
     for (const file of incoming) {
       if (file.size > MAX_FILE_CHARS * 4) { setStatus(file.name + " terlalu besar."); continue; }
       const content = await file.text();
@@ -108,6 +120,7 @@
       else { const item = { id: crypto.randomUUID(), name, content, createdAt: Date.now(), updatedAt: Date.now() }; files.push(item); activeFileId = item.id; }
     }
     if (write()) { render(); setStatus("Impor selesai."); }
+    else { files = previous; activeFileId = previousActive; render(); setStatus("Impor dibatalkan karena penyimpanan browser penuh."); }
     event.target.value = "";
   }
   function openInCodeLab() {
