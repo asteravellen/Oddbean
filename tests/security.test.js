@@ -127,3 +127,27 @@ test("limits attachments per message and validates supported PDF providers", () 
     { type: "file", mimeType: "application/pdf", data: "JVBERi0xLjQ=" }
   ] }], "anthropic"));
 });
+
+
+test("checks actual file signatures instead of trusting declared MIME types", () => {
+  const cases = [
+    { type: "image", mimeType: "image/png", data: "JVBERi0xLjQ=" },
+    { type: "image", mimeType: "image/jpeg", data: "iVBORw0KGgo=" },
+    { type: "file", mimeType: "application/pdf", data: "iVBORw0KGgo=" }
+  ];
+  for (const part of cases) {
+    assert.throws(() => validateMessages([{ role: "user", content: [part] }], "gemini"));
+  }
+  assert.doesNotThrow(() => validateMessages([{ role: "user", content: [
+    { type: "image", mimeType: "image/png", data: "iVBORw0KGgo=" }
+  ] }], "gemini"));
+  assert.doesNotThrow(() => validateMessages([{ role: "user", content: [
+    { type: "file", mimeType: "application/pdf", data: "JVBERi0xLjQ=" }
+  ] }], "anthropic"));
+});
+
+test("limits aggregate text and content parts", () => {
+  assert.throws(() => validateMessages([{ role: "user", content: "x".repeat(1500001) }], "openai"));
+  const manyParts = Array.from({ length: 241 }, () => ({ type: "text", text: "x" }));
+  assert.throws(() => validateMessages([{ role: "user", content: manyParts }], "openai"));
+});
