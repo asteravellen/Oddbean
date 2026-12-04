@@ -106,7 +106,7 @@ Treat generated code as a draft and check important changes before using them.
 
 | Document | What's inside |
 |---|---|
-| [Self-hosting guide](docs/SELF-HOSTING.md) | Deploying and configuring your own instance |
+| [Documentation index](docs/README.md) | Browse all project guides |\n| [Self-hosting guide](docs/SELF-HOSTING.md) | Deploying and configuring your own instance |
 | [Security notes](docs/SECURITY.md) | Security controls, data flow, and known limitations |
 | [Privacy policy template](docs/PRIVACY-POLICY.md) | A starting point for documenting your deployment's data practices |
 | [License & asset audit](docs/LICENSE-AUDIT.md) | Current licensing and third-party asset notes |
