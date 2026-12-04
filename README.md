@@ -10,7 +10,7 @@
 
 A self-hostable AI workspace for chatting, comparing models, and building ideas.
 
-[**Explore the source ↗**](https://github.com/asteravellen/Oddbean) · [**Owner instance ↗**](https://oddbean.vercel.app)
+<a href="https://github.com/asteravellen/Oddbean"><strong>Explore the source ↗</strong></a> · <a href="https://oddbean.vercel.app"><strong>Owner instance ↗</strong></a>
 
 ![In active development](https://img.shields.io/badge/status-in%20active%20development-8BC34A?style=flat-square)
 ![Multi-provider](https://img.shields.io/badge/AI-multi--provider-26352A?style=flat-square)
