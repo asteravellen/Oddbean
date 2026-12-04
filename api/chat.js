@@ -294,3 +294,5 @@ export default async function handler(req, res) {
     return res.status(status).json({ error: safeProviderError(error.message) || "Request gagal." });
   }
 }
+
+export { readProvider, assertSameOrigin, validateMessages };
