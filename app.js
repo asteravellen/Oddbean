@@ -52,58 +52,92 @@ function loadChat(id){activeChat=id;renderMessages();renderRecents($("#searchCha
 function ensureChat(){if(getCurrent())return getCurrent();const project=window.OddbeanWorkspace?.getActiveProject?.();const chat={id:crypto.randomUUID(),title:"New chat",messages:[],updated:Date.now(),projectId:project?.id||""};chats.push(chat);activeChat=chat.id;return chat}
 function renderAttachments(){const root=$("#attachmentList");root.innerHTML="";attachments.forEach((f,i)=>{const b=document.createElement("button");b.className="attachment-chip";b.textContent="📎 "+f.name+(f.dataUrl?" · "+(f.kind==="image"?"image":"PDF"):"")+" ×";b.title="Remove "+f.name;b.onclick=()=>{attachments.splice(i,1);renderAttachments()};root.append(b)})}
 function showFiles(){const root=$("#filesList");root.innerHTML="";if(!attachments.length){root.innerHTML='<p class="empty-history">No files attached to this draft.</p>';return}attachments.forEach(f=>{const p=document.createElement("p");p.className="file-row";p.textContent=f.name+" · "+(f.text?f.text.length+" characters":f.kind==="image"?"Image · vision input":f.kind==="file"?"PDF · document input":"no extracted text");root.append(p)})}
-async function requestApi(body){const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,provider:providerConfig})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Request gagal ("+response.status+")");return data}
+async function requestApi(body,config=providerConfig){const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,provider:config})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Request gagal ("+response.status+")");return data}
 async function streamApi(body,onText,signal,config=providerConfig){const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,action:"stream",provider:config}),signal});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"Request gagal ("+response.status+")")}if(!response.body)throw new Error("Browser tidak mendukung streaming.");const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",full="";const processEvent=event=>{const raw=event.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).replace(/^ /,"")).join("\n").trim();if(!raw||raw==="[DONE]")return;let item;try{item=JSON.parse(raw)}catch{return}if(item.error)throw new Error(item.error);if(typeof item.text==="string"){full+=item.text;onText(full)}};while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||"";events.forEach(processEvent)}buffer+=decoder.decode();if(buffer.trim())processEvent(buffer);return full}
 
 let compareController=null;
-let compareAvailableModels=[];
-function renderComparePicker(){
- const root=$("#compareModelPicker");root.replaceChildren();
- if(!compareAvailableModels.length){const p=document.createElement("p");p.className="compare-picker-empty";p.textContent="Belum ada daftar model. Buka Settings, masukkan API key, lalu tekan Load models.";root.append(p);return}
- const selected=new Set($("#compareModelsInput").value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean));
- compareAvailableModels.forEach(model=>{
-  const id=typeof model==="string"?model:model.id;if(!id)return;
-  const label=document.createElement("label");label.className="compare-model-choice";
-  const check=document.createElement("input");check.type="checkbox";check.value=id;check.checked=selected.has(id);check.disabled=!check.checked&&selected.size>=3;
-  const name=document.createElement("span");name.textContent=(typeof model==="string"?model:(model.name||id));
-  const meta=document.createElement("small");meta.textContent=id;
-  const textWrap=document.createElement("span");textWrap.className="compare-model-meta";textWrap.append(name,meta);
-  label.append(check,textWrap);root.append(label);
-  check.addEventListener("change",()=>{
-   const ids=[...root.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
-   $("#compareModelsInput").value=ids.join("\n");
-   root.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.disabled=!input.checked&&ids.length>=3});
-  });
- });
+function compareProviderOptions(){
+ const options=[{id:"current",name:"Current settings",config:providerConfig}];
+ providerProfiles.forEach(profile=>options.push({id:profile.id,name:profile.name,config:profile.config}));
+ return options;
 }
-$("#comparePickerToggle").onclick=async()=>{
- const picker=$("#compareModelPicker");picker.hidden=!picker.hidden;
- if(!picker.hidden&&!compareAvailableModels.length){$("#compareStatus").textContent="Memuat daftar model dari provider aktif...";try{const data=await requestApi({action:"models"});compareAvailableModels=data.models||[];renderComparePicker();$("#compareStatus").textContent=compareAvailableModels.length+" model tersedia dari provider aktif."}catch(error){$("#compareStatus").textContent="Gagal memuat model: "+error.message;renderComparePicker()}}
- else if(!picker.hidden)renderComparePicker();
+function createCompareTarget(initial={},modelValue=""){
+ const row=document.createElement("section");row.className="compare-target";
+ const top=document.createElement("div");top.className="compare-target-top";
+ const source=document.createElement("select");source.className="compare-target-source";source.setAttribute("aria-label","Provider profile");
+ compareProviderOptions().forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=item.name;source.append(option)});
+ source.value=initial.profileId||"current";
+ const remove=document.createElement("button");remove.type="button";remove.className="secondary compare-remove";remove.textContent="Remove";remove.onclick=()=>{if($("#compareTargets").children.length<=2){$("#compareStatus").textContent="Minimal dua target diperlukan.";return}row.remove()};
+ top.append(source,remove);
+ const fields=document.createElement("div");fields.className="compare-target-fields";
+ const key=document.createElement("input");key.type="password";key.autocomplete="off";key.spellcheck=false;key.placeholder="API key (tidak disimpan)";key.setAttribute("aria-label","Provider API key");key.value=initial.apiKey||"";
+ const model=document.createElement("input");model.type="text";model.autocomplete="off";model.placeholder="Model ID";model.setAttribute("aria-label","Model ID");model.value=modelValue||initial.model||"";
+ const load=document.createElement("button");load.type="button";load.className="secondary compare-load-models";load.textContent="Load models";
+ const models=document.createElement("select");models.className="compare-target-models";models.setAttribute("aria-label","Choose a model");models.hidden=true;
+ load.onclick=async()=>{
+  const cfg=getTargetConfig(row,false);
+  if(!cfg.apiKey||!cfg.baseUrl){$("#compareStatus").textContent="Isi API key dan pilih profile yang valid dulu.";return}
+  load.disabled=true;load.textContent="Loading...";
+  try{const data=await requestApi({action:"models"},cfg);models.replaceChildren();(data.models||[]).forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=(item.name||item.id)+" · "+item.id;models.append(option)});models.hidden=!models.options.length;if(models.options.length){models.value=model.value&&[...models.options].some(o=>o.value===model.value)?model.value:models.options[0].value;model.value=models.value;$("#compareStatus").textContent=models.options.length+" model ditemukan untuk "+source.selectedOptions[0].textContent+"."}else $("#compareStatus").textContent="Provider tidak menyediakan daftar model. Isi Model ID manual."}
+  catch(error){$("#compareStatus").textContent="Gagal memuat model: "+error.message}
+  finally{load.disabled=false;load.textContent="Load models"}
+ };
+ models.onchange=()=>{model.value=models.value};
+ source.onchange=()=>{
+  const selected=compareProviderOptions().find(item=>item.id===source.value);
+  const current=source.value==="current";
+  key.value=current?providerConfig.apiKey:"";
+  model.value=selected?.config?.model||"";
+  models.replaceChildren();models.hidden=true;
+  $("#compareStatus").textContent=current?"Provider aktif dipilih.":"Masukkan API key untuk profile ini; key tidak disimpan.";
+ };
+ fields.append(key,model,load,models);row.append(top,fields);
+ $("#compareTargets").append(row);
+ return row;
+}
+function getTargetConfig(row,validate=true){
+ const source=row.querySelector(".compare-target-source").value;
+ const selected=compareProviderOptions().find(item=>item.id===source);
+ const config={...(selected?.config||{}),apiKey:row.querySelector('input[type="password"]').value.trim(),model:row.querySelector('input[aria-label="Model ID"]').value.trim()};
+ if(validate){
+  if(!config.apiKey||!config.baseUrl||!config.model)throw new Error("Setiap target perlu API key, Base URL, dan Model ID.");
+  let url;try{url=new URL(config.baseUrl)}catch{throw new Error("Base URL provider tidak valid.")};
+  if(url.protocol!=="https:"||url.username||url.password)throw new Error("Base URL harus HTTPS publik yang valid.");
+ }
+ return config;
+}
+function resetCompareTargets(){
+ const root=$("#compareTargets");root.replaceChildren();
+ createCompareTarget({profileId:"current",apiKey:providerConfig.apiKey,model:providerConfig.model},providerConfig.model);
+ createCompareTarget({profileId:"current",apiKey:"",model:""},"");
+}
+$("#compareAddTarget").onclick=()=>{
+ if($("#compareTargets").children.length>=3){$("#compareStatus").textContent="Maksimal tiga target per perbandingan.";return}
+ createCompareTarget({profileId:"current",apiKey:"",model:""},"");
 };
-$("#compareModelsInput").addEventListener("input",()=>{if(!$("#compareModelPicker").hidden)renderComparePicker()});
-
-$("#compareOpenBtn").onclick=()=>{if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Atur provider dan model dulu.");openSettings();return}$("#compareModelsInput").value=providerConfig.model+"\n";$("#comparePromptInput").value="";$("#compareResults").replaceChildren();$("#compareModelPicker").hidden=true;renderComparePicker();$("#compareStatus").textContent="Masukkan 2–3 model ID dari provider aktif.";openModal("#compareModal");$("#comparePromptInput").focus()};
+$("#compareOpenBtn").onclick=()=>{
+ if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Atur provider dan model dulu.");openSettings();return}
+ resetCompareTargets();$("#comparePromptInput").value="";$("#compareResults").replaceChildren();$("#compareStatus").textContent="Pilih provider dan model untuk minimal dua target.";openModal("#compareModal");$("#comparePromptInput").focus()
+};
 $("#compareStopBtn").onclick=()=>{if(compareController)compareController.abort()};
 $("#compareRunBtn").onclick=compareModels;
 async function compareModels(){
  if(busy)return;
- const promptText=$("#comparePromptInput").value.trim();
- const modelIds=[...new Set($("#compareModelsInput").value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))];
- if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Provider belum dikonfigurasi.");return}
+ const promptText=$("#comparePromptInput").value.trim(),rows=[...$("#compareTargets").querySelectorAll(".compare-target")];
  if(!promptText){$("#compareStatus").textContent="Tulis prompt terlebih dahulu.";return}
- if(modelIds.length<2||modelIds.length>3){$("#compareStatus").textContent="Masukkan 2 atau 3 model ID yang berbeda.";return}
+ if(rows.length<2||rows.length>3){$("#compareStatus").textContent="Gunakan dua atau tiga target.";return}
+ let configs;try{configs=rows.map(row=>getTargetConfig(row,true))}catch(error){$("#compareStatus").textContent=error.message;return}
  const root=$("#compareResults");root.replaceChildren();busy=true;compareController=new AbortController();
- $("#compareRunBtn").disabled=true;$("#compareStopBtn").disabled=false;$("#compareStatus").textContent="Menjalankan "+modelIds.length+" model secara paralel...";
- const cards=modelIds.map((model,index)=>{const card=document.createElement("section");card.className="compare-card";const head=document.createElement("header");head.className="compare-card-head";const name=document.createElement("b");name.textContent=model;const state=document.createElement("span");state.textContent="Waiting";head.append(name,state);const body=document.createElement("div");body.className="compare-card-body";body.textContent="Menunggu respons...";card.append(head,body);root.append(card);return {model,card,state,body}});
+ $("#compareRunBtn").disabled=true;$("#compareStopBtn").disabled=false;$("#compareStatus").textContent="Menjalankan "+configs.length+" provider/model secara paralel...";
+ const cards=configs.map(config=>{const card=document.createElement("section");card.className="compare-card";const head=document.createElement("header");head.className="compare-card-head";const name=document.createElement("b");let host="Provider";try{host=new URL(config.baseUrl).hostname}catch{}name.textContent=host+" · "+config.model;const state=document.createElement("span");state.textContent="Waiting";head.append(name,state);const body=document.createElement("div");body.className="compare-card-body";body.textContent="Menunggu respons...";card.append(head,body);root.append(card);return {config,state,body}});
  const messages=[...(getCurrent()?.messages||[]).filter(m=>["user","assistant"].includes(m.role)),{role:"user",content:promptText}];
  try{
   const results=await Promise.all(cards.map(async item=>{
-   const config={...providerConfig,model:item.model};item.state.textContent="Generating";item.body.textContent="";
-   try{const reply=await streamApi({messages},text=>{item.body.textContent=text},compareController.signal,config);renderSafeMarkdown(item.body,reply||"Model tidak mengembalikan teks.");item.state.textContent=reply?"Complete":"Empty";return {ok:!!reply}}
+   item.state.textContent="Generating";item.body.textContent="";
+   try{const reply=await streamApi({messages},text=>{item.body.textContent=text},compareController.signal,item.config);renderSafeMarkdown(item.body,reply||"Model tidak mengembalikan teks.");item.state.textContent=reply?"Complete":"Empty";return {ok:!!reply}}
    catch(error){item.body.textContent=error.name==="AbortError"?"Dihentikan.":"Error: "+error.message;item.state.textContent=error.name==="AbortError"?"Stopped":"Failed";return {ok:false}}
   }));
-  const complete=results.filter(r=>r.ok).length;$("#compareStatus").textContent=compareController.signal.aborted?"Perbandingan dihentikan.":complete+" dari "+cards.length+" model berhasil.";
+  const complete=results.filter(result=>result.ok).length;$("#compareStatus").textContent=compareController.signal.aborted?"Perbandingan dihentikan.":complete+" dari "+cards.length+" target berhasil.";
  }finally{busy=false;compareController=null;$("#compareRunBtn").disabled=false;$("#compareStopBtn").disabled=true}
 }
 async function loadModels(){const status=$("#configStatus");status.textContent="Memeriksa koneksi dan memuat model...";try{const data=await requestApi({action:"models"});renderModels(data.models||[]);status.textContent=(data.models||[]).length+" model ditemukan. Pilih model dari Model hub.";notify("Provider terhubung.")}catch(e){status.textContent="Gagal: "+e.message}}
