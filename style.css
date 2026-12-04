@@ -142,3 +142,5 @@ body{background:var(--paper);color:var(--ink)}
 #projectPatchApply:disabled{opacity:.45;cursor:not-allowed}
 
 .patch-validation{max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:11px;border:1px solid #e1e4d7;border-radius:9px;background:#fbfaf5;color:#626653;font:10px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+
+.lab-error-tools{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap;margin:0 0 12px}.lab-error-tools pre{flex:1;min-width:220px;max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px 12px;border:1px solid #e8c9bf;border-radius:10px;background:#fff5f1;color:#9a493a;font:10px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.lab-error-tools pre[hidden]{display:none}.lab-error-tools button:disabled{opacity:.45;cursor:not-allowed}
