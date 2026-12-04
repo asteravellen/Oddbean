@@ -1,164 +1,151 @@
 <div align="center">
 
-<img src="assets/oddbean-mascot.png" width="132" alt="Oddbean mascot" />
-
-# O D D B E A N
-
-### One space. Many minds.
-
-**A workspace for your AI-powered ideas.**
-
-Chat with different models. Compare their answers. Build and preview ideas in one focused workspace.
+<img src="assets/readme-banner.svg" width="100%" alt="Oddbean — One space. Many minds." />
 
 <br />
 
-<a href="https://oddbean.vercel.app"><strong>✦ Explore Oddbean</strong></a>
-&nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="https://github.com/asteravellen/Oddbean"><strong>⌘ View source</strong></a>
+<a href="https://oddbean.vercel.app"><strong>OPEN ODDBean ↗</strong></a>
+&nbsp;&nbsp; <sub>·</sub> &nbsp;&nbsp;
+<a href="https://github.com/asteravellen/Oddbean"><strong>VIEW SOURCE</strong></a>
+&nbsp;&nbsp; <sub>·</sub> &nbsp;&nbsp;
+<a href="docs/SELF-HOSTING.md"><strong>SELF-HOST</strong></a>
 
 <br /><br />
 
-<a href="https://github.com/asteravellen/Oddbean/stargazers"><img src="https://img.shields.io/github/stars/asteravellen/Oddbean?style=for-the-badge&color=8BC34A&label=STARS" alt="GitHub stars" /></a>
-<a href="https://github.com/asteravellen/Oddbean/forks"><img src="https://img.shields.io/github/forks/asteravellen/Oddbean?style=for-the-badge&color=26352A&label=FORKS" alt="GitHub forks" /></a>
-<a href="https://github.com/asteravellen/Oddbean/issues"><img src="https://img.shields.io/github/issues/asteravellen/Oddbean?style=for-the-badge&color=26352A&label=ISSUES" alt="GitHub issues" /></a>
+<a href="https://github.com/asteravellen/Oddbean/stargazers"><img src="https://img.shields.io/github/stars/asteravellen/Oddbean?style=flat-square&color=9bd66b&label=STARS" alt="GitHub stars" /></a>
+<a href="https://github.com/asteravellen/Oddbean/network/members"><img src="https://img.shields.io/github/forks/asteravellen/Oddbean?style=flat-square&color=38583b&label=FORKS" alt="GitHub forks" /></a>
+<a href="https://github.com/asteravellen/Oddbean/issues"><img src="https://img.shields.io/github/issues/asteravellen/Oddbean?style=flat-square&color=38583b&label=ISSUES" alt="GitHub issues" /></a>
+<img src="https://img.shields.io/badge/status-in%20development-9bd66b?style=flat-square" alt="In development" />
 
 <br />
 
-<sub>✳ Independent · Multi-provider · Self-hostable · In active development</sub>
+<sub>Independent project · Multi-provider · Self-hostable</sub>
 
 </div>
 
 ---
 
-## 01 / The idea
+## A little space for big ideas.
 
-Oddbean brings your AI workflow into one place.
+Oddbean is a self-hostable AI workspace that brings conversations, models, projects, and lightweight coding tools together — with the freedom to connect your own provider.
 
-Instead of jumping between separate tools, use one workspace to talk to models, compare responses, organize project context, and experiment with code.
+No one-size-fits-all model. **Choose the AI that fits the task.**
 
-**Your workspace. Your provider. Your way of building.**
-
-## 02 / Inside the workspace
+## The workspace
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### ◈ AI Chat
+**01 — Chat**
 
-Stream conversations, keep chat history organized, and work with the model you choose.
-
-</td>
-<td width="50%" valign="top">
-
-### ⇄ Model Compare
-
-Put 2–3 models side by side and compare their responses.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### ▤ Project Files
-
-Keep project files in your browser and choose which context to share with AI.
+Stream AI conversations and keep your chat history organized.
 
 </td>
 <td width="50%" valign="top">
 
-### ⌘ Code Lab
+**02 — Model hub**
 
-Edit HTML, CSS, and JavaScript with a sandboxed browser preview.
+Connect a provider, load its available models, and choose what powers your workspace.
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-### ⬡ Patch Review
+**03 — Compare**
 
-Inspect AI-proposed file changes, validate them, and apply them when you're ready.
+Run 2–3 models side by side to explore different answers.
 
 </td>
 <td width="50%" valign="top">
 
-### ✳ Provider Choice
+**04 — Projects & files**
 
-Connect supported providers using your own API configuration.
+Organize ideas, instructions, and local project files in one place.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**05 — Code Lab**
+
+Edit and preview HTML, CSS, and JavaScript in a sandboxed browser environment.
+
+</td>
+<td width="50%" valign="top">
+
+**06 — Patch review**
+
+Preview and validate AI-proposed file changes before choosing to apply them.
 
 </td>
 </tr>
 </table>
 
-## 03 / Bring your own AI
+## Connect your AI
 
-Connect to supported APIs:
+Supported connections:
 
-- **Google Gemini**
-- **Anthropic**
-- **OpenAI-compatible APIs**
+- Google Gemini
+- Anthropic
+- OpenAI-compatible APIs
 
-Compatibility depends on the provider's API and the selected model. Oddbean does not include model credits; provider pricing and usage limits still apply.
+Model availability and compatibility depend on the provider's API. Oddbean does not include AI credits; provider pricing and usage limits apply.
 
-## 04 / Get started
+## Your own workspace in 4 steps
 
-Want your own workspace? Run your own deployment.
+1. **Deploy** — follow the [self-hosting guide](docs/SELF-HOSTING.md).
+2. **Connect** — open Settings and enter your provider configuration.
+3. **Choose** — test the connection and load available models.
+4. **Create** — start a chat, compare models, or open a project.
 
-1. Follow the [self-hosting guide](docs/SELF-HOSTING.md).
-2. Open **Settings** in your deployment.
-3. Add your provider's API URL and API key.
-4. Test the connection, load available models, and start building.
+## Privacy, without the vague promises
 
-<sub>Always check provider pricing and only enter API keys on an instance you operate or trust.</sub>
+Oddbean is designed for **one owner per self-hosted deployment**, not as a shared public API-key proxy.
 
-## 05 / Privacy & architecture
-
-Oddbean is designed for **one owner per self-hosted deployment** — not as a shared public API-key proxy.
-
-- API keys are held in browser memory, then sent to your Oddbean backend at `/api/chat` and forwarded to the selected provider.
-- Keys are not intentionally saved in browser storage or provider profiles.
-- Chats and project files are stored in the current browser; there is no automatic cloud sync.
+- The API key is held in browser memory and sent to your Oddbean backend at `/api/chat`, which forwards it to the selected provider.
+- The app does not intentionally save API keys in browser storage or provider profiles.
+- Chats and project files are stored in the current browser. There is no automatic cloud sync.
 - Attachment support depends on the provider and selected model.
 
-**The owner instance is access-protected.** It is not a public demo or a shared service.
+Only use an instance you operate or trust. The owner instance linked above is access-protected and is not a public shared service.
 
-## 06 / Honest limits
+## Still growing
 
-Oddbean is still in active development. Code Lab is a browser-based preview environment, not a full IDE. It does not provide a terminal, package installation, Git integration, or an autonomous agent that edits projects for you.
+Oddbean is in active development. Code Lab is a sandboxed browser preview, **not a full IDE**: no terminal, package installation, Git integration, or autonomous project-editing agent. AI-proposed changes require your review and explicit approval.
 
-AI-proposed changes must be reviewed, validated, and explicitly applied. Always review code before using it.
+## Project guide
 
-## 07 / Project documentation
-
-| Guide | Description |
+| Read this | When you need it |
 | --- | --- |
 | [Self-hosting](docs/SELF-HOSTING.md) | Deploy your own instance |
-| [Security](docs/SECURITY.md) | Security design and limitations |
-| [Privacy Policy](docs/PRIVACY-POLICY.md) | Privacy policy template |
-| [License & asset audit](docs/LICENSE-AUDIT.md) | Licensing and asset notes |
+| [Security](docs/SECURITY.md) | Understand security controls and limitations |
+| [Privacy policy template](docs/PRIVACY-POLICY.md) | Prepare deployment privacy information |
+| [License & asset audit](docs/LICENSE-AUDIT.md) | Review licensing and asset notes |
 
 ---
 
 <div align="center">
 
-<img src="assets/oddbean-mascot.png" width="76" alt="Oddbean mascot" />
+<img src="assets/oddbean-mascot.png" width="82" alt="Oddbean mascot" />
 
-### Like the idea? Leave a ⭐
+### If Oddbean sparks an idea, leave a ⭐
 
-If Oddbean feels useful or interesting, consider starring the repository. It helps others discover the project.
+A star helps people discover the project and encourages continued development.
 
-<a href="https://github.com/asteravellen/Oddbean/stargazers"><strong>★ Star Oddbean on GitHub</strong></a>
-
-<br />
-
-<sub>Made with curiosity and a little green.</sub>
+<a href="https://github.com/asteravellen/Oddbean/stargazers"><strong>★ STAR ODDbean</strong></a>
 
 <br /><br />
 
-<sub>Oddbean is an independent project and is not affiliated with OpenAI, Anthropic, Google, or other AI providers. Provider names describe compatibility only.</sub>
+<sub>Made with curiosity and a little green.</sub>
 
 <br />
+
+<sub>Oddbean is independent and is not affiliated with OpenAI, Anthropic, Google, or other AI providers. Provider names describe compatibility only.</sub>
+
+<br /><br />
 
 <sub>No project-wide open-source license is included yet. Do not assume the repository is licensed for redistribution or commercial use. Review third-party asset and dependency terms before release.</sub>
 
