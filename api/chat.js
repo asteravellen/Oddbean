@@ -13,9 +13,13 @@ function readProvider(provider = {}) {
     throw new Error("Base URL harus HTTPS publik yang valid.");
   }
   const host = url.hostname.toLowerCase();
-  const protocol = host === "generativelanguage.googleapis.com" ? "gemini"
+  const detected = host === "generativelanguage.googleapis.com" ? "gemini"
     : host === "api.anthropic.com" ? "anthropic"
     : "openai";
+  const allowed = ["auto", "openai", "gemini", "anthropic"];
+  const requested = typeof provider.protocol === "string" ? provider.protocol : "auto";
+  if (!allowed.includes(requested)) throw new Error("API protocol tidak didukung.");
+  const protocol = requested === "auto" ? detected : requested;
   return { apiKey, baseUrl, model, protocol };
 }
 
@@ -42,7 +46,7 @@ async function listModels(config) {
   const { protocol, baseUrl, apiKey } = config;
   let data;
   if (protocol === "gemini") {
-    data = await request(endpoint(baseUrl, "/models?key=" + encodeURIComponent(apiKey)));
+    data = await request(endpoint(baseUrl, "/models"), { headers: { "x-goog-api-key": apiKey } });
     return (data.models || [])
       .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
       .map(m => ({ id: String(m.name || "").replace(/^models\//, ""), name: m.displayName || m.name }));
@@ -53,9 +57,14 @@ async function listModels(config) {
     });
     return (data.data || []).map(m => ({ id: String(m.id || ""), name: m.display_name || m.id })).filter(m => m.id);
   }
-  data = await request(endpoint(baseUrl, "/models"), {
-    headers: { Authorization: "Bearer " + apiKey }
-  });
+  try {
+    data = await request(endpoint(baseUrl, "/models"), {
+      headers: { Authorization: "Bearer " + apiKey }
+    });
+  } catch (error) {
+    if (error.status === 404 || error.status === 405) return [];
+    throw error;
+  }
   return (data.data || []).map(m => ({ id: String(m.id || ""), name: String(m.name || m.id || "") })).filter(m => m.id);
 }
 
@@ -69,8 +78,8 @@ async function chatGemini(config, messages) {
   const body = { contents, generationConfig: { temperature: 0.7 } };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
   const data = await request(endpoint(baseUrl, "/models/" + encodeURIComponent(model) +
-    ":generateContent?key=" + encodeURIComponent(apiKey)), {
-    method: "POST", body: JSON.stringify(body)
+    ":generateContent"), {
+    method: "POST", headers: { "x-goog-api-key": apiKey }, body: JSON.stringify(body)
   });
   const reply = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
   if (!reply) throw new Error(data.promptFeedback?.blockReason || "Gemini tidak mengembalikan teks jawaban.");
