@@ -56,6 +56,19 @@
   Object.values(fields).forEach(field => field.addEventListener("keydown", event => {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") run();
   }));
+  window.OddbeanCodeLab = {
+    openWithFile(file) {
+      const name = String(file?.name || "").toLowerCase();
+      const target = name.endsWith(".html") || name.endsWith(".htm") ? "html" : name.endsWith(".css") ? "css" : name.endsWith(".js") ? "js" : "";
+      if (!target) return false;
+      fields[target].value = String(file.content || "");
+      currentStoreKey = getStoreKey();
+      save();
+      setTab(target);
+      run();
+      return true;
+    }
+  };
   load();
   setTab("html");
   run();
