@@ -50,7 +50,7 @@ Describe the actual behavior of your deployed version:
 
 - **Browser workspace data:** the current app stores chats, projects, project files, preferences, and usage estimates in browser storage on the current device. This storage is not encrypted by Oddbean.
 - **Text file context:** text file contents included in a chat may be part of the saved user message.
-- **Attachments:** image/PDF payloads are sent with the active provider request. Verify whether and how your deployed version retains attachment data.
+- **Attachments:** image/PDF binary payloads are sent with the active provider request and are not restored from browser chat history after reload or regeneration in the current app. The hosting environment and selected AI provider still process the request and may retain data under their own logs, terms, and settings. Text extracted from text-file attachments is included in the saved chat message.
 - **API keys:** the app does not intentionally persist keys in browser storage; keys are transmitted to the backend for request handling.
 - **Backend logs and monitoring:** [STATE WHETHER REQUEST BODIES, HEADERS, OR KEYS ARE LOGGED, WHERE, AND FOR HOW LONG. Configure redaction.]
 - **Hosting logs and backups:** [IDENTIFY PROVIDER, REGION, DATA TYPES, AND RETENTION.]
