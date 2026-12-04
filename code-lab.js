@@ -1,6 +1,7 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  const getStoreKey = () => { const project = window.OddbeanWorkspace?.getActiveProject?.(); return "oddbean_codelab_v1:" + (project?.id || "personal"); };\n  let currentStoreKey = getStoreKey();
+  const getStoreKey = () => { const project = window.OddbeanWorkspace?.getActiveProject?.(); return "oddbean_codelab_v1:" + (project?.id || "personal"); };
+  let currentStoreKey = getStoreKey();
   const fields = { html: $("#labHtml"), css: $("#labCss"), js: $("#labJs") };
   const tabs = [...document.querySelectorAll("[data-lab-tab]")];
   const status = $("#labStatus");
@@ -41,7 +42,8 @@
       status.textContent = "Could not save draft in this browser";
     }
   }
-  $("#labAskAI").addEventListener("click", () => { const project = window.OddbeanWorkspace?.getActiveProject?.(); const request = "Help me improve this Code Lab project. Return complete updated HTML, CSS, and JavaScript in separate fenced code blocks. Explain any important changes.\n\n" + (project ? "Project: " + project.name + "\n" : "") + "HTML:\n```html\n" + fields.html.value + "\n```\nCSS:\n```css\n" + fields.css.value + "\n```\nJavaScript:\n```javascript\n" + fields.js.value + "\n```"; const composer = document.querySelector("#prompt"); if (composer) { composer.value = request; composer.dispatchEvent(new Event("input", { bubbles: true })); document.querySelector("#overlay")?.classList.remove("show"); document.querySelectorAll(".modal").forEach(modal => modal.classList.remove("show")); composer.focus(); } });\n  window.addEventListener("oddbean:project-change", () => { const data = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value])); try { localStorage.setItem(currentStoreKey, JSON.stringify(data)); } catch {} currentStoreKey = getStoreKey(); load(); run(); });
+  $("#labAskAI").addEventListener("click", () => { const project = window.OddbeanWorkspace?.getActiveProject?.(); const request = "Help me improve this Code Lab project. Return complete updated HTML, CSS, and JavaScript in separate fenced code blocks. Explain any important changes.\n\n" + (project ? "Project: " + project.name + "\n" : "") + "HTML:\n```html\n" + fields.html.value + "\n```\nCSS:\n```css\n" + fields.css.value + "\n```\nJavaScript:\n```javascript\n" + fields.js.value + "\n```"; const composer = document.querySelector("#prompt"); if (composer) { composer.value = request; composer.dispatchEvent(new Event("input", { bubbles: true })); document.querySelector("#overlay")?.classList.remove("show"); document.querySelectorAll(".modal").forEach(modal => modal.classList.remove("show")); composer.focus(); } });
+  window.addEventListener("oddbean:project-change", () => { const data = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value])); try { localStorage.setItem(currentStoreKey, JSON.stringify(data)); } catch {} currentStoreKey = getStoreKey(); load(); run(); });
   $("#labRun").addEventListener("click", run);
   $("#labSave").addEventListener("click", save);
   $("#labReset").addEventListener("click", () => {
