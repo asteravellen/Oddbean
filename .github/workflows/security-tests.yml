@@ -1,0 +1,30 @@
+name: Security regression tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run backend security tests
+        run: node --test
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check workspace.js
+          node --check project-files.js
+          node --check code-lab.js
+          node --check api/chat.js
