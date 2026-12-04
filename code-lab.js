@@ -27,8 +27,8 @@
   }
   function run() {
     const html = fields.html.value;
-    const css = fields.css.value.replace(/<\\/style/gi, "<\\/style");
-    const js = fields.js.value.replace(/<\\/script/gi, "<\\/script");
+    const css = fields.css.value.replace(/<\/style/gi, "<\\/style");
+    const js = fields.js.value.replace(/<\/script/gi, "<\\/script");
     frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + '</style></head><body>' + html + '<script>' + js + '<\\/script></body></html>';
     status.textContent = "Preview updated · runs in an isolated sandbox";
   }
