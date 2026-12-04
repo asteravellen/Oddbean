@@ -1,135 +1,195 @@
 <div align="center">
 
-<img src="assets/oddbean-mascot.png" width="220" alt="Oddbean green bean mascot" />
+<img src="assets/oddbean-mascot.png" width="196" alt="Oddbean — the green bean mascot" />
 
 # 𝙊𝙙𝙙𝙗𝙚𝙖𝙣
 
-### Your AI space. Your models. Your rules.
+### One space. Many minds.
 
-A playful-looking workspace with a serious goal: bring your favorite AI providers together in one clean chat experience.
+**Your AI space. Your models. Your rules.**
 
-<p>
-  <a href="https://oddbean.vercel.app"><img src="https://img.shields.io/badge/OPEN%20ODDBEAN-78B82A?style=for-the-badge&logo=vercel&logoColor=white" alt="Open Oddbean" /></a>
-  <a href="https://github.com/asteravellen/Oddbean"><img src="https://img.shields.io/badge/SOURCE%20CODE-202020?style=for-the-badge&logo=github&logoColor=white" alt="Source code" /></a>
-</p>
-
-<img src="https://img.shields.io/badge/STATUS-ACTIVE%20DEVELOPMENT-8BC34A?style=flat-square" alt="Active development" />
-<img src="https://img.shields.io/badge/BUILT%20FOR-MULTI--PROVIDER%20AI-242424?style=flat-square" alt="Multi-provider AI" />
+A flexible AI chat workspace that brings supported providers, models, and conversations together — with a little personality.
 
 <br />
 
-**Meet the bean. Say hi to a better-organized AI workflow.**
+<a href="https://oddbean.vercel.app">
+  <img src="https://img.shields.io/badge/✳%20OPEN%20ODDBEAN-78B82A?style=for-the-badge&logoColor=white" alt="Open Oddbean" />
+</a>
+<a href="https://github.com/asteravellen/Oddbean">
+  <img src="https://img.shields.io/badge/⌘%20EXPLORE%20SOURCE-202020?style=for-the-badge&logo=github&logoColor=white" alt="Explore source code" />
+</a>
+
+<br /><br />
+
+<img src="https://img.shields.io/badge/IN%20ACTIVE-DEVELOPMENT-8BC34A?style=flat-square" alt="In active development" />
+<img src="https://img.shields.io/badge/AI-MULTI--PROVIDER-26352A?style=flat-square" alt="Multi-provider AI" />
+<img src="https://img.shields.io/badge/ACCESS-WEB%20APP-26352A?style=flat-square" alt="Web app" />
+
+<br /><br />
+
+*Small bean. Big conversations.*
 
 </div>
 
 ---
 
-## ✳︎ The idea
+<div align="center">
 
-Oddbean is a browser-based AI chat workspace. Instead of being tied to one model provider, you can connect supported services using your own API credentials, pick a model, and keep your conversations in one place.
+**A calmer place to work with AI.**
 
-The mascot is friendly. The goal is simple. The provider choice stays yours.
+Connect the services you use, choose a model, and keep your chats organized in one browser-based workspace.
 
-## ◈ What you can do
+</div>
+
+## ✳︎ Inside Oddbean
 
 <table>
 <tr>
-<td width="50%">
+<td width="50%" valign="top">
 
-### ◉ One workspace
-Keep chats together and organize conversations with rename, pin, archive, restore, and delete actions.
+### ◉ Your own AI lineup
 
-</td>
-<td width="50%">
-
-### ◉ Your provider setup
-Create provider profiles and switch between supported API configurations.
+Create provider profiles and switch between supported API configurations. Choose the model that fits the task.
 
 </td>
-</tr>
-<tr>
-<td width="50%">
+<td width="50%" valign="top">
 
-### ◉ Live responses
-Stream model output as it arrives, then read completed answers with formatted Markdown.
+### ◉ Conversations, organized
 
-</td>
-<td width="50%">
-
-### ◉ Useful chat tools
-Copy responses, regenerate answers, and use coding-focused instructions.
+Keep chats together with rename, pin, archive, restore, and delete actions.
 
 </td>
 </tr>
 <tr>
-<td width="50%">
+<td width="50%" valign="top">
 
-### ◉ Multimodal input
-Send supported images and PDFs through compatible providers and models.
+### ◉ Responses in real time
+
+Watch answers stream in as they are generated, then read completed replies with Markdown formatting.
 
 </td>
-<td width="50%">
+<td width="50%" valign="top">
 
-### ◉ Usage overview
-Review local request activity and estimated usage information.
+### ◉ Tools for the flow
+
+Copy and regenerate responses, or use coding-focused instructions when working on code.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ◉ More than plain text
+
+Send supported image and PDF attachments through compatible provider adapters and models.
+
+</td>
+<td width="50%" valign="top">
+
+### ◉ A view of usage
+
+Review local request activity and estimated usage information in the workspace.
 
 </td>
 </tr>
 </table>
 
-## ⌘ Provider connections
+## ⌘ Connect your provider
 
-Oddbean currently includes adapters for:
+Oddbean currently includes these provider connections:
 
-| Provider connection | Notes |
-| --- | --- |
-| **Google Gemini** | Uses the Gemini API adapter. |
-| **Anthropic** | Uses the Anthropic Messages API adapter. |
-| **OpenAI-compatible APIs** | Works with services exposing compatible chat-completion endpoints; model discovery depends on the service. |
+| Provider | Connection |
+| :--- | :--- |
+| **Google Gemini** | Gemini API adapter |
+| **Anthropic** | Anthropic Messages API adapter |
+| **OpenAI-compatible APIs** | Services that expose compatible chat-completion endpoints |
 
-> **Bring your own API key.** Oddbean does not include provider credits and does not promise that a model is free. Pricing, limits, and feature support are determined by the provider and the model you select.
+OpenAI-compatible services can differ in model discovery, streaming, and supported input types. The features available in a conversation depend on the provider, its API implementation, and the selected model.
+
+> **Your key. Your provider.** Oddbean does not bundle API credits or guarantee that a model is free. Providers set their own prices, limits, and availability. Check those details before sending requests.
 
 ## ⇢ Get started
 
-1. Open [Oddbean](https://oddbean.vercel.app).
-2. Go to **Settings**.
-3. Choose the provider adapter that matches your service.
-4. Enter the provider's HTTPS API base URL and API key.
-5. Select **Test & load models**.
-6. Choose a model in **Model hub** (or enter its model ID manually if needed).
-7. Start chatting.
+<ol>
+<li>Open <a href="https://oddbean.vercel.app">Oddbean</a>.</li>
+<li>Go to <strong>Settings</strong>.</li>
+<li>Choose the adapter that matches your provider.</li>
+<li>Enter the provider's HTTPS API base URL and API key.</li>
+<li>Select <strong>Test &amp; load models</strong>.</li>
+<li>Choose a model in <strong>Model hub</strong>, or enter its model ID manually if needed.</li>
+<li>Start a conversation.</li>
+</ol>
 
-### Before your first request
+### Before you connect
 
 - [ ] Check the provider's pricing and rate limits.
-- [ ] Confirm that the API key belongs to the selected provider.
-- [ ] Choose a model that supports the features you need.
+- [ ] Make sure the API key matches the selected provider.
+- [ ] Confirm that your chosen model supports the features you need.
 - [ ] Keep your API key private.
 
 ## ◈ Privacy, storage & compatibility
 
-- API keys stay in page memory while the page is open; they are not saved in browser storage or provider profiles.
-- Provider profiles store configuration such as base URL, model ID, and protocol. Re-enter the API key after reloading or switching profiles.
-- Chat history, projects, and local usage information are stored in the browser on the current device.
-- Conversations are not automatically synchronized across devices.
-- Attachment contents are used for the active request and are not retained as reusable attachment data in chat history.
-- Image and PDF support varies by provider adapter and model. PDF input is supported by the Gemini and Anthropic adapters; generic OpenAI-compatible connections support images only when the selected model supports the required vision format.
-- Local usage figures are estimates, not guaranteed provider billing totals.
+| Data or feature | How it works |
+| :--- | :--- |
+| **API keys** | Held in page memory while the page is open; not saved in browser storage or provider profiles. |
+| **Provider profiles** | Store configuration such as base URL, model ID, and protocol. Re-enter the API key after reloading or switching profiles. |
+| **Chats and projects** | Stored in the browser on the current device. |
+| **Cross-device sync** | Conversations are not automatically synchronized between devices. |
+| **Attachments** | Contents are used for the active request and are not retained as reusable attachment data in chat history. |
+| **Usage information** | Local figures are estimates, not guaranteed provider billing totals. |
 
-## ⚑ What Oddbean is not
+### Image and PDF support
 
-Oddbean is a chat workspace, not a universal gateway to every AI service. It does not currently provide built-in web search, arbitrary code execution, cloud-drive connectors, or cross-device history sync. Coding mode adds coding-oriented instructions; it does not execute code.
+Support depends on the provider adapter and selected model:
+
+- PDF input is supported by the Gemini and Anthropic adapters.
+- Generic OpenAI-compatible connections support images only when the selected model supports the required vision format.
+- Not every provider or model supports every attachment type.
+
+## ? Frequently asked
+
+<details>
+<summary><strong>Does Oddbean provide free AI models?</strong></summary>
+
+Oddbean does not provide its own model credits. Some providers may offer free tiers, while others charge for usage. Pricing depends on the provider and model.
+</details>
+
+<details>
+<summary><strong>Can I connect different AI providers?</strong></summary>
+
+Yes. Oddbean includes Gemini, Anthropic, and OpenAI-compatible API connections. Compatibility depends on the service's API implementation.
+</details>
+
+<details>
+<summary><strong>Why do I need to enter my API key again?</strong></summary>
+
+API keys are kept in page memory and are not saved in browser storage or provider profiles. You need to enter the key again after reloading the page or switching profiles.
+</details>
+
+<details>
+<summary><strong>Are my chats synchronized across devices?</strong></summary>
+
+No. Chat history and projects are stored locally in the browser on the device being used.
+</details>
+
+## ⚑ A quick note on scope
+
+Oddbean is an AI chat workspace — not a universal gateway to every AI service. It does not currently provide built-in web search, arbitrary code execution, cloud-drive connectors, or cross-device history sync. Coding mode adds coding-oriented instructions; it does not execute code.
 
 ---
 
 <div align="center">
 
-<img src="assets/oddbean-mascot.png" width="88" alt="Oddbean mascot" />
+<img src="assets/oddbean-mascot.png" width="82" alt="Oddbean mascot" />
 
-### Thanks for stopping by.
+### Thanks for hanging out with Oddbean.
 
 **Pick a model. Bring your key. Make something useful.**
 
-<sub>Oddbean · Made to keep AI work a little more organized.</sub>
+<sub>Made with curiosity, a little green, and room for many ideas.</sub>
+
+<br />
+
+<a href="https://oddbean.vercel.app">OPEN THE WEB APP ↗</a>
 
 </div>
