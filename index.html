@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f1e8"><meta name="description" content="Oddbean AI — a little space for big ideas.">
+  <title>Oddbean — A little space for big ideas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img src="/mascot.png" alt="Oddbean"><div><b>Oddbean</b></div><button class="close-side" id="closeSide">×</button></div>
+    <label class="search"><span>⌕</span><input id="searchChats" placeholder="Search"></label>
+    <nav>
+      <button class="nav active" data-page="chat"><span>✎</span>New chat</button>
+      <button class="nav" data-page="models"><span>▦</span>Model hub</button>
+      <button class="nav" data-page="projects"><span>▱</span>Projects</button>
+      <button class="nav" data-page="files"><span>▤</span>Files</button>
+      <button class="nav" data-page="agents"><span>✧</span>Agents</button>
+      <button class="nav" id="moreBtn"><span>···</span>More</button>
+    </nav>
+    <div class="recent-title">RECENTS</div><div class="recents" id="recents">
+      <button>Researching local-first AI</button><button>Build a clean API router</button><button>Compare reasoning models</button><button>Summarize a long PDF</button><button>Ideas for a new product</button>
+    </div>
+    <div class="account"><div class="avatar"></div><div><b>Oddbean workspace</b><small>Your personal space</small></div><button id="settingsBtn">⚙</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="hamburger" id="openSide">☰</button>
+      <button class="model-pill" id="modelBtn"><i></i><span><b id="modelName">Qwen 3.5 · 27B</b><small>OPENROUTER / FREE TIER</small></span><em>⌄</em></button>
+      <span class="context">32K / 128K context</span><button class="share" id="shareBtn">↗ <span>Share</span></button><button class="dots" id="settingsTop">···</button>
+    </header>
+    <section class="welcome" id="welcome">
+      <div class="eyebrow">A LITTLE SPACE FOR BIG IDEAS</div>
+      <h1>What’s on your mind today?</h1><p>A curious little workspace for whatever you're working on.</p>
+      <img class="hero-bean" src="/mascot.png" alt="Oddbean mascot">
+      <div class="suggestions">
+        <button data-prompt="Help me write something creative.">⌘ &nbsp;Write & create</button>
+        <button data-prompt="Research this topic and explain the key points: ">⌕ &nbsp;Research</button>
+        <button data-prompt="Help me write and debug code for: ">⌁ &nbsp;Code</button>
+        <button data-prompt="Help me analyze these files: ">▤ &nbsp;Analyze files</button>
+      </div>
+    </section>
+    <section class="conversation" id="conversation"></section>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Message Oddbean..." aria-label="Message Oddbean"></textarea>
+        <div class="composer-tools">
+          <button class="tool attach" id="attachBtn">＋ <span>Attach</span></button><input id="fileInput" type="file" hidden multiple>
+          <button class="tool toggle selected" id="searchToggle">⌕ <span>Search</span></button>
+          <button class="tool toggle" id="codeToggle">⌘ <span>Code</span></button>
+          <div class="tool-menu-wrap"><button class="tool" id="toolsBtn">✧ <span>Tools</span>⌄</button><div class="popover" id="toolsMenu"><b>WORKSPACE TOOLS</b><button data-tool="Web search">⌕ &nbsp;Web search <small>Find current information</small></button><button data-tool="Code execution">⌘ &nbsp;Code execution <small>Write and run code</small></button><button data-tool="Deep research">✧ &nbsp;Deep research <small>Explore a topic in depth</small></button><button data-tool="Chat with files">▤ &nbsp;Chat with files <small>Ask questions about files</small></button><button data-tool="Connectors">◇ &nbsp;Connectors <small>Bring in external tools</small></button><button data-tool="Projects">▱ &nbsp;Projects <small>Organize your work</small></button></div></div>
+          <button class="thinking" id="thinkingBtn">Thinking · Balanced ⌄</button><button class="send" id="sendBtn" aria-label="Send">↑</button>
+        </div>
+      </div><div class="disclaimer">Oddbean can make mistakes. Check important information.</div>
+    </div>
+  </main>
+</div>
+<div class="overlay" id="overlay"></div>
+<div class="model-modal" id="modelModal"><div class="modal-head"><b>Choose a model</b><button class="x" data-close>×</button></div><p>Model name must match the model configured with your API provider.</p><button class="model-option" data-model="Qwen 3.5 · 27B">Qwen 3.5 · 27B <small>OpenRouter · Free tier</small></button><button class="model-option" data-model="GPT-4o mini">GPT-4o mini <small>OpenAI-compatible</small></button><button class="model-option" data-model="Custom model">Custom model <small>Use OPENAI_MODEL in Vercel</small></button></div>
+<div class="settings-modal" id="settingsModal"><div class="modal-head"><b>Workspace settings</b><button class="x" data-close>×</button></div><p>Connect your AI provider securely through Vercel environment variables.</p><div class="env-help"><code>OPENAI_API_KEY</code><code>OPENAI_BASE_URL</code><code>OPENAI_MODEL</code></div><p class="hint">Your API key stays on the server. Never paste a private key into public frontend code.</p><button class="primary" data-close>Got it</button></div>
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body></html>
