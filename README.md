@@ -108,6 +108,10 @@ OpenAI-compatible services can differ in model discovery, streaming, and support
 
 > **Your key. Your provider.** Oddbean does not bundle API credits or guarantee that a model is free. Providers set their own prices, limits, and availability. Check those details before sending requests.
 
+## ⇄ Multi-Model Workspace
+
+Use **Compare** in the top bar to send one prompt to two or three model IDs from your currently active provider. Responses stream side by side so you can compare reasoning style, clarity, and usefulness. The comparison uses the active provider configuration and API key; it does not store additional keys or create separate provider connections. Model availability and billing are controlled by the provider. Comparison results are shown in the workspace and are not automatically saved as chat messages.
+
 ## ⌁ Make something in Code Lab
 
 Code Lab is a lightweight, local playground for HTML, CSS, and JavaScript. Edit each file, run a live preview, and save drafts separately for each project in your current browser. Use **Ask AI** to send the current code to your configured model for suggestions or rewritten code. AI responses still need to be reviewed and pasted into the editor; this is not yet an autonomous file-editing agent. The preview runs in a sandboxed iframe separated from the main Oddbean app.
