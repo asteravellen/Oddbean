@@ -8,7 +8,7 @@
 
 **Your AI space. Your models. Your rules.**
 
-A flexible AI chat workspace that brings supported providers, models, and conversations together — with a little personality.
+A playful AI workspace for conversations, experiments, and making things — bringing supported models and creative tools together under one roof.
 
 <br />
 
@@ -35,9 +35,9 @@ A flexible AI chat workspace that brings supported providers, models, and conver
 
 <div align="center">
 
-**A calmer place to work with AI.**
+**A home base for ideas, AI, and making things.**
 
-Connect the services you use, choose a model, and keep your chats organized in one browser-based workspace.
+Connect a supported model, explore an idea, work through code, and keep your projects close in one browser-based workspace.
 
 </div>
 
@@ -70,9 +70,9 @@ Watch answers stream in as they are generated, then read completed replies with 
 </td>
 <td width="50%" valign="top">
 
-### ◉ Tools for the flow
+### ◉ A place to build
 
-Copy and regenerate responses, or use coding-focused instructions when working on code.
+Open Code Lab to edit HTML, CSS, and JavaScript with a live preview in an isolated browser sandbox.
 
 </td>
 </tr>
@@ -107,6 +107,12 @@ Oddbean currently includes these provider connections:
 OpenAI-compatible services can differ in model discovery, streaming, and supported input types. The features available in a conversation depend on the provider, its API implementation, and the selected model.
 
 > **Your key. Your provider.** Oddbean does not bundle API credits or guarantee that a model is free. Providers set their own prices, limits, and availability. Check those details before sending requests.
+
+## ⌁ Make something in Code Lab
+
+Code Lab is a lightweight, local playground for HTML, CSS, and JavaScript. Edit each file, run a live preview, and save the draft in your current browser. The preview runs in a sandboxed iframe separated from the main Oddbean app.
+
+Code Lab is an early foundation for vibecoding — it is not yet a full IDE. It does not currently include a terminal, package installation, Git integration, cloud project storage, or an autonomous agent that edits a project for you.
 
 ## ⇢ Get started
 
@@ -174,7 +180,7 @@ No. Chat history and projects are stored locally in the browser on the device be
 
 ## ⚑ A quick note on scope
 
-Oddbean is an AI chat workspace — not a universal gateway to every AI service. It does not currently provide built-in web search, arbitrary code execution, cloud-drive connectors, or cross-device history sync. Coding mode adds coding-oriented instructions; it does not execute code.
+Oddbean is an evolving AI creation workspace — not a universal gateway to every AI service. Code Lab can run HTML/CSS/JavaScript previews inside an isolated browser sandbox, but Oddbean does not currently provide a general-purpose terminal, server-side code execution, cloud-drive connectors, or cross-device history sync. Coding mode in chat adds coding-oriented instructions; it does not operate on a project automatically.
 
 ---
 
@@ -182,9 +188,9 @@ Oddbean is an AI chat workspace — not a universal gateway to every AI service.
 
 <img src="assets/oddbean-mascot.png" width="82" alt="Oddbean mascot" />
 
-### Thanks for hanging out with Oddbean.
+### A little space to make big things.
 
-**Pick a model. Bring your key. Make something useful.**
+**Bring an idea. Connect an AI. Build something useful.**
 
 <sub>Made with curiosity, a little green, and room for many ideas.</sub>
 
