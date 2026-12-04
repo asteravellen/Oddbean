@@ -1,6 +1,6 @@
 # Oddbean
 
-![Oddbean mascot](public/mascot.webp)
+![Oddbean mascot](public/mascot.svg)
 
 A little space for big ideas — a responsive AI workspace.
 
