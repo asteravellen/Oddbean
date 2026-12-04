@@ -5,7 +5,6 @@
   const keyFor = id => "oddbean_project_files_v1:" + (id || "personal");
   let files = [];
   let activeFileId = "";
-  const nameInput = $("#projectFileName");
   const editor = $("#projectFileEditor");
   const list = $("#projectFileList");
   const status = $("#projectFileStatus");
@@ -54,7 +53,6 @@
     const file = current();
     editor.disabled = !file;
     editor.value = file?.content || "";
-    if (nameInput) nameInput.value = file?.name || "";
   }
   function saveCurrent(showMessage = true) {
     const file = current(); if (!file || !editor) return true;
