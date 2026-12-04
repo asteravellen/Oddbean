@@ -184,6 +184,7 @@ function validateMessages(messages, protocol) {
       totalTextChars += message.content.length;
     } else {
       if (!Array.isArray(message.content) || message.content.length === 0) throw new Error("Isi pesan tidak valid.");
+      let messageAttachmentCount = 0;
       for (const part of message.content) {
         totalParts++;
         if (totalParts > 240) throw new Error("Terlalu banyak bagian pesan. Ringkas percakapan terlebih dahulu.");
@@ -193,6 +194,8 @@ function validateMessages(messages, protocol) {
           totalTextChars += part.text.length;
           continue;
         }
+        messageAttachmentCount++;
+        if (messageAttachmentCount > 5) throw new Error("Maksimal 5 lampiran per pesan.");
         if (typeof part.mimeType !== "string" || typeof part.data !== "string" ||
             !part.data || part.data.length % 4 !== 0 || !validBase64.test(part.data)) {
           throw new Error("Data lampiran tidak valid.");
