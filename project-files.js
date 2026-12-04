@@ -146,6 +146,7 @@
   window.addEventListener("oddbean:project-change", loadProject);
 
   let pendingChanges = [];
+  let validationPassed = false;
   const snapshotKey = () => "oddbean_project_files_undo_v1:" + (activeProject()?.id || "personal");
   function parsePatch() {
     const raw = $("#projectPatchInput")?.value || "";
@@ -168,8 +169,84 @@
       return {name, content: change.content};
     });
   }
+  function scanDelimiters(source, label) {
+    const stack = [];
+    let quote = "", escaped = false, lineComment = false, blockComment = false;
+    const templateQuote = String.fromCharCode(96);
+    for (let i = 0; i < source.length; i++) {
+      const ch = source[i], next = source[i + 1];
+      if (lineComment) { if (ch === "\n") lineComment = false; continue; }
+      if (blockComment) { if (ch === "*" && next === "/") { blockComment = false; i++; } continue; }
+      if (quote) {
+        if (escaped) { escaped = false; continue; }
+        if (ch === "\\") { escaped = true; continue; }
+        if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === "'" || ch === '"' || ch === templateQuote) { quote = ch; continue; }
+      if (label === "JavaScript" && ch === "/" && next === "/") { lineComment = true; i++; continue; }
+      if (label === "JavaScript" && ch === "/" && next === "*") { blockComment = true; i++; continue; }
+      if ("({[".includes(ch)) stack.push({ch, at:i});
+      else if (")}]".includes(ch)) {
+        const expected = ch === ")" ? "(" : ch === "}" ? "{" : "[";
+        const open = stack.pop();
+        if (!open || open.ch !== expected) return label + ": penutup " + ch + " tidak cocok (karakter " + (i + 1) + ").";
+      }
+    }
+    if (quote) return label + ": string belum ditutup.";
+    if (blockComment) return label + ": komentar belum ditutup.";
+    if (stack.length) return label + ": " + stack[stack.length - 1].ch + " belum ditutup.";
+    return "";
+  }
+  function validateHtml(source) {
+    const doc = new DOMParser().parseFromString(source, "text/html");
+    const ids = [...doc.querySelectorAll("[id]")].map(node => node.id);
+    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+    const missingTargets = [...doc.querySelectorAll("[for], [aria-labelledby], [aria-describedby]")].flatMap(node => {
+      const values = [node.getAttribute("for"), node.getAttribute("aria-labelledby"), node.getAttribute("aria-describedby")].filter(Boolean).flatMap(value => value.split(/\s+/));
+      return values.filter(id => !doc.getElementById(id));
+    });
+    const warnings = [];
+    if (duplicates.length) warnings.push("ID duplikat: " + [...new Set(duplicates)].slice(0, 5).join(", "));
+    if (missingTargets.length) warnings.push("Referensi elemen tidak ditemukan: " + [...new Set(missingTargets)].slice(0, 5).join(", "));
+    return {errors: [], warnings, detail: "HTML berhasil dibaca oleh parser browser."};
+  }
+  function validateChange(change) {
+    const ext = change.name.split(".").pop().toLowerCase();
+    if (["js","mjs","cjs","jsx","ts","tsx"].includes(ext)) {
+      const error = scanDelimiters(change.content, "JavaScript");
+      return {errors: error ? [error] : [], warnings: ["Pemeriksaan JavaScript hanya memeriksa pasangan tanda kurung, string, dan komentar; bukan pemeriksaan sintaks penuh atau runtime."], detail: error ? "Struktur JavaScript bermasalah." : "Struktur dasar JavaScript terlihat seimbang."};
+    }
+    if (["css","scss","sass","less"].includes(ext)) {
+      const error = scanDelimiters(change.content, "CSS");
+      const warnings = [];
+      if (!error && typeof CSSStyleSheet !== "undefined") {
+        try { const sheet = new CSSStyleSheet(); sheet.replaceSync(change.content); }
+        catch (issue) { return {errors:["CSS: " + issue.message], warnings, detail:"Browser menolak stylesheet."}; }
+      } else if (typeof CSSStyleSheet === "undefined") warnings.push("Parser CSS browser tidak tersedia; hanya pemeriksaan struktur dasar.");
+      return {errors:error ? [error] : [], warnings, detail:error ? "Struktur CSS bermasalah." : "Struktur dasar CSS lolos."};
+    }
+    if (["html","htm"].includes(ext)) return validateHtml(change.content);
+    return {errors:[], warnings:["Belum ada validator khusus untuk ." + ext + "; file ini tetap perlu ditinjau manual."], detail:"Pemeriksaan otomatis khusus tidak tersedia."};
+  }
+  function validatePatch() {
+    const output = $("#projectPatchValidation"), apply = $("#projectPatchApply");
+    if (!pendingChanges.length) { setStatus("Preview patch dulu sebelum validasi."); return; }
+    validationPassed = false; apply.disabled = true;
+    const results = pendingChanges.map(change => ({name:change.name, ...validateChange(change)}));
+    const errors = results.flatMap(result => result.errors.map(message => "ERROR · " + result.name + " — " + message));
+    const warnings = results.flatMap(result => result.warnings.map(message => "WARN · " + result.name + " — " + message));
+    const lines = results.map(result => (result.errors.length ? "✕ " : "✓ ") + result.name + " — " + result.detail);
+    output.textContent = [...lines, ...errors, ...warnings].join("\n") || "Tidak ada file untuk diperiksa.";
+    validationPassed = errors.length === 0;
+    apply.disabled = !validationPassed;
+    setStatus(validationPassed ? "Validasi struktur selesai. Tinjau patch sebelum Apply." : "Validasi menemukan error. Perbaiki patch lalu preview dan validasi ulang.");
+  }
   function previewPatch() {
     const diff = $("#projectPatchDiff"), apply = $("#projectPatchApply");
+    validationPassed = false;
+    apply.disabled = true;
+    $("#projectPatchValidation").textContent = "Belum divalidasi. Jalankan Validate patch setelah preview.";
     try {
       pendingChanges = parsePatch();
       const summary = pendingChanges.map(change => {
@@ -180,11 +257,12 @@
       apply.disabled = false;
       setStatus(pendingChanges.length + " perubahan siap ditinjau. Belum ada file yang diubah.");
     } catch (error) {
-      pendingChanges = []; apply.disabled = true; diff.textContent = error.message; setStatus("Patch tidak valid.");
+      pendingChanges = []; validationPassed = false; apply.disabled = true; diff.textContent = error.message; $("#projectPatchValidation").textContent = "Patch belum valid."; setStatus("Patch tidak valid.");
     }
   }
   function applyPatch() {
-    if (!pendingChanges.length || !window.confirm("Terapkan " + pendingChanges.length + " perubahan ke project ini?")) return;
+    if (!pendingChanges.length || !validationPassed) { setStatus("Jalankan Validate patch dan perbaiki error sebelum Apply."); return; }
+    if (!window.confirm("Terapkan " + pendingChanges.length + " perubahan ke project ini?")) return;
     const backup = JSON.stringify(files);
     try { localStorage.setItem(snapshotKey(), backup); }
     catch { setStatus("Tidak cukup ruang untuk menyimpan undo. Patch dibatalkan."); return; }
@@ -197,7 +275,7 @@
     const previous = files; files = next;
     if (!write()) { files = previous; return; }
     activeFileId = files.find(file => file.name.toLowerCase() === pendingChanges[0].name.toLowerCase())?.id || activeFileId;
-    pendingChanges = []; $("#projectPatchApply").disabled = true; render();
+    pendingChanges = []; validationPassed = false; $("#projectPatchApply").disabled = true; $("#projectPatchValidation").textContent = "Patch sudah diterapkan."; render();
     $("#projectPatchDiff").textContent = "Patch diterapkan. Gunakan Undo last patch untuk mengembalikan versi sebelumnya.";
     setStatus("Patch diterapkan. " + files.length + " file tersedia.");
   }
@@ -219,6 +297,7 @@
     if (!panel.hidden) $("#projectPatchInput")?.focus();
   });
   $("#projectPatchPreview")?.addEventListener("click", previewPatch);
+  $("#projectPatchValidate")?.addEventListener("click", validatePatch);
   $("#projectPatchApply")?.addEventListener("click", applyPatch);
   $("#projectPatchUndo")?.addEventListener("click", undoPatch);
 
