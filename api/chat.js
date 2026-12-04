@@ -65,7 +65,7 @@ async function listModels(config) {
     if (error.status === 404 || error.status === 405) return [];
     throw error;
   }
-  return (data.data || []).map(m => ({ id: String(m.id || ""), name: String(m.name || m.id || "") })).filter(m => m.id);
+  return (data.data || []).map(m => ({ id: String(m.id || ""), name: String(m.name || m.id || ""), free: m.free === true || m.is_free === true || (m.pricing && Number(m.pricing.prompt) === 0 && Number(m.pricing.completion) === 0) })).filter(m => m.id);
 }
 
 async function chatGemini(config, messages) {
