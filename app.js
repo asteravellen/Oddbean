@@ -56,6 +56,7 @@ async function requestApi(body,config=providerConfig){const response=await fetch
 async function streamApi(body,onText,signal,config=providerConfig){const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,action:"stream",provider:config}),signal});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"Request gagal ("+response.status+")")}if(!response.body)throw new Error("Browser tidak mendukung streaming.");const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",full="";const processEvent=event=>{const raw=event.split(/\r?\n/).filter(line=>line.startsWith("data:")).map(line=>line.slice(5).replace(/^ /,"")).join("\n").trim();if(!raw||raw==="[DONE]")return;let item;try{item=JSON.parse(raw)}catch{return}if(item.error)throw new Error(item.error);if(typeof item.text==="string"){full+=item.text;onText(full)}};while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||"";events.forEach(processEvent)}buffer+=decoder.decode();if(buffer.trim())processEvent(buffer);return full}
 
 let compareController=null;
+let compareAvailableModels=[];
 function compareProviderOptions(){
  const options=[{id:"current",name:"Current settings",config:providerConfig}];
  providerProfiles.forEach(profile=>options.push({id:profile.id,name:profile.name,config:profile.config}));
@@ -116,7 +117,8 @@ $("#compareAddTarget").onclick=()=>{
  createCompareTarget({profileId:"current",apiKey:"",model:""},"");
 };
 $("#compareOpenBtn").onclick=()=>{
- if(!providerConfig.apiKey||!providerConfig.baseUrl||!providerConfig.model){notify("Atur provider dan model dulu.");openSettings();return}
+ const configuredProfiles=providerProfiles.length+(providerConfig.apiKey&&providerConfig.baseUrl?1:0);
+ if(configuredProfiles<2){notify("Siapkan minimal dua provider profile atau satu profile dan provider aktif.");openSettings();return}
  resetCompareTargets();$("#comparePromptInput").value="";$("#compareResults").replaceChildren();$("#compareStatus").textContent="Pilih provider dan model untuk minimal dua target.";openModal("#compareModal");$("#comparePromptInput").focus()
 };
 $("#compareStopBtn").onclick=()=>{if(compareController)compareController.abort()};
