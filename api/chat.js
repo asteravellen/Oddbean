@@ -163,25 +163,29 @@ async function chatAnthropic(config, messages) {
 function validateMessages(messages, protocol) {
   if (!Array.isArray(messages) || messages.length === 0) throw new Error("Pesan tidak boleh kosong.");
   if (messages.length > 60) throw new Error("Percakapan terlalu panjang. Mulai chat baru.");
-  let attachmentCount = 0, totalBase64 = 0;
-  const allowedImages = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  let totalBase64 = 0;
+  const allowedImages = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+  const validBase64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
   for (const message of messages) {
     if (!message || !["system", "user", "assistant"].includes(message.role)) throw new Error("Format pesan tidak valid.");
-    if (!Array.isArray(message.content)) {
-      if (typeof message.content !== "string") throw new Error("Isi pesan tidak valid.");
-      continue;
-    }
+    if (typeof message.content === "string") continue;
+    if (!Array.isArray(message.content) || message.content.length === 0) throw new Error("Isi pesan tidak valid.");
     let messageAttachmentCount = 0;
     for (const part of message.content) {
       if (!part || !["text", "image", "file"].includes(part.type)) throw new Error("Format lampiran tidak valid.");
-      if (part.type === "text") { if (typeof part.text !== "string") throw new Error("Isi teks lampiran tidak valid."); continue; }
-      attachmentCount++;
+      if (part.type === "text") {
+        if (typeof part.text !== "string") throw new Error("Isi teks lampiran tidak valid.");
+        continue;
+      }
       messageAttachmentCount++;
       if (messageAttachmentCount > 5) throw new Error("Maksimal 5 lampiran per pesan.");
-      if (typeof part.data !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(part.data)) throw new Error("Data lampiran tidak valid.");
+      if (typeof part.mimeType !== "string" || typeof part.data !== "string" ||
+          !part.data || part.data.length % 4 !== 0 || !validBase64.test(part.data)) {
+        throw new Error("Data lampiran tidak valid.");
+      }
       totalBase64 += part.data.length;
       if (totalBase64 > 3600000) throw new Error("Total data lampiran terlalu besar.");
-      if (part.type === "image" && !allowedImages.includes(part.mimeType)) throw new Error("Format gambar tidak didukung.");
+      if (part.type === "image" && !allowedImages.has(part.mimeType)) throw new Error("Format gambar tidak didukung.");
       if (part.type === "file" && part.mimeType !== "application/pdf") throw new Error("Format dokumen tidak didukung.");
       if (part.type === "file" && protocol === "openai") throw new Error("PDF belum didukung secara universal oleh provider OpenAI-compatible. Gunakan Gemini/Anthropic atau lampirkan teks hasil ekstraksi.");
     }
