@@ -185,7 +185,7 @@
       }
       if (ch === "'" || ch === '"' || ch === templateQuote) { quote = ch; continue; }
       if (label === "JavaScript" && ch === "/" && next === "/") { lineComment = true; i++; continue; }
-      if (label === "JavaScript" && ch === "/" && next === "*") { blockComment = true; i++; continue; }
+      if (ch === "/" && next === "*") { blockComment = true; i++; continue; }
       if ("({[".includes(ch)) stack.push({ch, at:i});
       else if (")}]".includes(ch)) {
         const expected = ch === ")" ? "(" : ch === "}" ? "{" : "[";
