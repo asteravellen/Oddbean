@@ -259,7 +259,9 @@ async function streamProvider(config, messages, res) {
     if (buffer.trim()) processEvent(buffer);
     if (!abortBinding.isClientAborted()) res.write("data: [DONE]\n\n");
   } catch (error) {
-    if (!abortBinding.isClientAborted() && !res.destroyed && !res.writableEnded) {
+    if (abortBinding.isClientAborted()) return;
+    if (!res.headersSent) throw error;
+    if (!res.destroyed && !res.writableEnded) {
       res.write("data: " + JSON.stringify({ error: "Streaming terputus. Periksa koneksi dan status provider." }) + "\n\n");
     }
   } finally {
@@ -312,4 +314,4 @@ export default async function handler(req, res) {
   }
 }
 
-export { readProvider, assertSameOrigin, validateMessages };
+export { readProvider, assertSameOrigin, validateMessages, bindStreamAbort };
