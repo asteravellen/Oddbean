@@ -142,7 +142,7 @@ async function streamProvider(config, messages, res) {
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split(/\\r?\n/);
+      const lines = buffer.split(/\r?\n/);
       buffer = lines.pop() || "";
       for (const line of lines) {
         if (!line.startsWith("data:")) continue;
@@ -186,7 +186,8 @@ export default async function handler(req, res) {
       const models = await listModels(config);
       return res.status(200).json({ models, protocol: config.protocol });
     }
-    if (!config.model) return res.status(400).json({ error: "Pilih Model ID terlebih dahulu." });\n    if (action === "stream") { if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: "Pesan tidak boleh kosong." }); if (messages.length > 60) return res.status(400).json({ error: "Percakapan terlalu panjang. Mulai chat baru." }); await streamProvider(config, messages, res); return; }
+    if (!config.model) return res.status(400).json({ error: "Pilih Model ID terlebih dahulu." });
+    if (action === "stream") { if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: "Pesan tidak boleh kosong." }); if (messages.length > 60) return res.status(400).json({ error: "Percakapan terlalu panjang. Mulai chat baru." }); await streamProvider(config, messages, res); return; }
     if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: "Pesan tidak boleh kosong." });
     if (messages.length > 60) return res.status(400).json({ error: "Percakapan terlalu panjang. Mulai chat baru." });
     const result = config.protocol === "gemini" ? await chatGemini(config, messages)
