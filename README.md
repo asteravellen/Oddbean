@@ -203,3 +203,7 @@ Oddbean is an evolving AI creation workspace — not a universal gateway to ever
 
 ## Project files
 Create, edit, import, rename, delete, and export text-based files in a project workspace. Files are stored locally in the current browser. Choose which files are included as AI context. AI suggestions are not automatically written to files.
+
+
+## AI Coding Agent foundation
+Project chats can include a lightweight file-structure summary and selected file contents as context. When an assistant returns a valid JSON patch envelope (`{"changes":[{"name":"file.ext","content":"complete file content"}]}`), Oddbean shows a **Review as patch** action that stages the proposal in Project Files. Review proposed content before applying; changes are never written automatically. A single local undo snapshot is available for the most recent applied patch.
