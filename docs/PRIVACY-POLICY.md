@@ -8,7 +8,7 @@
 **Instance URL:** [YOUR INSTANCE URL]
 
 ## 1. Operator
-This instance is self-hosted and operated by [OPERATOR]. The operator determines the purposes and means of processing for this deployment and must assess its obligations under Indonesian Law No. 27 of 2022 on Personal Data Protection (UU PDP). The upstream Oddbean repository maintainer does not automatically operate or control independently deployed instances.
+This is a personal self-hosted instance operated by [OPERATOR] for [DESCRIBE WHO MAY USE IT]. The operator determines the purposes and means of processing for this deployment and must assess its obligations under Indonesian Law No. 27 of 2022 on Personal Data Protection (UU PDP). The upstream Oddbean repository maintainer does not automatically operate or control independently deployed instances. If the operator allows other people to use the instance, the operator must assess the additional controller/processor, notice, consent, security, and contractual obligations that apply.
 
 ## 2. Data that may be processed
 - Prompts, conversation messages, responses, and system instructions.
@@ -18,7 +18,7 @@ This instance is self-hosted and operated by [OPERATOR]. The operator determines
 - Hosting/security metadata such as IP address, timestamps, and request metadata, depending on hosting configuration.
 
 ## 3. API key and message flow
-The current browser UI holds an API key in page memory and does not intentionally save it to browser storage or saved provider profiles. When a user sends a request, the browser sends the key, prompt, conversation context, and selected attachments to this instance's /api/chat backend. That backend uses the key to forward the request to the AI provider. Therefore the key and request content pass through the operator's backend. Do not claim that keys stay exclusively on the device or are visible only to the provider.
+The current browser UI holds an API key in page memory and does not intentionally save it to browser storage or saved provider profiles. When the owner sends a request, the browser sends the key, prompt, conversation context, and selected attachments to this instance's /api/chat backend. That backend uses the key to forward the request to the AI provider. Therefore the key and request content pass through the operator's backend and are also sent to the selected provider. Do not claim that keys stay exclusively on the device or are visible only to the provider. The operator must verify actual hosting logs, monitoring, backups, and provider retention before publishing this policy.
 
 ## 4. Purposes and legal basis
 Purposes: [DESCRIBE EACH SPECIFIC PURPOSE]. Lawful basis: [IDENTIFY AND DOCUMENT THE APPLICABLE BASIS UNDER UU PDP ARTICLE 20 FOR EACH PURPOSE]. If relying on consent, provide the information required by Article 21 before processing, including legality, purpose, data types, retention, processing period, and data subject rights. Record consent appropriately.
