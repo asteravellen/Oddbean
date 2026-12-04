@@ -20,8 +20,22 @@ try{const savedChats=JSON.parse(localStorage.getItem(STORE)||"[]");chats=Array.i
 function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove("show"),2600)}
 function persistChats(){try{localStorage.setItem(STORE,JSON.stringify(chats));return true}catch(error){notify("Penyimpanan chat browser penuh atau tidak tersedia. Ekspor chat untuk membuat cadangan.");return false}}
 function persistProvider(){/* API keys remain in memory only; never persist secrets in browser storage. */}
-function openModal(id){$("#sidebar")?.classList.remove("open");$("#overlay").classList.add("show");$(id).classList.add("show")}
-function closeModals(){$("#overlay").classList.remove("show");$("#sidebar")?.classList.remove("open");$$(".modal").forEach(m=>m.classList.remove("show"))}
+function setSidebarOpen(open){
+ const sidebar=$("#sidebar"),overlay=$("#overlay"),trigger=$("#openSide");
+ if(!sidebar||!overlay)return;
+ sidebar.classList.toggle("open",open);
+ overlay.classList.toggle("show",open||$(".modal").some(m=>m.classList.contains("show")));
+ trigger?.setAttribute("aria-expanded",String(open));
+ sidebar.setAttribute("aria-hidden",String(!open&&window.matchMedia("(max-width: 760px)").matches));
+ if(open)$("#closeSide")?.focus();
+ else trigger?.focus({preventScroll:true});
+}
+function openModal(id){setSidebarOpen(false);$("#overlay").classList.add("show");$(id).classList.add("show")}
+function closeModals(){
+ $(".modal").forEach(m=>m.classList.remove("show"));
+ setSidebarOpen(false);
+ $("#overlay").classList.remove("show");
+}
 function renderProviderProfiles(){const select=$("#providerProfileSelect");select.innerHTML="";const current=document.createElement("option");current.value="";current.textContent="Current settings";select.append(current);providerProfiles.forEach(p=>{const option=document.createElement("option");option.value=p.id;option.textContent=p.name;select.append(option)});select.value=activeProfileId}
 function fillProviderFields(){$("#apiKeyInput").value=providerConfig.apiKey;$("#baseUrlInput").value=providerConfig.baseUrl;$("#modelIdInput").value=providerConfig.model;$("#protocolInput").value=providerConfig.protocol||"auto"}
 function openSettings(){renderProviderProfiles();fillProviderFields();openModal("#settingsModal")}
@@ -152,7 +166,7 @@ $("#saveConfigBtn").onclick=()=>{const c={apiKey:$("#apiKeyInput").value.trim(),
 $("#testConfigBtn").onclick=async()=>{const c={apiKey:$("#apiKeyInput").value.trim(),baseUrl:$("#baseUrlInput").value.trim().replace(/\/+$/,""),model:$("#modelIdInput").value.trim(),protocol:$("#protocolInput").value};if(!c.apiKey||!c.baseUrl){$("#configStatus").textContent="Isi API Key dan Base URL dulu.";return}try{const u=new URL(c.baseUrl);if(u.protocol!=="https:"||u.username||u.password)throw Error("Base URL harus HTTPS publik tanpa username/password.");}catch(e){$("#configStatus").textContent=e.message||"Base URL tidak valid.";return}providerConfig=c;persistProvider();$("#modelList").replaceChildren();$("#modelSearch").value="";await loadModels();updateModelLabel()};
 $("#settingsBtn").onclick=$("#settingsTop").onclick=openSettings;$("#modelBtn").onclick=()=>{openModal("#modelModal");if(providerConfig.apiKey&& !$("#modelList").children.length)loadModels()};
 $("#overlay").onclick=closeModals;$$("[data-close]").forEach(b=>b.onclick=closeModals);
-$("#newChatBtn").onclick=newChat;$("#openSide").onclick=()=>{$("#sidebar").classList.add("open");$("#overlay").classList.add("show")};$("#closeSide").onclick=()=>{$("#sidebar").classList.remove("open");$("#overlay").classList.remove("show")};
+$("#newChatBtn").onclick=newChat;$("#openSide").onclick=()=>setSidebarOpen(true);$("#closeSide").onclick=()=>setSidebarOpen(false);document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("#sidebar")?.classList.contains("open"))setSidebarOpen(false)});
 $("#searchChats").oninput=e=>renderRecents(e.target.value);$("#shareBtn").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Oddbean chat",url:location.href});else{await navigator.clipboard.writeText(location.href);notify("Link disalin.")}}catch{}};
 $("#modelHubBtn").onclick=()=>{$("#modelBtn").click();$("#sidebar").classList.remove("open")};
 $("#projectsBtn").onclick=()=>{window.OddbeanWorkspace?.renderProjects?.();openModal("#projectsModal")};
