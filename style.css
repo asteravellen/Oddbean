@@ -33,3 +33,5 @@ button{touch-action:manipulation}
 @media(max-width:760px){.recent-actions button{font-size:10px;padding:5px 6px}}
 
 .usage-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.usage-stat{background:#f0eee5;border-radius:10px;padding:12px}.usage-stat b,.usage-stat small{display:block}.usage-stat b{font-size:18px}.usage-stat small{font-size:10px;color:#888;margin-top:3px}.usage-logs{display:grid;gap:7px;max-height:38vh;overflow:auto}.usage-provider-status{font-size:11px;color:#708b36}.usage-log{display:grid;gap:5px;padding:10px;border:1px solid #e5e2d9;border-radius:9px}.usage-log b,.usage-log small{display:block;overflow-wrap:anywhere}.usage-log b{font-size:11px}.usage-log small{font-size:10px;color:#888;margin-top:3px}.usage-error{color:#a44!important}
+
+.attachment-chip{max-width:min(100%,260px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-row{overflow-wrap:anywhere}
