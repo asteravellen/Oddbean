@@ -35,3 +35,14 @@ button{touch-action:manipulation}
 .usage-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.usage-stat{background:#f0eee5;border-radius:10px;padding:12px}.usage-stat b,.usage-stat small{display:block}.usage-stat b{font-size:18px}.usage-stat small{font-size:10px;color:#888;margin-top:3px}.usage-logs{display:grid;gap:7px;max-height:38vh;overflow:auto}.usage-provider-status{font-size:11px;color:#708b36}.usage-log{display:grid;gap:5px;padding:10px;border:1px solid #e5e2d9;border-radius:9px}.usage-log b,.usage-log small{display:block;overflow-wrap:anywhere}.usage-log b{font-size:11px}.usage-log small{font-size:10px;color:#888;margin-top:3px}.usage-error{color:#a44!important}
 
 .attachment-chip{max-width:min(100%,260px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-row{overflow-wrap:anywhere}
+
+.message-body p{margin:0 0 9px}.message-body p:last-child{margin-bottom:0}
+.message-body h1,.message-body h2,.message-body h3{line-height:1.3;margin:14px 0 7px}
+.message-body h1{font-size:1.35em}.message-body h2{font-size:1.2em}.message-body h3{font-size:1.08em}
+.message-body ul,.message-body ol{padding-left:22px;margin:7px 0}
+.message-body li{margin:3px 0}
+.message-body pre{overflow:auto;padding:12px;border-radius:10px;background:#252720;color:#f4f1e8;margin:9px 0}
+.message-body pre code{white-space:pre}
+.message-body code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;background:#eae8df;padding:2px 5px;border-radius:5px}
+.message-body pre code{background:transparent;padding:0}
+.message-body a{color:#647f2e;text-decoration:underline;overflow-wrap:anywhere}
