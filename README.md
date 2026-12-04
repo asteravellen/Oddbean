@@ -13,7 +13,7 @@ An independent, self-hostable AI workspace for conversations, experiments, and m
 <br />
 
 <a href="https://oddbean.vercel.app">
-  <img src="https://img.shields.io/badge/✳%20OPEN%20ODDBEAN-78B82A?style=for-the-badge&logoColor=white" alt="Open Oddbean" />
+  <img src="https://img.shields.io/badge/✳%20OWNER%20INSTANCE--ACCESS%20PROTECTED-536B35?style=for-the-badge&logoColor=white" alt="Open Oddbean" />
 </a>
 <a href="https://github.com/asteravellen/Oddbean">
   <img src="https://img.shields.io/badge/⌘%20EXPLORE%20SOURCE-202020?style=for-the-badge&logo=github&logoColor=white" alt="Explore source code" />
@@ -208,7 +208,7 @@ Oddbean is an evolving AI creation workspace — not a universal gateway to ever
 
 <br />
 
-<a href="https://oddbean.vercel.app">OPEN THE WEB APP ↗</a>
+<a href="https://oddbean.vercel.app">OWNER INSTANCE · VERCEL ACCESS REQUIRED ↗</a>
 
 </div>
 
