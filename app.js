@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const prompt=$("#prompt"),conversation=$("#conversation"),welcome=$("#welcome"),toast=$("#toast");
 const STORE="oddbean_chats_v2",PROJECTS="oddbean_projects_v1";
-let providerConfig={apiKey:"",baseUrl:"https://openrouter.ai/api/v1",model:""},chats=[],activeChat=null,attachments=[],busy=false,codeMode=false;
+let providerConfig={apiKey:"",baseUrl:"",model:""},chats=[],activeChat=null,attachments=[],busy=false,codeMode=false;
 try{providerConfig={...providerConfig,...JSON.parse(sessionStorage.getItem("oddbean_provider")||"{}")}}catch{}
 try{chats=JSON.parse(localStorage.getItem(STORE)||"[]")}catch{chats=[]}
 function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove("show"),2600)}
