@@ -254,8 +254,8 @@
         return (old ? "UPDATE " : "CREATE ") + change.name + "\n  current: " + (old ? old.content.length : 0) + " chars\n  proposed: " + change.content.length + " chars\n\n" + change.content.slice(0, 1600) + (change.content.length > 1600 ? "\n… preview truncated …" : "");
       }).join("\n\n────────────────────────\n\n");
       diff.textContent = summary;
-      apply.disabled = false;
-      setStatus(pendingChanges.length + " perubahan siap ditinjau. Belum ada file yang diubah.");
+      apply.disabled = true;
+      setStatus(pendingChanges.length + " perubahan siap ditinjau. Jalankan Validate patch sebelum Apply.");
     } catch (error) {
       pendingChanges = []; validationPassed = false; apply.disabled = true; diff.textContent = error.message; $("#projectPatchValidation").textContent = "Patch belum valid."; setStatus("Patch tidak valid.");
     }
