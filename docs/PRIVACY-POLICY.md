@@ -16,6 +16,7 @@ This is a personal self-hosted instance operated by [OPERATOR] for [DESCRIBE WHO
 - Images, documents, and other attachments included in a request.
 - Browser-local chat history, projects, files, preferences, and usage estimates.
 - Hosting/security metadata such as IP address, timestamps, and request metadata, depending on hosting configuration.
+- Browser requests to external services used by the interface, including Google Fonts (fonts.googleapis.com and fonts.gstatic.com), unless the operator removes or self-hosts those font resources.
 
 ## 3. API key and message flow
 The current browser UI holds an API key in page memory and does not intentionally save it to browser storage or saved provider profiles. When the owner sends a request, the browser sends the key, prompt, conversation context, and selected attachments to this instance's /api/chat backend. That backend uses the key to forward the request to the AI provider. Therefore the key and request content pass through the operator's backend and are also sent to the selected provider. Do not claim that keys stay exclusively on the device or are visible only to the provider. The operator must verify actual hosting logs, monitoring, backups, and provider retention before publishing this policy.
@@ -31,7 +32,7 @@ Purposes: [DESCRIBE EACH SPECIFIC PURPOSE]. Lawful basis: [IDENTIFY AND DOCUMENT
 - AI providers: processing and retention are governed by the selected provider's current terms, privacy notice, and settings. Link to each provider enabled by this instance.
 
 ## 6. Processors and cross-border transfers
-Hosting: [PROVIDER, REGION, DPA/PRIVACY LINK]. AI providers: [LIST AND PRIVACY LINKS]. Other processors: [LIST OR STATE NONE AFTER VERIFICATION]. If personal data is transferred outside Indonesia, assess and comply with applicable UU PDP cross-border transfer requirements, including Article 56. Self-hosting does not automatically mean all processing remains in Indonesia.
+Hosting: [PROVIDER, REGION, DPA/PRIVACY LINK]. AI providers: [LIST AND PRIVACY LINKS]. External font service: Google Fonts may receive browser requests and connection metadata; remove or self-host the fonts if you do not want this external request. Other processors: [LIST OR STATE NONE AFTER VERIFICATION]. If personal data is transferred outside Indonesia, assess and comply with applicable UU PDP cross-border transfer requirements, including Article 56. Self-hosting does not automatically mean all processing remains in Indonesia.
 
 ## 7. Security
 The operator should use HTTPS, restrict deployment access, keep secrets out of source code and logs, redact authorization headers and request bodies, update dependencies, validate provider destinations, protect the backend against SSRF, and maintain an incident response process. Describe only controls actually implemented and verified. No application can promise absolute security.
