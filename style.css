@@ -498,3 +498,18 @@ body{min-height:100vh;min-height:100dvh}
   .suggestions{margin-top:12px}
 }
 @media(prefers-reduced-motion:reduce){.sidebar,.overlay{transition:none!important}}
+
+
+/* Empty-state layout: let the welcome view use the full workspace */
+.conversation:empty{display:none}
+@media(max-width:760px){
+  .welcome{width:calc(100% - 32px);max-width:560px}
+  .conversation:not(:empty){display:flex}
+  .composer-wrap{max-height:45dvh;overflow-y:auto;overscroll-behavior:contain}
+  .composer textarea{overflow-y:auto}
+  .sidebar[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+  .sidebar.open[aria-hidden="false"]{visibility:visible;pointer-events:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
