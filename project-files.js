@@ -38,12 +38,18 @@
       empty.textContent = "Belum ada file. Buat file pertama untuk project ini."; list.append(empty);
     }
     files.forEach(file => {
+      const row = document.createElement("div"); row.className = "project-file-row";
       const button = document.createElement("button"); button.type = "button";
       button.className = "project-file-item" + (file.id === activeFileId ? " active" : "");
       const name = document.createElement("b"); name.textContent = file.name;
       const meta = document.createElement("small"); meta.textContent = file.content.length.toLocaleString() + " karakter";
       button.append(name, meta); button.addEventListener("click", () => { saveCurrent(false); activeFileId = file.id; render(); });
-      list.append(button);
+      const contextLabel = document.createElement("label"); contextLabel.className = "project-file-context";
+      const context = document.createElement("input"); context.type = "checkbox"; context.checked = file.inAiContext !== false;
+      context.setAttribute("aria-label", "Include " + file.name + " in AI context");
+      context.addEventListener("change", () => { file.inAiContext = context.checked; write(); setStatus(file.name + (context.checked ? " ditambahkan ke konteks AI." : " dikecualikan dari konteks AI.")); });
+      contextLabel.append(context, document.createTextNode("AI"));
+      row.append(button, contextLabel); list.append(row);
     });
     const file = current();
     editor.disabled = !file;
