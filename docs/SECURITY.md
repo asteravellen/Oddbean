@@ -18,7 +18,7 @@ The public upstream repository is source code, not a central key vault. Each ope
 
 ## Provider destination controls
 
-The backend allows the official API hosts for OpenAI, Anthropic, and Google Gemini. Other OpenAI-compatible services are denied unless the instance operator explicitly adds their exact hostname to the `ODDBEAN_ALLOWED_PROVIDER_HOSTS` environment variable as a comma-separated list.
+The backend allows the API hosts for OpenAI, Anthropic, Google Gemini, and OpenRouter. Other OpenAI-compatible services are denied unless the instance operator explicitly adds their exact hostname to the `ODDBEAN_ALLOWED_PROVIDER_HOSTS` environment variable as a comma-separated list.
 
 Example (only after independently verifying and trusting the host):
 
