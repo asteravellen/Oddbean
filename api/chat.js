@@ -190,26 +190,29 @@ async function streamProvider(config, messages, res) {
   const decoder = new TextDecoder();
   let buffer = "";
   const emit = value => { if (value) res.write("data: " + JSON.stringify({ text: value }) + "\n\n"); };
+  const processEvent = block => {
+    const raw = block.split(/\r?\n/).filter(line => line.startsWith("data:"))
+      .map(line => line.slice(5).replace(/^ /, "")).join("\n").trim();
+    if (!raw || raw === "[DONE]") return;
+    let item;
+    try { item = JSON.parse(raw); } catch { return; }
+    let piece = "";
+    if (protocol === "gemini") piece = (item.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+    else if (protocol === "anthropic") piece = item.type === "content_block_delta" && item.delta?.type === "text_delta" ? item.delta.text : "";
+    else piece = item.choices?.[0]?.delta?.content || "";
+    emit(typeof piece === "string" ? piece : "");
+  };
   try {
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop() || "";
-      for (const line of lines) {
-        if (!line.startsWith("data:")) continue;
-        const raw = line.slice(5).trim();
-        if (!raw || raw === "[DONE]") continue;
-        let item;
-        try { item = JSON.parse(raw); } catch { continue; }
-        let piece = "";
-        if (protocol === "gemini") piece = (item.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-        else if (protocol === "anthropic") piece = item.type === "content_block_delta" && item.delta?.type === "text_delta" ? item.delta.text : "";
-        else piece = item.choices?.[0]?.delta?.content || "";
-        emit(typeof piece === "string" ? piece : "");
-      }
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || "";
+      events.forEach(processEvent);
     }
+    buffer += decoder.decode();
+    if (buffer.trim()) processEvent(buffer);
     res.write("data: [DONE]\n\n");
   } catch (error) {
     res.write("data: " + JSON.stringify({ error: error.message || "Streaming terputus." }) + "\n\n");
