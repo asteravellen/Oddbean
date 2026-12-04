@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/asteravellen/Oddbean/main/public/mascot.svg" width="210" alt="Oddbean's original green bean mascot" />
+<img src="https://raw.githubusercontent.com/asteravellen/Oddbean/main/assets/readme-banner.svg" width="100%" alt="Oddbean — One space. Many minds." />
+
+<img src="https://raw.githubusercontent.com/asteravellen/Oddbean/main/public/mascot.svg" width="150" alt="Oddbean's original green bean mascot" />
 
 # Oddbean
 
