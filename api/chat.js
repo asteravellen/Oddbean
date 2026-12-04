@@ -141,12 +141,17 @@ function validateMessages(messages, protocol) {
   const allowedImages = ["image/jpeg", "image/png", "image/webp", "image/gif"];
   for (const message of messages) {
     if (!message || !["system", "user", "assistant"].includes(message.role)) throw new Error("Format pesan tidak valid.");
-    if (!Array.isArray(message.content)) continue;
+    if (!Array.isArray(message.content)) {
+      if (typeof message.content !== "string") throw new Error("Isi pesan tidak valid.");
+      continue;
+    }
+    let messageAttachmentCount = 0;
     for (const part of message.content) {
       if (!part || !["text", "image", "file"].includes(part.type)) throw new Error("Format lampiran tidak valid.");
-      if (part.type === "text") continue;
+      if (part.type === "text") { if (typeof part.text !== "string") throw new Error("Isi teks lampiran tidak valid."); continue; }
       attachmentCount++;
-      if (attachmentCount > 5) throw new Error("Maksimal 5 lampiran per pesan.");
+      messageAttachmentCount++;
+      if (messageAttachmentCount > 5) throw new Error("Maksimal 5 lampiran per pesan.");
       if (typeof part.data !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(part.data)) throw new Error("Data lampiran tidak valid.");
       totalBase64 += part.data.length;
       if (totalBase64 > 3600000) throw new Error("Total data lampiran terlalu besar.");
