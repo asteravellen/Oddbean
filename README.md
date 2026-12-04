@@ -106,19 +106,6 @@ Oddbean currently includes adapters for:
 - [ ] Choose a model that supports the features you need.
 - [ ] Keep your API key private.
 
-## ⌘ Run it locally
-
-**Requirements:** Node.js 20+
-
-```bash
-git clone https://github.com/asteravellen/Oddbean.git
-cd Oddbean
-npm install
-npm run dev
-```
-
-Open the local URL printed by the development server.
-
 ## ◈ Privacy, storage & compatibility
 
 - API keys stay in page memory while the page is open; they are not saved in browser storage or provider profiles.
