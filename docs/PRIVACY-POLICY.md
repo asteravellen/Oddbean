@@ -25,7 +25,8 @@ The current browser UI holds an API key in page memory and does not intentionall
 Purposes: [DESCRIBE EACH SPECIFIC PURPOSE]. Lawful basis: [IDENTIFY AND DOCUMENT THE APPLICABLE BASIS UNDER UU PDP ARTICLE 20 FOR EACH PURPOSE]. If relying on consent, provide the information required by Article 21 before processing, including legality, purpose, data types, retention, processing period, and data subject rights. Record consent appropriately.
 
 ## 5. Storage and retention
-- Browser workspace data: stored locally on the user's current browser/device according to the current app behavior.
+- Browser workspace data: chats and assistant replies are stored in browser localStorage on the current device. Text-file contents included as chat context are also included in the saved user message. Projects, project files, preferences, and usage estimates are stored in browser storage. This storage is not encrypted by Oddbean.
+- Image/PDF attachment payloads are included in the active provider request but are not intentionally written into the saved chat message by the current chat UI. Verify this behavior again after application updates.
 - API keys: not intentionally persisted by the app in browser storage; transmitted to the backend for request handling.
 - Backend logs and monitoring: [STATE WHETHER REQUEST BODIES, HEADERS, OR KEYS ARE LOGGED, WHERE, AND FOR HOW LONG. Configure redaction.]
 - Hosting/security logs and backups: [PROVIDER, REGION, TYPES, RETENTION PERIOD].
@@ -38,7 +39,7 @@ Hosting: [PROVIDER, REGION, DPA/PRIVACY LINK]. AI providers: [LIST AND PRIVACY L
 The operator should use HTTPS, restrict deployment access, keep secrets out of source code and logs, redact authorization headers and request bodies, update dependencies, validate provider destinations, protect the backend against SSRF, and maintain an incident response process. Describe only controls actually implemented and verified. No application can promise absolute security.
 
 ## 8. Data subject rights
-Users may have rights under applicable law to access, correct, obtain, delete, withdraw consent, object to, or otherwise exercise rights over their personal data. Requests: [PRIVACY CONTACT]. Explain identity verification, process, and applicable response timeline. Browser-local data can be managed using app controls and browser storage settings; this does not delete copies already processed by hosting systems or AI providers.
+Users may have rights under applicable law to access, correct, obtain, delete, withdraw consent, object to, or otherwise exercise rights over their personal data. Requests: [PRIVACY CONTACT]. Explain identity verification, process, and applicable response timeline. Browser-local data can be managed using app controls and browser storage settings; deleting a chat does not automatically delete backups or copies already processed by hosting systems or AI providers. Text file contents already included in saved chat messages must also be deleted with those chats.
 
 ## 9. Children
 [SET AN AGE POLICY AND EXPLAIN ANY PARENT/GUARDIAN CONSENT OR OTHER SAFEGUARDS REQUIRED BY LAW AND PROVIDER TERMS.]
