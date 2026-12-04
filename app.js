@@ -58,6 +58,7 @@ $("#newChatBtn").onclick=newChat;$("#openSide").onclick=()=>{$("#sidebar").class
 $("#searchChats").oninput=e=>renderRecents(e.target.value);$("#shareBtn").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"Oddbean chat",url:location.href});else{await navigator.clipboard.writeText(location.href);notify("Link disalin.")}}catch{}};
 $("#modelHubBtn").onclick=()=>{$("#modelBtn").click();$("#sidebar").classList.remove("open");$("#overlay").classList.remove("show")};
 $("#projectsBtn").onclick=()=>{renderProjects();openModal("#projectsModal")};
+$("#codeLabBtn").onclick=()=>{openModal("#codeLabModal");$("#sidebar").classList.remove("open")};
 $("#filesBtn").onclick=()=>{showFiles();openModal("#filesModal")};
 $("#usageBtn").onclick=()=>{renderUsage();openModal("#usageModal")};
 $("#archivedChatsBtn").onclick=()=>{showArchived=!showArchived;$("#archivedChatsBtn").classList.toggle("active",showArchived);$("#newChatBtn").classList.toggle("active",!showArchived);renderRecents($("#searchChats").value)};
