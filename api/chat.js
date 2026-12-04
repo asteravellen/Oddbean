@@ -1,36 +1,61 @@
+import { isIP } from "node:net";
+
 const JSON_HEADERS = { "Content-Type": "application/json" };
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
+const OFFICIAL_HOSTS = new Set(["api.openai.com", "generativelanguage.googleapis.com", "api.anthropic.com"]);
 
 function readProvider(provider = {}) {
   const apiKey = typeof provider.apiKey === "string" ? provider.apiKey.trim() : "";
-  const baseUrl = typeof provider.baseUrl === "string" ? provider.baseUrl.trim().replace(/\/+$/, "") : "";
+  const rawBaseUrl = typeof provider.baseUrl === "string" ? provider.baseUrl.trim() : "";
   const model = typeof provider.model === "string" ? provider.model.trim() : "";
-  if (!apiKey || !baseUrl) throw new Error("Isi API Key dan API Base URL di Settings.");
+  if (!apiKey || !rawBaseUrl) throw new Error("Isi API Key dan API Base URL di Settings.");
+  if (apiKey.length > 4096 || model.length > 256 || rawBaseUrl.length > 2048) throw new Error("Konfigurasi provider terlalu panjang.");
   let url;
-  try { url = new URL(baseUrl); } catch { throw new Error("API Base URL tidak valid."); }
-  if (url.protocol !== "https:" || url.username || url.password || !url.hostname ||
-      url.hostname === "localhost" || url.hostname.endsWith(".local") ||
-      /^(127\.|10\.|192\.168\.|169\.254\.)/.test(url.hostname)) {
-    throw new Error("Base URL harus HTTPS publik yang valid.");
+  try { url = new URL(rawBaseUrl); } catch { throw new Error("API Base URL tidak valid."); }
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (url.protocol !== "https:" || url.username || url.password || !host || url.search || url.hash ||
+      (url.port && url.port !== "443") || isIP(host) || host === "localhost" || host.endsWith(".localhost") ||
+      host.endsWith(".local") || host.endsWith(".internal") || host === "metadata.google.internal" ||
+      host.endsWith(".metadata.google.internal")) {
+    throw new Error("Base URL harus HTTPS dengan hostname publik yang valid, tanpa kredensial, query, atau port khusus.");
   }
-  const host = url.hostname.toLowerCase();
-  const detected = host === "generativelanguage.googleapis.com" ? "gemini"
-    : host === "api.anthropic.com" ? "anthropic"
-    : "openai";
-  const allowed = ["auto", "openai", "gemini", "anthropic"];
+  const customHosts = (process.env.ODDBEAN_ALLOWED_PROVIDER_HOSTS || "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+  const isOfficial = OFFICIAL_HOSTS.has(host);
+  if (!isOfficial && !customHosts.includes(host)) {
+    throw new Error("Host provider ini belum diizinkan operator. Tambahkan hostname tepat ke ODDBEAN_ALLOWED_PROVIDER_HOSTS setelah memverifikasinya.");
+  }
+  const detected = host === "generativelanguage.googleapis.com" ? "gemini" : host === "api.anthropic.com" ? "anthropic" : "openai";
   const requested = typeof provider.protocol === "string" ? provider.protocol : "auto";
-  if (!allowed.includes(requested)) throw new Error("API protocol tidak didukung.");
+  if (!["auto", "openai", "gemini", "anthropic"].includes(requested)) throw new Error("API protocol tidak didukung.");
   const protocol = requested === "auto" ? detected : requested;
-  return { apiKey, baseUrl, model, protocol };
+  if (isOfficial && protocol !== detected) throw new Error("Protocol tidak cocok dengan hostname provider resmi.");
+  if (!isOfficial && protocol !== "openai") throw new Error("Custom endpoint hanya didukung melalui adapter OpenAI-compatible.");
+  return { apiKey, baseUrl: url.origin + url.pathname.replace(/\/+$/, ""), model, protocol };
+}
+
+function safeProviderError(message) {
+  const value = typeof message === "string" ? message : "Provider API request gagal.";
+  return value.replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]").slice(0, 500);
+}
+
+function assertSameOrigin(req) {
+  const origin = req.headers?.origin;
+  if (!origin) return;
+  let parsed;
+  try { parsed = new URL(origin); } catch { throw new Error("Origin request tidak valid."); }
+  const requestHost = String(req.headers?.host || "").toLowerCase();
+  if (parsed.origin === "null" || !requestHost || parsed.host.toLowerCase() !== requestHost) {
+    const error = new Error("Request lintas-origin ditolak."); error.status = 403; throw error;
+  }
 }
 
 async function request(url, options = {}) {
-  const response = await fetch(url, { ...options, headers: { ...JSON_HEADERS, ...(options.headers || {}) } });
+  const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(120000), ...options, headers: { ...JSON_HEADERS, ...(options.headers || {}) } });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = data?.error?.message || data?.error?.type || data?.message ||
-      (response.status === 401 || response.status === 403
-        ? "Autentikasi ditolak. Periksa API Key, provider, dan izin model."
-        : `Provider API error (${response.status})`);
+    const message = response.status === 401 || response.status === 403
+      ? "Autentikasi ditolak. Periksa API Key, provider, dan izin model."
+      : `Provider API error (${response.status})`;
     const error = new Error(message);
     error.status = response.status;
     throw error;
@@ -180,10 +205,9 @@ async function streamProvider(config, messages, res) {
     headers = { Authorization: "Bearer " + apiKey };
     body = { model, messages: messages.map(m => ({ ...m, content: openAIContent(m.content) })), temperature: 0.7, stream: true };
   }
-  const upstream = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
+  const upstream = await fetch(url, { method: "POST", redirect: "error", signal: AbortSignal.timeout(120000), headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
   if (!upstream.ok) {
-    const data = await upstream.json().catch(() => ({}));
-    throw new Error(data?.error?.message || data?.message || "Provider API error (" + upstream.status + ")");
+    throw new Error("Provider API error (" + upstream.status + "). Periksa konfigurasi dan status provider.");
   }
   if (!upstream.body) throw new Error("Provider tidak menyediakan streaming response.");
   res.status(200);
@@ -220,7 +244,7 @@ async function streamProvider(config, messages, res) {
     if (buffer.trim()) processEvent(buffer);
     res.write("data: [DONE]\n\n");
   } catch (error) {
-    res.write("data: " + JSON.stringify({ error: error.message || "Streaming terputus." }) + "\n\n");
+    res.write("data: " + JSON.stringify({ error: "Streaming terputus. Periksa koneksi dan status provider." }) + "\n\n");
   } finally {
     res.end();
   }
@@ -239,10 +263,20 @@ async function chatOpenAI(config, messages) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
-    const { action = "chat", messages = [], provider = {} } = req.body || {};
-    const config = readProvider(provider);
+    assertSameOrigin(req);
+    const declaredLength = Number(req.headers?.["content-length"] || 0);
+    if (declaredLength > MAX_BODY_BYTES) return res.status(413).json({ error: "Request terlalu besar. Kurangi ukuran pesan atau lampiran." });
+    const serialized = JSON.stringify(req.body || {});
+    if (new TextEncoder().encode(serialized).length > MAX_BODY_BYTES) return res.status(413).json({ error: "Request terlalu besar. Kurangi ukuran pesan atau lampiran." });
+    const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+    const action = body.action || "chat";
+    if (!["chat", "stream", "models"].includes(action)) return res.status(400).json({ error: "Action tidak didukung." });
+    const messages = body.messages || [];
+    const config = readProvider(body.provider || {});
     if (action === "models") {
       const models = await listModels(config);
       return res.status(200).json({ models, protocol: config.protocol });
@@ -255,6 +289,7 @@ export default async function handler(req, res) {
       : await chatOpenAI(config, messages);
     return res.status(200).json(result);
   } catch (error) {
-    return res.status(error.status || 400).json({ error: error.message || "Request gagal." });
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 400;
+    return res.status(status).json({ error: safeProviderError(error.message) || "Request gagal." });
   }
 }
