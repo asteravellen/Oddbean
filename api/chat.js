@@ -103,6 +103,68 @@ async function chatAnthropic(config, messages) {
   return { reply, usage: data.usage || null, model };
 }
 
+async function streamProvider(config, messages, res) {
+  const { protocol, baseUrl, apiKey, model } = config;
+  let url, headers = {}, body;
+  if (protocol === "gemini") {
+    url = endpoint(baseUrl, "/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse");
+    headers = { "x-goog-api-key": apiKey };
+    const system = messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\\n\\n");
+    body = { contents: messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content ?? "") }] })) };
+    if (system) body.systemInstruction = { parts: [{ text: system }] };
+  } else if (protocol === "anthropic") {
+    url = endpoint(baseUrl, "/v1/messages");
+    headers = { "x-api-key": apiKey, "anthropic-version": "2023-06-01" };
+    const system = messages.filter(m => m.role === "system").map(m => String(m.content || "")).join("\\n\\n");
+    body = { model, max_tokens: 2048, stream: true, ...(system ? { system } : {}), messages: messages.filter(m => m.role !== "system").map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content ?? "") })) };
+  } else {
+    url = endpoint(baseUrl, "/chat/completions");
+    headers = { Authorization: "Bearer " + apiKey };
+    body = { model, messages, temperature: 0.7, stream: true };
+  }
+  const upstream = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
+  if (!upstream.ok) {
+    const data = await upstream.json().catch(() => ({}));
+    throw new Error(data?.error?.message || data?.message || "Provider API error (" + upstream.status + ")");
+  }
+  if (!upstream.body) throw new Error("Provider tidak menyediakan streaming response.");
+  res.status(200);
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  const reader = upstream.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  const emit = value => { if (value) res.write("data: " + JSON.stringify({ text: value }) + "\\n\\n"); };
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split(/\\r?\\n/);
+      buffer = lines.pop() || "";
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const raw = line.slice(5).trim();
+        if (!raw || raw === "[DONE]") continue;
+        let item;
+        try { item = JSON.parse(raw); } catch { continue; }
+        let piece = "";
+        if (protocol === "gemini") piece = (item.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+        else if (protocol === "anthropic") piece = item.type === "content_block_delta" && item.delta?.type === "text_delta" ? item.delta.text : "";
+        else piece = item.choices?.[0]?.delta?.content || "";
+        emit(typeof piece === "string" ? piece : "");
+      }
+    }
+    res.write("data: [DONE]\\n\\n");
+  } catch (error) {
+    res.write("data: " + JSON.stringify({ error: error.message || "Streaming terputus." }) + "\\n\\n");
+  } finally {
+    res.end();
+  }
+}
+
 async function chatOpenAI(config, messages) {
   const { baseUrl, apiKey, model } = config;
   const data = await request(endpoint(baseUrl, "/chat/completions"), {
@@ -124,7 +186,7 @@ export default async function handler(req, res) {
       const models = await listModels(config);
       return res.status(200).json({ models, protocol: config.protocol });
     }
-    if (!config.model) return res.status(400).json({ error: "Pilih Model ID terlebih dahulu." });
+    if (!config.model) return res.status(400).json({ error: "Pilih Model ID terlebih dahulu." });\n    if (action === "stream") { await streamProvider(config, messages, res); return; }
     if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: "Pesan tidak boleh kosong." });
     if (messages.length > 60) return res.status(400).json({ error: "Percakapan terlalu panjang. Mulai chat baru." });
     const result = config.protocol === "gemini" ? await chatGemini(config, messages)
