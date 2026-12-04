@@ -2,7 +2,7 @@ import { isIP } from "node:net";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
-const OFFICIAL_HOSTS = new Set(["api.openai.com", "generativelanguage.googleapis.com", "api.anthropic.com"]);
+const OFFICIAL_HOSTS = new Set(["api.openai.com", "generativelanguage.googleapis.com", "api.anthropic.com", "openrouter.ai"]);
 
 function readProvider(provider = {}) {
   const apiKey = typeof provider.apiKey === "string" ? provider.apiKey.trim() : "";
