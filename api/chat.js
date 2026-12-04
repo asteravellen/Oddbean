@@ -71,7 +71,7 @@ async function listModels(config) {
 function contentText(content) {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return String(content ?? "");
-  return content.filter(part => part && part.type === "text").map(part => String(part.text || "")).join("\\n");
+  return content.filter(part => part && part.type === "text").map(part => String(part.text || "")).join("\n");
 }
 function geminiParts(content) {
   if (typeof content === "string") return [{ text: content }];
