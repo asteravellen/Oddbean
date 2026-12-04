@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readProvider, assertSameOrigin, validateMessages } from "../api/chat.js";
+import { EventEmitter } from "node:events";
+import { readProvider, assertSameOrigin, validateMessages, bindStreamAbort } from "../api/chat.js";
 
 const originalAllowlist = process.env.ODDBEAN_ALLOWED_PROVIDER_HOSTS;
 test.after(() => {
@@ -67,4 +68,38 @@ test("validates message roles and message count", () => {
   assert.doesNotThrow(() => validateMessages([{ role: "user", content: "hello" }], "openai"));
   assert.throws(() => validateMessages([{ role: "admin", content: "hello" }], "openai"));
   assert.throws(() => validateMessages(Array.from({ length: 61 }, () => ({ role: "user", content: "x" })), "openai"));
+});
+
+test("aborts upstream stream when the client disconnects", () => {
+  const response = new EventEmitter();
+  response.writableEnded = false;
+  response.destroyed = false;
+  const binding = bindStreamAbort(response);
+  response.emit("close");
+  assert.equal(binding.signal.aborted, true);
+  assert.equal(binding.isClientAborted(), true);
+  binding.dispose();
+  assert.equal(response.listenerCount("close"), 0);
+});
+
+test("does not abort an already completed response on close", () => {
+  const response = new EventEmitter();
+  response.writableEnded = true;
+  response.destroyed = false;
+  const binding = bindStreamAbort(response);
+  response.emit("close");
+  assert.equal(binding.signal.aborted, false);
+  binding.dispose();
+});
+
+test("rejects malformed and unsupported attachments", () => {
+  assert.throws(() => validateMessages([{ role: "user", content: [
+    { type: "image", mimeType: "image/svg+xml", data: "PHN2Zz4=" }
+  ] }], "openai"));
+  assert.throws(() => validateMessages([{ role: "user", content: [
+    { type: "image", mimeType: "image/png", data: "not base64!" }
+  ] }], "openai"));
+  assert.throws(() => validateMessages([{ role: "user", content: [
+    { type: "file", mimeType: "application/pdf", data: "JVBERi0xLjQ=" }
+  ] }], "openai"));
 });
