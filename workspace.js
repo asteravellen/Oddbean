@@ -148,7 +148,7 @@
     $("#promptPresetBody").value = "";
     renderPrompts();
   });
-  window.OddbeanWorkspace = { getActiveProject, getProjects: () => [...projects], setActiveProject: setActive, renderProjects };
+  window.OddbeanWorkspace = { getActiveProject, getProjectById: id => projects.find(project => project.id === id) || null, getProjects: () => [...projects], setActiveProject: setActive, renderProjects };
   renderProjectSelect();
   renderProjects();
   renderPrompts();
