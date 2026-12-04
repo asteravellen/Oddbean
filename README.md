@@ -8,7 +8,7 @@
 
 **Your AI space. Your models. Your rules.**
 
-A playful AI workspace for conversations, experiments, and making things — bringing supported models and creative tools together under one roof.
+An independent, self-hostable AI workspace for conversations, experiments, and making things — bringing supported models and creative tools together under your control.
 
 <br />
 
@@ -108,6 +108,14 @@ OpenAI-compatible services can differ in model discovery, streaming, and support
 
 > **Your key. Your provider.** Oddbean does not bundle API credits or guarantee that a model is free. Providers set their own prices, limits, and availability. Check those details before sending requests.
 
+## Self-hosting is the default
+
+Oddbean is designed to be deployed and operated by each user or organization in their own hosting account. Each deployment has its own backend and is responsible for its own secrets, logs, access controls, backups, and privacy notices.
+
+At runtime, the browser sends the API key and conversation payload to the `/api/chat` endpoint of the deployment being used. That backend forwards the request to the configured AI provider. The key is held in page memory by the current UI, but it **does pass through the deployment backend**. It is not accurate to say the key never leaves the browser or is visible only to the provider. Use only a deployment you operate or trust.
+
+Read [Self-hosting & security](docs/SECURITY.md) and complete the [Privacy Policy template](docs/PRIVACY-POLICY.md) before accepting real users.
+
 ## ⇄ Multi-Model Workspace
 
 Use **Compare** in the top bar to send one prompt to two or three targets, including models from different saved provider profiles. Choose a profile for each target, enter its API key, and use **Load models** to fetch available model IDs or enter an ID manually. API keys are used only in page memory and are never written to provider profiles or browser storage. Responses stream side by side; each provider controls model availability and billing. Comparison results are shown in the workspace and are not automatically saved as chat messages.
@@ -141,11 +149,11 @@ Code Lab is an early foundation for vibecoding — it is not yet a full IDE. It 
 
 | Data or feature | How it works |
 | :--- | :--- |
-| **API keys** | Held in page memory while the page is open; not saved in browser storage or provider profiles. |
+| **API keys** | Held in page memory by the browser UI; sent to the deployment backend for forwarding to the provider. Not intentionally saved in browser storage or provider profiles. |
 | **Provider profiles** | Store configuration such as base URL, model ID, and protocol. Re-enter the API key after reloading or switching profiles. |
 | **Chats and projects** | Stored in the browser on the current device. |
 | **Cross-device sync** | Conversations are not automatically synchronized between devices. |
-| **Attachments** | Contents are used for the active request and are not retained as reusable attachment data in chat history. |
+| **Attachments** | Contents are sent with the active request through the deployment backend to the selected provider; review hosting and provider policies. |
 | **Usage information** | Local figures are estimates, not guaranteed provider billing totals. |
 
 ### Image and PDF support
@@ -219,3 +227,12 @@ When an assistant response includes at least two labeled HTML, CSS, or JavaScrip
 
 ## Coordinated multi-file coding workflow
 In coding mode, when you explicitly ask the assistant to implement project changes and project context is available, it is instructed to inspect cross-file dependencies and return complete changed files in a single JSON patch. Use **Review as patch** to inspect the coordinated changes, run validation, and explicitly apply them. Preview alone never enables Apply; validation is required first.
+
+
+## Independent project & trademarks
+
+Oddbean is an independent project. It is not affiliated with, endorsed by, sponsored by, or an official product of OpenAI, Anthropic, Google, or any other AI provider. Provider and model names identify compatibility only; their respective owners retain their trademarks.
+
+## Licensing status
+
+No project-wide open-source license is currently included. Until a license is added by the rights holder, do not assume that the repository may be redistributed, modified, or used commercially. Third-party components and assets may have separate licenses; review them before release.
