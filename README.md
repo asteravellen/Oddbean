@@ -118,7 +118,7 @@ Read [Self-hosting & security](docs/SECURITY.md), follow the [personal deploymen
 
 ## ⇄ Multi-Model Workspace
 
-Use **Compare** in the top bar to send one prompt to two or three targets, including models from different saved provider profiles. Choose a profile for each target, enter its API key, and use **Load models** to fetch available model IDs or enter an ID manually. API keys are used only in page memory and are never written to provider profiles or browser storage. Responses stream side by side; each provider controls model availability and billing. Comparison results are shown in the workspace and are not automatically saved as chat messages.
+Use **Compare** in the top bar to send one prompt to two or three targets, including models from different saved provider profiles. Choose a profile for each target, enter its API key, and use **Load models** to fetch available model IDs or enter an ID manually. API keys are held in page memory and are not written to provider profiles or browser storage; they are sent through the current installation's own backend to the selected provider. Responses stream side by side; each provider controls model availability and billing. Comparison results are shown in the workspace and are not automatically saved as chat messages.
 
 ## ⌁ Make something in Code Lab
 
