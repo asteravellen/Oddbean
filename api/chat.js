@@ -13,6 +13,7 @@ function readProvider(provider = {}) {
   let url;
   try { url = new URL(rawBaseUrl); } catch { throw new Error("API Base URL tidak valid."); }
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (url.hostname.endsWith(".")) throw new Error("Base URL tidak boleh memakai trailing dot.");
   if (url.protocol !== "https:" || url.username || url.password || !host || url.search || url.hash ||
       (url.port && url.port !== "443") || isIP(host) || host === "localhost" || host.endsWith(".localhost") ||
       host.endsWith(".local") || host.endsWith(".internal") || host === "metadata.google.internal" ||
