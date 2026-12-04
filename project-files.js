@@ -112,6 +112,15 @@
     if (write()) { render(); setStatus("Impor selesai."); }
     event.target.value = "";
   }
+  function openInCodeLab() {
+    const file = current(); if (!file) return;
+    const opened = window.OddbeanCodeLab?.openWithFile?.(file);
+    if (!opened) { setStatus("Code Lab hanya menerima file .html, .css, atau .js."); return; }
+    $("#overlay")?.classList.remove("show");
+    document.querySelectorAll(".modal").forEach(modal => modal.classList.remove("show"));
+    $("#overlay")?.classList.add("show"); $("#codeLabModal")?.classList.add("show");
+    setStatus(file.name + " dibuka di Code Lab.");
+  }
   function askAI() {
     const file = current(); if (!file) return;
     saveCurrent(false);
@@ -130,6 +139,7 @@
   $("#projectFileExport")?.addEventListener("click", exportFile);
   $("#projectExportAll")?.addEventListener("click", exportProject);
   $("#projectFileAskAI")?.addEventListener("click", askAI);
+  $("#projectFileOpenLab")?.addEventListener("click", openInCodeLab);
   $("#projectFileImportBtn")?.addEventListener("click", () => importInput?.click());
   importInput?.addEventListener("change", importFiles);
   editor?.addEventListener("input", () => saveCurrent(false));
