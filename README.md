@@ -235,4 +235,4 @@ Oddbean is an independent project. It is not affiliated with, endorsed by, spons
 
 ## Licensing status
 
-No project-wide open-source license is currently included. Until a license is added by the rights holder, do not assume that the repository may be redistributed, modified, or used commercially. Third-party components and assets may have separate licenses; review them before release. The presence of source code on GitHub does not by itself grant reuse rights.
+No project-wide open-source license is currently included. Until a license is added by the rights holder, do not assume that the repository may be redistributed, modified, or used commercially. Third-party components and assets may have separate licenses; review them before release. The presence of source code on GitHub does not by itself grant reuse rights. See the [preliminary license and asset audit](docs/LICENSE-AUDIT.md); unresolved asset ownership and dependency notices remain release gates.
