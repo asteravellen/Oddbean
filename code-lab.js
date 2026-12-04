@@ -1,6 +1,6 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  const storeKey = "oddbean_codelab_v1";
+  const storeKey = () => { const project = window.OddbeanWorkspace?.getActiveProject?.(); return "oddbean_codelab_v1:" + (project?.id || "personal"); };
   const fields = { html: $("#labHtml"), css: $("#labCss"), js: $("#labJs") };
   const tabs = [...document.querySelectorAll("[data-lab-tab]")];
   const status = $("#labStatus");
@@ -13,7 +13,7 @@
   };
   function load() {
     try {
-      const saved = JSON.parse(localStorage.getItem(storeKey) || "null");
+      const saved = JSON.parse(localStorage.getItem(storeKey()) || "null");
       Object.keys(fields).forEach(key => fields[key].value = saved?.[key] ?? defaults[key]);
     } catch {
       Object.keys(fields).forEach(key => fields[key].value = defaults[key]);
@@ -35,13 +35,13 @@
   function save() {
     const data = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]));
     try {
-      localStorage.setItem(storeKey, JSON.stringify(data));
+      localStorage.setItem(storeKey(), JSON.stringify(data));
       status.textContent = "Draft saved on this device";
     } catch {
       status.textContent = "Could not save draft in this browser";
     }
   }
-  $("#labRun").addEventListener("click", run);
+  $("#labAskAI").addEventListener("click", () => { const project = window.OddbeanWorkspace?.getActiveProject?.(); const request = "Help me improve this Code Lab project. Return complete updated HTML, CSS, and JavaScript in separate fenced code blocks. Explain any important changes.\n\n" + (project ? "Project: " + project.name + "\n" : "") + "HTML:\n```html\n" + fields.html.value + "\n```\nCSS:\n```css\n" + fields.css.value + "\n```\nJavaScript:\n```javascript\n" + fields.js.value + "\n```"; const composer = document.querySelector("#prompt"); if (composer) { composer.value = request; composer.dispatchEvent(new Event("input", { bubbles: true })); document.querySelector("#overlay")?.classList.remove("show"); document.querySelectorAll(".modal").forEach(modal => modal.classList.remove("show")); composer.focus(); } });\n  window.addEventListener("oddbean:project-change", () => { const data = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value])); try { localStorage.setItem(storeKey(), JSON.stringify(data)); } catch {} load(); run(); });\n  $("#labRun").addEventListener("click", run);
   $("#labSave").addEventListener("click", save);
   $("#labReset").addEventListener("click", () => {
     if (!window.confirm("Reset this Code Lab draft to the starter example?")) return;
