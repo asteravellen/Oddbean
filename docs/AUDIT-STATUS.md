@@ -42,8 +42,8 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 
 ## Release blockers / operator actions
 
-1. Run and pass the latest GitHub Actions workflow for the final commit.
-2. Deploy that exact commit and verify the production deployment SHA; do not assume a GitHub push is already live.
+1. **Passed:** GitHub Actions run [47436588486](https://github.com/asteravellen/Oddbean/actions/runs/47436588486) completed successfully on code commit `b1f32a4` (backend security regression tests and JavaScript syntax checks). Subsequent commits in this audit only update documentation.
+2. Deploy the reviewed code commit `b1f32a4` and verify the production deployment SHA; do not assume a GitHub push is already live. At the time of this audit, the latest Vercel production deployment is READY but still points to older commit `e66e994`.
 3. Perform mobile and desktop browser smoke tests: first launch, create/send chat, regenerate, history reload, provider switching, model discovery, Compare, attachment flows, Code Lab, project switching, import/export, patch preview/validate/apply/undo, and modal/sidebar navigation.
 4. Configure edge/WAF rate limits and request abuse controls at the hosting layer.
 5. Configure outbound network restrictions and DNS protections; test IPv4/IPv6 and private-address resolution.
