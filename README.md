@@ -110,7 +110,7 @@ OpenAI-compatible services can differ in model discovery, streaming, and support
 
 ## ⇄ Multi-Model Workspace
 
-Use **Compare** in the top bar to send one prompt to two or three models from your currently active provider. Use **Select from Model Hub** to choose from the provider's fetched model list, or enter model IDs manually. Responses stream side by side so you can compare reasoning style, clarity, and usefulness. The comparison uses the active provider configuration and API key; it does not store additional keys or create separate provider connections. Model availability and billing are controlled by the provider. Comparison results are shown in the workspace and are not automatically saved as chat messages.
+Use **Compare** in the top bar to send one prompt to two or three targets, including models from different saved provider profiles. Choose a profile for each target, enter its API key, and use **Load models** to fetch available model IDs or enter an ID manually. API keys are used only in page memory and are never written to provider profiles or browser storage. Responses stream side by side; each provider controls model availability and billing. Comparison results are shown in the workspace and are not automatically saved as chat messages.
 
 ## ⌁ Make something in Code Lab
 
