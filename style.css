@@ -28,3 +28,6 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .send{min-width:42px;min-height:42px;display:grid;place-items:center;border-radius:12px}
 button{touch-action:manipulation}
 @media(max-width:760px){.message-actions button{min-height:34px;padding:6px 11px}.settings-actions{flex-wrap:wrap}.settings-actions button{flex:1;min-height:40px}}
+
+.recent-item{display:grid;gap:3px;padding:2px 0}.recent-item .recent-chat{width:100%;min-width:0}.recent-actions{display:flex;gap:4px;flex-wrap:wrap;padding:0 6px 5px}.recent-actions button{border:0;background:transparent;color:#8a887e;font:inherit;font-size:9px;padding:4px 5px;border-radius:5px;cursor:pointer}.recent-actions button:hover{background:#e2dfd4;color:#333}.setting-field select{width:100%;border:1px solid #e2dfd5;background:#fff;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;color:#24251f;outline:none}
+@media(max-width:760px){.recent-actions button{font-size:10px;padding:5px 6px}}
