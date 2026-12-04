@@ -134,6 +134,28 @@ async function chatAnthropic(config, messages) {
   return { reply, usage: data.usage || null, model };
 }
 
+function validateMessages(messages, protocol) {
+  if (!Array.isArray(messages) || messages.length === 0) throw new Error("Pesan tidak boleh kosong.");
+  if (messages.length > 60) throw new Error("Percakapan terlalu panjang. Mulai chat baru.");
+  let attachmentCount = 0, totalBase64 = 0;
+  const allowedImages = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  for (const message of messages) {
+    if (!message || !["system", "user", "assistant"].includes(message.role)) throw new Error("Format pesan tidak valid.");
+    if (!Array.isArray(message.content)) continue;
+    for (const part of message.content) {
+      if (!part || !["text", "image", "file"].includes(part.type)) throw new Error("Format lampiran tidak valid.");
+      if (part.type === "text") continue;
+      attachmentCount++;
+      if (attachmentCount > 5) throw new Error("Maksimal 5 lampiran per pesan.");
+      if (typeof part.data !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(part.data)) throw new Error("Data lampiran tidak valid.");
+      totalBase64 += part.data.length;
+      if (totalBase64 > 3600000) throw new Error("Total data lampiran terlalu besar.");
+      if (part.type === "image" && !allowedImages.includes(part.mimeType)) throw new Error("Format gambar tidak didukung.");
+      if (part.type === "file" && part.mimeType !== "application/pdf") throw new Error("Format dokumen tidak didukung.");
+      if (part.type === "file" && protocol === "openai") throw new Error("PDF belum didukung secara universal oleh provider OpenAI-compatible. Gunakan Gemini/Anthropic atau lampirkan teks hasil ekstraksi.");
+    }
+  }
+}
 async function streamProvider(config, messages, res) {
   const { protocol, baseUrl, apiKey, model } = config;
   let url, headers = {}, body;
@@ -218,9 +240,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ models, protocol: config.protocol });
     }
     if (!config.model) return res.status(400).json({ error: "Pilih Model ID terlebih dahulu." });
-    if (action === "stream") { if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: "Pesan tidak boleh kosong." }); if (messages.length > 60) return res.status(400).json({ error: "Percakapan terlalu panjang. Mulai chat baru." }); await streamProvider(config, messages, res); return; }
-    if (!Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: "Pesan tidak boleh kosong." });
-    if (messages.length > 60) return res.status(400).json({ error: "Percakapan terlalu panjang. Mulai chat baru." });
+    if (action === "stream") { validateMessages(messages, config.protocol); await streamProvider(config, messages, res); return; }
+    validateMessages(messages, config.protocol);
     const result = config.protocol === "gemini" ? await chatGemini(config, messages)
       : config.protocol === "anthropic" ? await chatAnthropic(config, messages)
       : await chatOpenAI(config, messages);
