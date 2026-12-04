@@ -199,3 +199,7 @@ Oddbean is an evolving AI creation workspace — not a universal gateway to ever
 <a href="https://oddbean.vercel.app">OPEN THE WEB APP ↗</a>
 
 </div>
+
+
+## Project files
+Create, edit, import, rename, delete, and export text-based files in a project workspace. Files are stored locally in the current browser. Choose which files are included as AI context. AI suggestions are not automatically written to files.
