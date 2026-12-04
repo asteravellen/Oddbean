@@ -1,0 +1,27 @@
+# Oddbean documentation
+
+A quick index for operators, contributors, and people evaluating the project.
+
+[← Back to project README](../README.md) · [Open Oddbean](https://oddbean.vercel.app) · [GitHub repository](https://github.com/asteravellen/Oddbean)
+
+## Start here
+
+| Document | Use it when |
+|---|---|
+| [Self-hosting guide](SELF-HOSTING.md) | You want to deploy and operate your own Oddbean instance. |
+| [Security guide](SECURITY.md) | You need to understand request flow, safeguards, and deployment hardening. |
+| [Privacy policy template](PRIVACY-POLICY.md) | You are preparing a privacy notice for your own deployment. |
+| [License & asset audit](LICENSE-AUDIT.md) | You are reviewing dependencies, fonts, branding, and reuse permissions. |
+
+## Important project boundaries
+
+- Oddbean is designed for one owner per self-hosted deployment, not a shared API-key proxy.
+- API keys pass through the owner's backend before being forwarded to the selected provider.
+- Browser-local chats and project files do not automatically sync across devices.
+- Code Lab is a sandboxed browser preview, not a full IDE or autonomous coding agent.
+- The privacy template is a draft and must be completed and reviewed before publication.
+- The license audit is preliminary. No project-wide open-source license is granted by this documentation.
+
+## Contributing to the docs
+
+When changing application behavior, update the relevant documentation in the same change. Keep security and privacy statements aligned with the implementation, and clearly label limitations that have not been verified.
