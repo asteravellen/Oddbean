@@ -110,11 +110,11 @@ OpenAI-compatible services can differ in model discovery, streaming, and support
 
 ## Self-hosting is the default
 
-Oddbean is designed to be deployed and operated by each user or organization in their own hosting account. Each deployment has its own backend and is responsible for its own secrets, logs, access controls, backups, and privacy notices.
+Oddbean Personal Self-Hosted is designed for one owner per deployment. The owner deploys and operates the app and backend in a hosting account they control. The upstream Oddbean project does not collect users' provider keys or run a shared key proxy. Do not use one personal deployment as a multi-user service for unrelated users.
 
-At runtime, the browser sends the API key and conversation payload to the `/api/chat` endpoint of the deployment being used. That backend forwards the request to the configured AI provider. The key is held in page memory by the current UI, but it **does pass through the deployment backend**. It is not accurate to say the key never leaves the browser or is visible only to the provider. Use only a deployment you operate or trust.
+At runtime, the browser sends the API key and conversation payload to the `/api/chat` endpoint of the deployment being used. That backend forwards the request to the configured AI provider. The key is held in page memory by the current UI, but it **does pass through the deployment backend**. It is not accurate to say the key never leaves the browser or is visible only to the provider. Use only a deployment you operate or trust. The public `oddbean.vercel.app` deployment is operated by its deployment owner; it is not automatically a private instance for visitors. Do not enter another person's API key into an instance you do not control.
 
-Read [Self-hosting & security](docs/SECURITY.md) and complete the [Privacy Policy template](docs/PRIVACY-POLICY.md) before accepting real users.
+Read [Self-hosting & security](docs/SECURITY.md), follow the [personal deployment guide](docs/SELF-HOSTING.md), and complete the [Privacy Policy template](docs/PRIVACY-POLICY.md) before allowing anyone else to use an instance.
 
 ## ⇄ Multi-Model Workspace
 
@@ -129,7 +129,7 @@ Code Lab is an early foundation for vibecoding — it is not yet a full IDE. It 
 ## ⇢ Get started
 
 <ol>
-<li>Open <a href="https://oddbean.vercel.app">Oddbean</a>.</li>
+<li>Deploy your own Oddbean instance by following <a href="docs/SELF-HOSTING.md">the self-hosting guide</a>. The upstream hosted URL is the maintainer's own instance, not a shared BYOK service.</li>
 <li>Go to <strong>Settings</strong>.</li>
 <li>Choose the adapter that matches your provider.</li>
 <li>Enter the provider's HTTPS API base URL and API key.</li>
@@ -235,4 +235,4 @@ Oddbean is an independent project. It is not affiliated with, endorsed by, spons
 
 ## Licensing status
 
-No project-wide open-source license is currently included. Until a license is added by the rights holder, do not assume that the repository may be redistributed, modified, or used commercially. Third-party components and assets may have separate licenses; review them before release.
+No project-wide open-source license is currently included. Until a license is added by the rights holder, do not assume that the repository may be redistributed, modified, or used commercially. Third-party components and assets may have separate licenses; review them before release. The presence of source code on GitHub does not by itself grant reuse rights.
