@@ -7,6 +7,7 @@
   const status = $("#labStatus");
   const frame = $("#labPreview");
   let active = "html";
+  let previewErrors = [];
   const defaults = {
     html: '<main class="card"><span class="eyebrow">MADE IN ODDBEAN</span><h1>Your next idea starts here.</h1><p>Edit the code, then run your preview.</p><button id="action">Try it</button></main>',
     css: 'body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f1e8;color:#292b22;font-family:system-ui,sans-serif}.card{max-width:560px;margin:24px;padding:42px;border:1px solid #dcd9cc;border-radius:24px;background:#fbfaf5;box-shadow:0 18px 60px #34351c12}.eyebrow{color:#718c32;font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:clamp(32px,7vw,56px);line-height:1.02;letter-spacing:-2px}p{color:#777}button{border:0;border-radius:12px;background:#a5cc3c;padding:12px 18px;font-weight:700;cursor:pointer}',
@@ -26,13 +27,37 @@
     Object.entries(fields).forEach(([key, field]) => field.hidden = key !== tab);
     fields[tab].focus();
   }
+  function showErrors() {
+    const output = $("#labErrors"), button = $("#labFixAI");
+    if (!output || !button) return;
+    output.textContent = previewErrors.length ? previewErrors.map((item, index) => (index + 1) + ". " + item.message + (item.line ? " (line " + item.line + (item.column ? ", column " + item.column : "") + ")" : "")).join("\n") : "No preview errors captured.";
+    output.hidden = previewErrors.length === 0;
+    button.disabled = previewErrors.length === 0;
+  }
   function run() {
     const html = fields.html.value;
     const css = fields.css.value.replace(/<\/style/gi, "<\\/style");
-    const js = fields.js.value.replace(/<\/script/gi, "<\\/script");
-    frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + '</style></head><body>' + html + '<script>' + js + '<\\/script></body></html>';
-    status.textContent = "Preview updated · runs in an isolated sandbox";
+    const userJs = fields.js.value.replace(/<\/script/gi, "<\\/script");
+    previewErrors = [];
+    showErrors();
+    const monitor = '<script>' +
+      '(()=>{const send=(message,line,column)=>{try{parent.postMessage({type:"oddbean-lab-error",message:String(message||"Unknown preview error").slice(0,1200),line:line||0,column:column||0},"*")}catch(e){}};' +
+      'window.addEventListener("error",e=>send(e.message||"Script error",e.lineno,e.colno));' +
+      'window.addEventListener("unhandledrejection",e=>send(e.reason?.message||e.reason,e.reason?.lineNumber,e.reason?.columnNumber));' +
+      'const original=console.error.bind(console);console.error=(...args)=>{send(args.map(x=>{try{return typeof x==="string"?x:JSON.stringify(x)}catch(e){return String(x)}}).join(" ").slice(0,1200));original(...args)};' +
+      '})();' + '</scr' + 'ipt>';
+    frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + '</style></head><body>' + html + monitor + '<script>' + userJs + '</scr' + 'ipt></body></html>';
+    status.textContent = "Preview updated · waiting for runtime diagnostics";
   }
+  window.addEventListener("message", event => {
+    if (!frame || event.source !== frame.contentWindow || !event.data || event.data.type !== "oddbean-lab-error") return;
+    const message = String(event.data.message || "Preview error").slice(0, 1200);
+    if (previewErrors.some(item => item.message === message)) return;
+    previewErrors.push({message, line:Number(event.data.line)||0, column:Number(event.data.column)||0});
+    previewErrors = previewErrors.slice(-8);
+    showErrors();
+    status.textContent = previewErrors.length + " preview error(s) captured · ask AI to investigate";
+  });
   function save() {
     const data = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]));
     try {
@@ -44,6 +69,19 @@
   }
   $("#labAskAI").addEventListener("click", () => { const project = window.OddbeanWorkspace?.getActiveProject?.(); const request = "Help me improve this Code Lab project. Return complete updated HTML, CSS, and JavaScript in separate fenced code blocks. Explain any important changes.\n\n" + (project ? "Project: " + project.name + "\n" : "") + "HTML:\n```html\n" + fields.html.value + "\n```\nCSS:\n```css\n" + fields.css.value + "\n```\nJavaScript:\n```javascript\n" + fields.js.value + "\n```"; const composer = document.querySelector("#prompt"); if (composer) { composer.value = request; composer.dispatchEvent(new Event("input", { bubbles: true })); document.querySelector("#overlay")?.classList.remove("show"); document.querySelectorAll(".modal").forEach(modal => modal.classList.remove("show")); composer.focus(); } });
   window.addEventListener("oddbean:project-change", () => { const data = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value])); try { localStorage.setItem(currentStoreKey, JSON.stringify(data)); } catch {} currentStoreKey = getStoreKey(); load(); run(); });
+  $("#labFixAI")?.addEventListener("click", () => {
+    if (!previewErrors.length) return;
+    const project = window.OddbeanWorkspace?.getActiveProject?.();
+    const errors = previewErrors.map((item, index) => (index + 1) + ". " + item.message + (item.line ? " (line " + item.line + ", column " + item.column + ")" : "")).join("\n");
+    const request = "Help debug this Oddbean Code Lab preview. Diagnose the captured browser errors, then return complete corrected HTML, CSS, and JavaScript in three separate fenced code blocks labeled html, css, and javascript. Preserve existing design and behavior unless a change is needed. Explain the root cause briefly after the code. Do not claim you ran the code.\n\nCaptured preview errors:\n" + errors + "\n\n" + (project ? "Project: " + project.name + "\n" : "") + "HTML:\n```html\n" + fields.html.value + "\n```\nCSS:\n```css\n" + fields.css.value + "\n```\nJavaScript:\n```javascript\n" + fields.js.value + "\n```";
+    const composer = $("#prompt");
+    if (!composer) { status.textContent = "Composer tidak ditemukan."; return; }
+    composer.value = request;
+    composer.dispatchEvent(new Event("input", {bubbles:true}));
+    $("#overlay")?.classList.remove("show");
+    document.querySelectorAll(".modal").forEach(modal => modal.classList.remove("show"));
+    composer.focus();
+  });
   $("#labRun").addEventListener("click", run);
   $("#labSave").addEventListener("click", save);
   $("#labReset").addEventListener("click", () => {
