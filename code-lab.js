@@ -94,7 +94,33 @@
   Object.values(fields).forEach(field => field.addEventListener("keydown", event => {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") run();
   }));
+  function parseAiCodeResponse(raw) {
+    const source = String(raw || "");
+    const pattern = /```([a-zA-Z0-9_+-]*)[ \t]*\n([\s\S]*?)```/g;
+    const result = {};
+    let match;
+    while ((match = pattern.exec(source))) {
+      const language = match[1].toLowerCase();
+      const target = ["html","htm","markup"].includes(language) ? "html"
+        : ["css","scss"].includes(language) ? "css"
+        : ["js","javascript","jsx","typescript","ts"].includes(language) ? "js" : "";
+      if (target && !Object.prototype.hasOwnProperty.call(result, target)) result[target] = match[2].replace(/\n$/, "");
+    }
+    return Object.keys(result).length >= 2 ? result : null;
+  }
+  function stageAiResponse(raw) {
+    const parsed = parseAiCodeResponse(raw);
+    if (!parsed) return false;
+    Object.entries(parsed).forEach(([key, value]) => { fields[key].value = value; });
+    const first = ["html","css","js"].find(key => Object.prototype.hasOwnProperty.call(parsed, key));
+    setTab(first);
+    previewErrors = [];
+    showErrors();
+    status.textContent = "AI code dimuat sebagai draft sementara. Periksa, lalu klik Run untuk preview atau Save draft untuk menyimpan.";
+    return true;
+  }
   window.OddbeanCodeLab = {
+    stageAiResponse,
     openWithFile(file) {
       const name = String(file?.name || "").toLowerCase();
       const target = name.endsWith(".html") || name.endsWith(".htm") ? "html" : name.endsWith(".css") ? "css" : name.endsWith(".js") ? "js" : "";
