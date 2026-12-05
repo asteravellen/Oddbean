@@ -629,3 +629,9 @@ body{background:#f7f7f1;color:#263027}
 .extension-permission-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #e8eee2;color:#52634a;font-size:12px}
 .extension-permission-row input{accent-color:#7da83d;width:16px;height:16px}
 .extension-permission-manager button{margin-top:9px}
+
+/* Supabase account connection */
+.extension-account-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:9px 11px;border:1px solid #dfe8d7;border-radius:10px;background:#f7faf3;color:#637458;font-size:11px}
+.extension-account-bar button{margin:0;padding:6px 10px;font-size:11px}
+.extension-import input[type="email"],.extension-import input[type="password"]{width:100%;margin:5px 0;padding:11px 12px;border:1px solid #dfe5da;border-radius:9px;background:#fff;color:#283323;font:inherit}
+.extension-import [role="status"]{min-height:18px;overflow-wrap:anywhere}
