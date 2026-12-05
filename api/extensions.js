@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateManifest } from "../lib/extensions.js";
 
-const HEADERS = { "Content-Type": "application/json", "Accept": "application/vnd.github+json" };
+const HEADERS = { "Accept": "application/vnd.github+json" };
 const MAX_BODY = 64 * 1024;
 const MAX_GITHUB_FILE = 64 * 1024;
 
@@ -34,13 +34,13 @@ async function githubFile(owner, repo, path, ref) {
   const data = await githubGet(url);
   if (!data) return null;
   if (data.type !== "file" || typeof data.content !== "string" || data.encoding !== "base64") throw new Error("Path manifest atau skill bukan file biasa.");
-  const buffer = Buffer.from(data.content.replace(/\\s/g, ""), "base64");
+  const buffer = Buffer.from(data.content.replace(/[ \t\r\n]/g, ""), "base64");
   if (!buffer.length || buffer.length > MAX_GITHUB_FILE) throw new Error("File extension kosong atau melebihi batas 64 KB.");
   return buffer.toString("utf8");
 }
 
-async function importGitHub(repositoryUrl) {
-  const { owner, repo, ref } = parseGitHubRepositoryUrl(repositoryUrl);
+async function importGitHub(repositoryUrl, selectedRef = "") {
+  const { owner, repo, ref } = parseGitHubRepositoryUrl(repositoryUrl, selectedRef);
   const base = "https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo);
   const [repository, manifestText] = await Promise.all([
     githubGet(base),
@@ -67,10 +67,10 @@ async function importGitHub(repositoryUrl) {
 function validateMcpUrl(value) {
   let url;
   try { url = new URL(String(value || "")); } catch { throw new Error("MCP server URL tidak valid."); }
-  const host = url.hostname.toLowerCase().replace(/\\.$/, "");
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
   const allowed = (process.env.ODDBEAN_ALLOWED_MCP_HOSTS || "").split(",").map(item => item.trim().toLowerCase()).filter(Boolean);
-  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || (url.port && url.port !== "443") || !host || isIP(host) || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || !allowed.includes(host)) {
-    throw new Error("MCP host belum diizinkan operator. Gunakan HTTPS dan tambahkan hostname tepat ke ODDBEAN_ALLOWED_MCP_HOSTS.");
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || (url.port && url.port !== "443") || !host || isIP(host) || (url.pathname !== "/" && url.pathname !== "/mcp") || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || !allowed.includes(host)) {
+    throw new Error("MCP host belum diizinkan operator. Gunakan HTTPS pada path /mcp dan tambahkan hostname tepat ke ODDBEAN_ALLOWED_MCP_HOSTS.");
   }
   return url.toString();
 }
@@ -80,7 +80,7 @@ async function readMcpResult(response) {
   if (text.length > 256 * 1024) throw new Error("Respons MCP terlalu besar.");
   if (!text.trim()) return null;
   if (response.headers.get("content-type")?.includes("text/event-stream")) {
-    const data = text.split(/\\r?\\n/).filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).filter(Boolean).at(-1);
+    const data = text.split(/\r?\n/).filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).filter(Boolean).at(-1);
     if (!data) return null;
     return JSON.parse(data);
   }
@@ -122,11 +122,13 @@ export default async function handler(req, res) {
     if (declared > MAX_BODY) return res.status(413).json({ error: "Request terlalu besar." });
     const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
     if (Buffer.byteLength(JSON.stringify(body)) > MAX_BODY) return res.status(413).json({ error: "Request terlalu besar." });
-    if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl));
+    if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl, body.ref));
     if (body.action === "mcp-discover") return res.status(200).json(await discoverMcp(body.url));
     return res.status(400).json({ error: "Action extension tidak dikenal." });
   } catch (error) {
     const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 400;
-    return res.status(status).json({ error: String(error.message || "Extension request gagal.").replace(/Bearer\\s+\\S+/gi, "Bearer [REDACTED]").slice(0, 300) });
+    return res.status(status).json({ error: String(error.message || "Extension request gagal.").replace(/Bearer[ \t]+[^ \t]+/gi, "Bearer [REDACTED]").slice(0, 300) });
   }
 }
+
+export { importGitHub, validateMcpUrl, discoverMcp };
