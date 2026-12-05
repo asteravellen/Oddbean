@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+
+test("workspace cloud sync migration scopes data to the authenticated owner", () => {
+  const migration = read("supabase/migrations/20261205082302_workspace_cloud_sync.sql");
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /auth\.uid\(\) = user_id/i);
+  assert.match(migration, /grant select, delete on table public\.workspace_sync to authenticated/i);
+  assert.match(migration, /from public, anon/i);
+  assert.match(migration, /to authenticated/i);
+  assert.match(migration, /4194304/);
+});
+
+test("workspace cloud sync revision guard rejects stale writes and stale first inserts", () => {
+  const migration = read("supabase/migrations/20261205082730_workspace_sync_revision_guard.sql");
+  assert.match(migration, /if p_expected_revision = 0 then/i);
+  assert.match(migration, /on conflict \(user_id\) do nothing/i);
+  assert.match(migration, /where user_id = v_user_id and revision = p_expected_revision/i);
+  assert.match(migration, /workspace sync conflict/i);
+});
+
+test("client cloud sync stays opt-in and requires an explicit initial choice", () => {
+  const source = read("cloud-sync.js");
+  assert.match(source, /enabled:false/);
+  assert.match(source, /Upload local data/);
+  assert.match(source, /Restore from cloud/);
+  assert.match(source, /nothing is uploaded/i);
+  assert.match(source, /MAX_BYTES = 3\.5 \* 1024 \* 1024/);
+  assert.match(source, /oddbean:local-data-changed/);
+  assert.match(source, /not end-to-end encrypted/i);
+});
