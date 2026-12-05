@@ -36,6 +36,8 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 - Expanded backend regression tests for malformed base64, MIME spoofing, attachment counts, signatures, and payload limits.
 - Made workspace/project-file persistence paths safer when browser storage is full or unavailable.
 - Clarified in the UI that image/PDF binary attachments are not restored from chat history after reload or regeneration.
+- Simplified the primary sidebar to New chat, Model hub, and Projects; moved archive/export actions into chat history and Project files into the Projects workspace.
+- Removed a stale workspace initialization call to the deleted prompt renderer and connected the Project files entry point from the Projects modal.
 - Updated privacy documentation to describe attachment handling accurately.
 
 ## Release blockers / operator actions
