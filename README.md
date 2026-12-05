@@ -1,171 +1,164 @@
 <!-- Oddbean README · product overview -->
-
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/asteravellen/Oddbean/main/assets/readme-banner.svg" width="100%" alt="Oddbean — One space. Many minds." />
 
 <br />
-
 <p><strong>An AI workspace with room to think.</strong></p>
-<p>Chat with different models, compare their answers, and keep project context together — without scattering your work across a dozen tabs.</p>
-
+<p>Bring AI conversations, model comparisons, projects, and extensible tools into one calm, botanical workspace.</p>
 <br />
-
-<a href="https://oddbean.vercel.app"><strong>OPEN THE DEMO</strong></a>
-&nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="docs/SELF-HOSTING.md"><strong>SELF-HOST</strong></a>
-&nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="docs/README.md"><strong>DOCUMENTATION</strong></a>
-
+<a href="https://oddbean.vercel.app"><strong>OPEN THE DEMO</strong></a> · <a href="docs/SELF-HOSTING.md"><strong>SELF-HOST</strong></a> · <a href="docs/README.md"><strong>DOCUMENTATION</strong></a>
 <br /><br />
-
 <a href="https://github.com/asteravellen/Oddbean/stargazers"><img src="https://img.shields.io/github/stars/asteravellen/Oddbean?style=for-the-badge&logo=github&label=STARS&color=9dce38" alt="GitHub stars" /></a>
 <a href="https://github.com/asteravellen/Oddbean/network/members"><img src="https://img.shields.io/github/forks/asteravellen/Oddbean?style=for-the-badge&label=FORKS&color=38583b" alt="GitHub forks" /></a>
 <a href="https://github.com/asteravellen/Oddbean/commits/main"><img src="https://img.shields.io/github/last-commit/asteravellen/Oddbean?style=for-the-badge&color=38583b&label=LAST%20UPDATE" alt="Last commit" /></a>
-
 <br />
-
-<sub>INDEPENDENT PROJECT · MULTI-PROVIDER · SELF-HOSTABLE · IN DEVELOPMENT</sub>
-
+<sub>INDEPENDENT PROJECT · MULTI-PROVIDER · MCP-EXTENSIBLE · SELF-HOSTABLE · IN DEVELOPMENT</sub>
 </div>
 
-## Overview
+## Meet Oddbean
 
-AI work tends to spread out: one tab for a conversation, another for a second opinion, and somewhere else for project notes.
+AI work can get scattered across chats, model providers, project notes, and tools. **Oddbean brings those workflows into one workspace** with a warm botanical interface.
 
-**Oddbean brings those parts into one workspace.** It gives you a place to talk with supported AI models, compare responses, and keep related project material together.
+Use supported AI providers, compare model responses, organize project context, and extend the workspace with reusable skills and permissioned MCP tools. Oddbean is an independent project: you control your provider accounts and, when self-hosting, your deployment.
 
-Oddbean is an independent, self-hostable project. You bring your own provider access and operate your own deployment.
-
-## What you can do
+## Features
 
 <table>
-<tr>
-<td width="50%" valign="top">
+<tr><td width="50%" valign="top">
 
 ### AI Chat
-Stream conversations and keep chat history organized.
+Stream conversations, manage chat history, and work with supported models from one interface.
 
-</td>
-<td width="50%" valign="top">
+</td><td width="50%" valign="top">
 
 ### Model Compare
-Put responses from 2–3 models side by side.
+Compare responses from multiple models side by side to explore different approaches.
 
-</td>
-</tr>
-<tr>
-<td colspan="2" valign="top">
+</td></tr>
+<tr><td width="50%" valign="top">
 
 ### Projects & Files
-Keep project instructions, conversations, and browser-local files together.
+Organize project instructions, conversations, and browser-local project files.
 
-</td>
-</tr>
-<tr>
-<td colspan="2" valign="top">
+</td><td width="50%" valign="top">
 
 ### AI Patch Review
-Inspect, validate, approve, and undo proposed file changes.
+Review proposed file changes, validate them, and explicitly approve or undo changes.
 
-</td>
-</tr>
-<tr>
-<td colspan="2" valign="top">
+</td></tr>
+<tr><td width="50%" valign="top">
 
-### Oddbean Extensions
-Import GitHub skills, create custom prompt skills, and run manually confirmed tools from allowlisted MCP servers.
+### Accounts & Extensions
+Sign in with email/password or Google, Discord, and GitHub through Supabase Auth. Sync extension installs and permissions across signed-in sessions.
 
-</td>
-</tr>
+</td><td width="50%" valign="top">
+
+### MCP & Agent Skills
+Import skills from GitHub, create prompt commands, discover allowlisted MCP tools, and confirm each tool invocation.
+
+</td></tr>
 </table>
 
-## Supported providers
+## AI providers
 
-Oddbean currently includes integrations for:
+The workspace currently includes integrations for:
 
 - **Google Gemini**
 - **Anthropic**
 - **OpenAI-compatible APIs**
 
-Available models depend on your provider account and API access. Oddbean does not bundle provider credits; usage, pricing, and rate limits are managed by the provider.
+The exact models available depend on your provider account and API access. Oddbean does not bundle provider credits. Provider pricing, usage, availability, and rate limits are controlled by the provider.
 
-## How a request works
+## Accounts and data storage
 
-For a self-hosted instance, requests pass through the backend you operate:
+Oddbean uses Supabase Auth for account-backed Extensions features. Available sign-in methods depend on which providers the deployment operator enables:
+
+- Email and password
+- Google
+- Discord
+- GitHub
+
+The current storage model is intentionally mixed:
+
+| Data | Where it is stored |
+|---|---|
+| Chat history, projects, project instructions, and project files | Current browser profile |
+| Active AI provider key | Page memory during use; sent through the Oddbean backend to the selected provider |
+| Extension installs, permission grants, MCP connection metadata, and related account records | Supabase, scoped to the signed-in user |
+| MCP OAuth credentials | Encrypted server-side before database storage |
+
+**Important:** signing in does not currently make chat history or project files sync across devices. Account-backed Extensions data is separate from browser-local workspace data.
+
+## Request flow and API keys
+
+For a self-hosted instance, an AI request follows this path:
 
 <div align="center">
 
 **YOUR BROWSER**  
-<sub>Prompt · selected model · API key held in page memory</sub>
-
+<sub>Prompt · context · selected model · API key held in page memory</sub>
 <br />↓<br />
-
 **YOUR ODDBEAN BACKEND**  
-<sub>Same-deployment `/api/chat` endpoint</sub>
-
+<sub>Validates the request and forwards it to the selected provider</sub>
 <br />↓<br />
-
 **YOUR SELECTED AI PROVIDER**  
-<sub>Processes the request under its own terms</sub>
+<sub>Processes the request under its own terms and settings</sub>
 
 </div>
 
-A few important details:
-
-- API keys are sent from the browser to your Oddbean backend, then forwarded to the selected provider.
-- Oddbean does not intentionally store API keys in browser storage or saved provider profiles.
-- Chat history, projects, and project files are stored in the current browser. They do not automatically sync across devices.
+- Provider keys pass through your Oddbean backend before reaching the provider.
+- Oddbean does not intentionally save provider API keys in browser storage or saved provider profiles.
 - Hosting and provider systems may process or retain request data under their own configurations and policies.
-
-**The intended setup is one owner operating one deployment.** Oddbean is not designed to be a shared public API-key proxy.
+- Do not use a personal deployment as a shared public API-key proxy.
 
 ## Run your own instance
 
-The recommended way to use Oddbean is to deploy your own copy with accounts and provider credentials you control.
+For the most control, deploy your own copy using accounts and credentials you manage.
 
 1. Fork this repository.
 2. Import your fork into Vercel.
-3. Deploy your instance.
-4. Open Settings and configure a supported provider.
-5. Add your own API key and test the connection.
-6. Start using your workspace.
+3. Create and configure a Supabase project for account-backed Extensions.
+4. Apply the documented Supabase migrations and configure Auth providers and callback URLs.
+5. Add the required server-side environment variables in Vercel.
+6. Deploy, then test sign-in, provider connections, and the features you plan to use.
 
-See the [self-hosting guide](docs/SELF-HOSTING.md) for the full setup.
+Follow the complete [self-hosting guide](docs/SELF-HOSTING.md) and [Supabase setup guide](docs/EXTENSIONS_SUPABASE.md). Never put service-role keys, encryption keys, OAuth client secrets, or provider API keys in source code or public client variables.
 
-The hosted demo is access-protected, not a public shared service. A GitHub update does not necessarily mean the hosted demo has already been redeployed to that revision.
+The hosted demo may be access-protected. A GitHub update does not necessarily mean the hosted demo has already been redeployed to that revision. Check the deployment commit before assuming the live site contains the latest code.
 
 ## Current limitations
 
-Oddbean is still being developed. Here's what the current implementation does and does not include:
+Oddbean is actively developed. Keep these boundaries in mind:
 
-| Area | Current behavior |
-|---|---|
-| Chat & projects | Stored in the current browser; no automatic cloud sync |
-| API keys | Held in page memory and passed through your backend |
-| Attachments | Support depends on provider/model; image and PDF binaries are not restored after reload |
-| AI Patch Review | Proposed changes require review, validation, and explicit approval |
+- Chat history, projects, and project files remain local to the current browser; they do not automatically sync across devices.
+- Account-backed Extensions features require a correctly configured Supabase project and enabled sign-in providers.
+- MCP compatibility depends on the server's transport and OAuth support, plus the operator's exact host allowlists.
+- Image/PDF attachment binaries are not restored from saved chat history after a reload.
+- Patch validation is a limited structural check, not a full compiler, runtime, or security review.
+- Real-provider, OAuth, MCP, and browser end-to-end behavior must be tested in the target deployment.
 
-Treat generated code as a draft and review important changes before using them.
+## Security and privacy
 
-## Security & privacy
+Security is ongoing engineering work, not a certification or a guarantee that every deployment is safe for public use. The source includes backend validation, request limits, provider and MCP host restrictions, authenticated Extensions routes, permission checks, and explicit confirmation before MCP tool calls.
 
-Security is ongoing work, not a claim that the project is production-ready. The source includes backend input and attachment validation, request limits, provider-host checks, and a restricted file-patch review flow. Additional operational protections and browser testing are still required before public release.
+**Keep personal deployments access-protected until operational hardening and live testing are complete.** Before allowing other people to use an instance, configure edge rate limits and outbound network protections, review hosting/provider data handling, and publish a deployment-specific privacy notice.
 
-**For now, keep deployments private or access-protected.** Do not use this project as a public multi-user API service.
-
-- [Security notes](docs/SECURITY.md) — controls, request flow, and known limitations
+- [Security guide](docs/SECURITY.md) — request flow, safeguards, and operator hardening
 - [Privacy policy template](docs/PRIVACY-POLICY.md) — complete it for your actual deployment
-- [Latest audit status](docs/AUDIT-STATUS.md) — reviewed areas, test status, and remaining release blockers
+- [Latest audit status](docs/AUDIT-STATUS.md) — reviewed areas, test status, and release blockers
+- [Extensions guide](docs/EXTENSIONS.md) — skills, MCP, permissions, and OAuth boundaries
 
 The privacy document is a template, not legal advice or a claim of compliance with Indonesia's Personal Data Protection Law (UU PDP).
 
-## Project documentation
+## Documentation
 
 | Guide | Description |
 |---|---|
 | [Documentation index](docs/README.md) | All project guides |
 | [Self-hosting](docs/SELF-HOSTING.md) | Deploy and configure your instance |
+| [Supabase setup](docs/EXTENSIONS_SUPABASE.md) | Auth, migrations, and server-side environment variables |
+| [Extensions](docs/EXTENSIONS.md) | GitHub imports, Agent Skills, permissions, MCP, and OAuth |
 | [Security](docs/SECURITY.md) | Security design and known limitations |
 | [Privacy policy template](docs/PRIVACY-POLICY.md) | Starting point for deployment-specific data practices |
 | [License & asset audit](docs/LICENSE-AUDIT.md) | Dependency, branding, and asset notes |
@@ -173,51 +166,40 @@ The privacy document is a template, not legal advice or a claim of compliance wi
 
 ## Development status
 
-Oddbean is an independent project in active development.
+Oddbean is an independent project in active development. Features in the repository are not automatically proof of production readiness.
 
 | Focus | Status |
 |---|---|
-| Core chat, providers, and workspace | Implemented; ongoing refinement |
-| Backend validation and regression checks | Implemented; continued review |
-| Operational rate limiting and SSRF hardening | Still required |
-| Full browser QA and production verification | Still required |
+| Core chat, provider adapters, and workspace | Implemented; ongoing refinement |
+| Supabase account-backed Extensions | Implemented in source; deployment configuration and live provider testing required |
+| GitHub skill imports and MCP tool approval | Implemented in source; live interoperability testing required |
+| Backend validation and regression checks | Automated checks available; continued review required |
+| Operational rate limiting and outbound network hardening | Additional operator controls still required |
+| Mobile/desktop browser QA and production verification | Still required |
 | Privacy, licensing, and release review | Still required |
 
 See the [latest audit status](docs/AUDIT-STATUS.md) before treating any deployment as production-ready.
 
 ## Contributing
 
-Found a bug or have an idea? Contributions and clear feedback are welcome.
+Bug reports, thoughtful feature requests, and focused pull requests are welcome.
 
-- **Bug report:** [Open an issue](https://github.com/asteravellen/Oddbean/issues) with steps to reproduce it.
-- **Feature idea:** [Open an issue](https://github.com/asteravellen/Oddbean/issues) and explain the problem it would solve.
+- **Bug report:** [Open an issue](https://github.com/asteravellen/Oddbean/issues) with clear reproduction steps.
+- **Feature idea:** [Open an issue](https://github.com/asteravellen/Oddbean/issues) and describe the problem it would solve.
 - **Code contribution:** Fork the repository, make a focused change, and open a pull request with a summary and test notes.
 - **Follow development:** [Watch the repository](https://github.com/asteravellen/Oddbean) for updates.
 
-Please don't post API keys, access tokens, private conversations, or other sensitive information in public issues.
+Please never post API keys, access tokens, OAuth secrets, private conversations, or other sensitive information in public issues.
 
 ---
 
 <div align="center">
-
 <img src="https://raw.githubusercontent.com/asteravellen/Oddbean/main/public/mascot.svg" width="104" alt="Oddbean green bean mascot" />
-
 <br />
-
 **Small bean. Serious ideas.**
-
-<a href="https://github.com/asteravellen/Oddbean/stargazers"><strong>★ STAR THE PROJECT</strong></a>
-&nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="https://github.com/asteravellen/Oddbean/issues"><strong>SHARE FEEDBACK</strong></a>
-&nbsp;&nbsp;·&nbsp;&nbsp;
-<a href="docs/README.md"><strong>READ THE DOCS</strong></a>
-
+<a href="https://github.com/asteravellen/Oddbean/stargazers"><strong>★ STAR THE PROJECT</strong></a> · <a href="https://github.com/asteravellen/Oddbean/issues"><strong>SHARE FEEDBACK</strong></a> · <a href="docs/README.md"><strong>READ THE DOCS</strong></a>
 <br /><br />
-
 <sub>Oddbean is not affiliated with OpenAI, Anthropic, Google, or other AI providers. Provider names are used only to describe compatibility.</sub>
-
 <br /><br />
-
 <sub>No project-wide open-source license is currently included. Do not assume the repository is licensed for redistribution or commercial use. Review third-party asset and dependency terms before reuse.</sub>
-
 </div>
