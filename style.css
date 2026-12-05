@@ -536,3 +536,46 @@ button,input,textarea,select{font-synthesis:none}
 }
 
 .project-file-status{margin:10px 0 0;color:#b7df8e;font-size:11px}.project-file-disclaimer{margin:3px 0 0;color:#718073;font-size:10px}
+
+/* Focused workspace polish: quiet controls, botanical accents, clear hierarchy */
+:root{background:#f7f7f1;color:#263027}
+body{background:#f7f7f1;color:#263027}
+.sidebar{background:#f0f1e8;border-right-color:#e1e5d8}
+.brand b{color:#263b25}
+.nav-group{display:grid;gap:5px}
+.nav-label{padding:0 11px;color:#87927c;font-size:9px;letter-spacing:1.6px}
+.nav{min-height:40px;color:#596456;border-radius:10px}
+.nav.active{background:#e3ebd7;color:#365322}
+.nav:hover{background:#e8ecdf}
+.recent-heading{display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.recent-tools{display:flex;align-items:center;gap:5px}
+.history-filter,.history-export{border:1px solid transparent;background:transparent;color:#7b8874;border-radius:7px;padding:5px 8px;font:inherit;font-size:10px;cursor:pointer}
+.history-filter:hover,.history-filter.active,.history-export:hover{background:#e4eadb;color:#3d5a2a}
+.history-export{font-size:15px;line-height:1}
+.topbar{border-bottom-color:#e7e9df;background:#f7f7f1}
+.model-pill{background:#fff;border-color:#e4e8dc}
+.model-pill i{background:#8ebd43}
+.workspace-select{border:1px solid #e4e8dc;background:#fff;color:#4c5948;border-radius:10px;padding:9px 10px;font:inherit;font-size:11px;max-width:180px}
+.compare-launch{border:1px solid #e1e7d8;background:#f0f4e9;color:#526b36;border-radius:10px;padding:9px 12px;font:inherit;font-size:11px;cursor:pointer}
+.share{border:1px solid #e1e7d8;background:#fff;color:#66745d;border-radius:10px;padding:9px 12px;font:inherit;font-size:11px;cursor:pointer}
+.welcome{max-width:700px}
+.welcome h1{color:#263b25}
+.welcome h1 span{color:#83ad3c}
+.welcome p{color:#7d8878}
+.hero-bean{width:82px;height:82px;margin:18px auto 12px}
+.suggestions button{background:#fff;border-color:#e4e8dc;color:#687461}
+.suggestions button:hover{background:#edf3e5;border-color:#cfddbd;color:#46632d}
+.composer-wrap{background:linear-gradient(transparent,#f7f7f1 20%)}
+.composer{background:#fff;border-color:#dfe5d7;box-shadow:0 12px 38px #3143230d}
+.composer textarea{color:#273528}
+.send{background:#91bd42;color:#203116}
+.project-modal-actions{display:flex;justify-content:flex-end;margin:10px 0}
+@media(max-width:760px){
+ .sidebar{background:#f0f1e8}
+ .recent-heading{padding-inline:8px}
+ .topbar{background:#f7f7f1}
+ .workspace-select{max-width:112px}
+ .compare-launch,.share{border-radius:9px}
+ .hero-bean{width:70px;height:70px}
+}
+
