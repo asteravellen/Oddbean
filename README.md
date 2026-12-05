@@ -7,7 +7,7 @@
 <p><strong>Your AI workspace, with room to think.</strong></p>
 <p>Chat with AI, compare models, organize projects, and extend your workflow — all in one calm, botanical workspace.</p>
 <br />
-<a href="https://oddbean.vercel.app"><strong>✦ TRY ODDBEAN</strong></a> · <a href="#-what-you-can-do"><strong>EXPLORE FEATURES</strong></a> · <a href="docs/SELF-HOSTING.md"><strong>SELF-HOST</strong></a>
+<a href="https://oddbean.vercel.app"><strong>→ TRY ODDBEAN</strong></a> · <a href="#-what-you-can-do"><strong>EXPLORE FEATURES</strong></a> · <a href="docs/SELF-HOSTING.md"><strong>SELF-HOST</strong></a>
 <br /><br />
 <a href="https://github.com/asteravellen/Oddbean/stargazers"><img src="https://img.shields.io/github/stars/asteravellen/Oddbean?style=for-the-badge&logo=github&label=STARS&color=9dce38" alt="GitHub stars" /></a>
 <a href="https://github.com/asteravellen/Oddbean/network/members"><img src="https://img.shields.io/github/forks/asteravellen/Oddbean?style=for-the-badge&label=FORKS&color=38583b" alt="GitHub forks" /></a>
@@ -16,7 +16,7 @@
 <sub>OPEN SOURCE PROJECT · MULTI-MODEL · EXTENSIBLE · SELF-HOSTABLE</sub>
 </div>
 
-## 🌱 Meet Oddbean
+## Meet Oddbean
 
 Your ideas shouldn't be scattered across a dozen tabs.
 
@@ -24,19 +24,19 @@ Your ideas shouldn't be scattered across a dozen tabs.
 
 Whether you're exploring an idea, writing code, or building something new, Oddbean gives your AI workflow one place to grow.
 
-## ✨ What you can do
+## What you can do
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 💬 AI conversations
+### AI conversations
 Chat with supported AI models in a focused workspace. Keep your thinking moving without jumping between provider dashboards.
 
 </td>
 <td width="50%" valign="top">
 
-### ⚖️ Compare models
+### Compare models
 Run models side by side and compare their answers, approaches, and ideas.
 
 </td>
@@ -44,13 +44,13 @@ Run models side by side and compare their answers, approaches, and ideas.
 <tr>
 <td width="50%" valign="top">
 
-### 🌿 Projects & context
+### Projects & context
 Keep project instructions, conversations, and files organized around the work you're doing.
 
 </td>
 <td width="50%" valign="top">
 
-### 🛠️ Review code changes
+### Review code changes
 Inspect proposed file patches, validate changes, and choose whether to apply or undo them.
 
 </td>
@@ -58,20 +58,20 @@ Inspect proposed file patches, validate changes, and choose whether to apply or 
 <tr>
 <td width="50%" valign="top">
 
-### 🧩 Skills & commands
+### Skills & commands
 Bring reusable skills into your workflow and create prompt commands for tasks you repeat.
 
 </td>
 <td width="50%" valign="top">
 
-### 🔌 MCP extensions
+### MCP extensions
 Connect compatible MCP tools, review requested permissions, and confirm tool calls before they run.
 
 </td>
 </tr>
 </table>
 
-## 🧠 Bring your preferred models
+## Bring your preferred models
 
 Oddbean currently includes integrations for:
 
@@ -81,14 +81,14 @@ Oddbean currently includes integrations for:
 
 Available models depend on your provider access and configuration. Oddbean does not bundle AI credits; provider usage and pricing are set by each provider.
 
-## 🍃 Why Oddbean?
+## Why Oddbean?
 
 - **One workspace:** conversations, projects, comparisons, and tools live together.
 - **Your workflow, your way:** choose supported models and add skills or compatible MCP tools.
 - **A calmer interface:** a distinctive botanical design instead of another crowded developer dashboard.
 - **Built to be explored:** inspect the code, self-host your instance, and help shape the project.
 
-## 🚀 Try it or run your own
+## Try it or run your own
 
 **Want to explore?** Open the [Oddbean demo](https://oddbean.vercel.app).
 
@@ -100,7 +100,7 @@ Useful setup references:
 - [Supabase setup](docs/EXTENSIONS_SUPABASE.md)
 - [Security guide](docs/SECURITY.md)
 
-## 🔍 A note on project status
+## Project status
 
 Oddbean is actively developed. Some integrations and workflows still need broader real-world testing, and the hosted demo may not always run the latest commit. Check the project documentation for current setup notes and known limitations before deploying it for other people.
 
@@ -110,15 +110,15 @@ A few current boundaries:
 - MCP compatibility depends on each server's transport and authentication support.
 - A feature being present in the source does not by itself mean every deployment is production-ready.
 
-## 🤝 Help Oddbean grow
+## Help Oddbean grow
 
 Oddbean is an independent project, and thoughtful contributions make it better.
 
-- ⭐ **Like the idea?** [Give the repository a star](https://github.com/asteravellen/Oddbean/stargazers).
-- 🐛 **Found a bug?** [Open an issue](https://github.com/asteravellen/Oddbean/issues) with steps to reproduce it.
-- 💡 **Have an idea?** Share the problem you'd like Oddbean to solve.
-- 🔧 **Want to contribute?** Fork the repo and open a focused pull request.
-- 👀 **Follow the journey:** [Watch the repository](https://github.com/asteravellen/Oddbean).
+- **Like the idea?** [Give the repository a star](https://github.com/asteravellen/Oddbean/stargazers).
+- **Found a bug?** [Open an issue](https://github.com/asteravellen/Oddbean/issues) with steps to reproduce it.
+- **Have an idea?** Share the problem you'd like Oddbean to solve.
+- **Want to contribute?** Fork the repo and open a focused pull request.
+- **Follow the journey:** [Watch the repository](https://github.com/asteravellen/Oddbean).
 
 Please don't include API keys, access tokens, private conversations, or other sensitive information in public issues.
 
@@ -129,7 +129,7 @@ Please don't include API keys, access tokens, private conversations, or other se
 <br />
 <strong>Small bean. Serious ideas.</strong>
 <br />
-<a href="https://github.com/asteravellen/Oddbean/stargazers"><strong>★ STAR ODDBEAN</strong></a> · <a href="https://oddbean.vercel.app"><strong>TRY THE DEMO</strong></a> · <a href="https://github.com/asteravellen/Oddbean/issues"><strong>SHARE FEEDBACK</strong></a>
+<a href="https://github.com/asteravellen/Oddbean/stargazers"><strong>STAR ODDBEAN</strong></a> · <a href="https://oddbean.vercel.app"><strong>TRY THE DEMO</strong></a> · <a href="https://github.com/asteravellen/Oddbean/issues"><strong>SHARE FEEDBACK</strong></a>
 <br /><br />
 <sub>Oddbean is not affiliated with OpenAI, Anthropic, Google, or other AI providers. Provider names describe compatibility only.</sub>
 <br />
