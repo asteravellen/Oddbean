@@ -2,7 +2,7 @@
   "use strict";
   const $ = selector => document.querySelector(selector);
   const FORMAT = "oddbean-workspace-backup";
-  const VERSION = 1;
+  const VERSION = 2;
   const MAX_BYTES = 20 * 1024 * 1024;
   const MAX_CHATS = 5000;
   const MAX_PROJECTS = 500;
@@ -38,9 +38,28 @@
     if (bytes > MAX_BYTES) throw new Error("Backup melebihi batas 20 MiB. Ekspor atau kurangi file besar terlebih dahulu.");
     return payload;
   }
-  function validate(payload) {
-    if (!payload || payload.format !== FORMAT || payload.schemaVersion !== VERSION || !payload.data || typeof payload.data !== "object")
+  const migrations = {
+    1(payload) {
+      return { ...payload, schemaVersion:2, appVersion:payload.appVersion || "1.0.0", migratedFromSchemaVersion:1 };
+    }
+  };
+  function migratePayload(payload) {
+    if (!payload || payload.format !== FORMAT || !Number.isInteger(payload.schemaVersion))
       throw new Error("Format backup Oddbean tidak dikenali atau versi skemanya tidak didukung.");
+    if (payload.schemaVersion < 1 || payload.schemaVersion > VERSION)
+      throw new Error("Versi backup lebih baru atau tidak didukung oleh Oddbean ini.");
+    let migrated = payload;
+    while (migrated.schemaVersion < VERSION) {
+      const migration = migrations[migrated.schemaVersion];
+      if (!migration) throw new Error("Jalur migrasi backup versi " + migrated.schemaVersion + " belum tersedia.");
+      migrated = migration(migrated);
+    }
+    return migrated;
+  }
+  function validate(payload) {
+    payload = migratePayload(payload);
+    if (!payload.data || typeof payload.data !== "object")
+      throw new Error("Isi backup Oddbean tidak valid.");
     if (payload.appVersion != null && (typeof payload.appVersion !== "string" || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(payload.appVersion)))
       throw new Error("Metadata versi aplikasi dalam backup tidak valid.");
     if (payload.exportedAt != null && (typeof payload.exportedAt !== "string" || !Number.isFinite(Date.parse(payload.exportedAt))))
@@ -154,5 +173,5 @@
     }
   });
   if (!storesReady()) setStatus("Modul workspace backup belum siap.", true);
-  window.OddbeanWorkspaceBackup = { export:() => download(collect()), validate };
+  window.OddbeanWorkspaceBackup = { export:() => download(collect()), validate, migrate:migratePayload };
 })();
