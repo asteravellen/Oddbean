@@ -61,12 +61,6 @@ Put responses from 2–3 models side by side.
 Keep project instructions, conversations, and browser-local files together.
 
 </td>
-<td width="50%" valign="top">
-
-### Code Lab
-Edit and preview HTML, CSS, and JavaScript in a sandboxed browser frame.
-
-</td>
 </tr>
 <tr>
 <td width="50%" valign="top">
