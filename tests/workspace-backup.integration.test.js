@@ -68,7 +68,7 @@ function harness({ failAt = "", empty = false } = {}) {
     }
   };
   const input = elements.get("#workspaceBackupImport");
-  return { state, calls, input, valid, status: elements.get("#workspaceBackupStatus") };
+  return { state, calls, input, valid, status: elements.get("#workspaceBackupStatus"), api: window.OddbeanWorkspaceBackup };
 }
 
 test("restore applies all workspace stores after valid JSON and explicit confirmation", async () => {
@@ -121,4 +121,40 @@ test("restore brings a backup onto a clean second-device workspace", async () =>
   assert.equal(h.state.activeProjectId, "new-project");
   assert.equal(h.state.projectFiles.personal[0].id, "new-file");
   assert.match(h.status.textContent, /berhasil dipulihkan/);
+});
+
+test("a backup exported on one device restores on a separate clean device", async () => {
+  const deviceA = harness();
+  deviceA.state.chats = [
+    { id: "cross-device-chat", title: "Portable chat", messages: [{ role: "user", content: "Halo dari perangkat A 🌿" }] }
+  ];
+  deviceA.state.projects = [{ id: "cross-device-project", name: "Portable project" }];
+  deviceA.state.activeProjectId = "cross-device-project";
+  deviceA.state.projectFiles = {
+    personal: [{ id: "portable-personal-file", name: "personal.txt", content: "personal data" }],
+    "cross-device-project": [{ id: "portable-project-file", name: "project.txt", content: "project data" }]
+  };
+
+  const exported = deviceA.api.createBackup();
+  assert.equal(exported.schemaVersion, 2);
+  assert.equal(exported.appVersion, "1.0.0");
+  assert.equal(deviceA.api.validate(exported), true);
+
+  const deviceB = harness({ empty: true });
+  const portableFile = JSON.stringify(exported);
+  await deviceB.input.listeners.change({
+    target: { files: [{ size: new TextEncoder().encode(portableFile).length, text: async () => portableFile }], value: "device-a-backup.json" }
+  });
+
+  assert.deepEqual(deviceB.state.chats, deviceA.state.chats);
+  assert.deepEqual(deviceB.state.projects, deviceA.state.projects);
+  assert.equal(deviceB.state.activeProjectId, deviceA.state.activeProjectId);
+  assert.deepEqual(deviceB.state.projectFiles, deviceA.state.projectFiles);
+  assert.match(deviceB.status.textContent, /berhasil dipulihkan/);
+});
+
+test("workspace export refuses malformed local data instead of producing an unusable backup", () => {
+  const device = harness();
+  device.state.projects = [{ id: "bad project id", name: "Broken" }];
+  assert.throws(() => device.api.createBackup(), /project yang tidak valid/);
 });
