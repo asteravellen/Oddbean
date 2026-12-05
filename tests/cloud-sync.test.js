@@ -120,3 +120,34 @@ test("project file download keeps the object URL alive briefly for mobile browse
   assert.match(source, /window\.setTimeout\(\(\) => URL\.revokeObjectURL\(url\), 1000\)/);
   assert.doesNotMatch(source, /anchor\.remove\(\); URL\.revokeObjectURL\(url\);/);
 });
+
+test("full workspace backup exports chats, Projects, active project, and all project files", () => {
+  const source = read("workspace-backup.js");
+  assert.match(source, /format:FORMAT/);
+  assert.match(source, /chats:window\.OddbeanChatStore\.getAll\(\)/);
+  assert.match(source, /projects:window\.OddbeanWorkspace\.getProjects\(\)/);
+  assert.match(source, /activeProjectId:window\.OddbeanWorkspace\.getActiveProject/);
+  assert.match(source, /projectFiles:window\.OddbeanProjectFiles\.getAll\(\)/);
+  assert.match(source, /oddbean-workspace-/);
+});
+
+test("full workspace restore validates backup schema and limits before replacing local data", () => {
+  const source = read("workspace-backup.js");
+  assert.match(source, /MAX_BYTES = 20 \* 1024 \* 1024/);
+  assert.match(source, /MAX_CHATS = 5000/);
+  assert.match(source, /MAX_PROJECTS = 500/);
+  assert.match(source, /function validate\(payload\)/);
+  assert.match(source, /function apply\(data\)/);
+  assert.match(source, /window\.confirm\("Restore backup akan mengganti semua chat/);
+  assert.match(source, /Pemulihan otomatis data sebelumnya juga gagal/);
+});
+
+test("full workspace backup controls load after all workspace stores", () => {
+  const html = read("index.html");
+  assert.match(html, /id="workspaceBackupExport"/);
+  assert.match(html, /id="workspaceBackupImportBtn"/);
+  assert.match(html, /id="workspaceBackupImport"/);
+  assert.match(html, /id="workspaceBackupStatus"/);
+  assert.match(html, /<script src="\/workspace-backup\.js"><\/script>/);
+  assert.ok(html.indexOf('src="/project-files.js"') < html.indexOf('src="/workspace-backup.js"'));
+});
