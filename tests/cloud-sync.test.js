@@ -91,3 +91,16 @@ test("cloud sync checks remote revisions when a tab becomes active or connectivi
   assert.match(source, /document\.addEventListener\("visibilitychange", \(\) => \{\s*if \(document\.visibilityState === "visible"\) checkRemoteRevision\(\)/);
   assert.match(source, /Sync dijeda agar data lokal tidak tertimpa/);
 });
+
+test("workspace restore rolls back project and active-project keys if either write fails", () => {
+  const source = read("workspace.js");
+  assert.match(source, /previousStoredProjects = localStorage\\.getItem\\(PROJECTS_KEY\\)/);
+  assert.match(source, /localStorage\\.setItem\\(PROJECTS_KEY, JSON\\.stringify\\(projects\\)\\);\\s*localStorage\\.setItem\\(ACTIVE_KEY, activeId\\);/);
+  assert.match(source, /previousStoredActive === null/);
+});
+
+test("project-file restore guards rollback when browser storage remains unavailable", () => {
+  const source = read("project-files.js");
+  assert.match(source, /catch \\{\\s*try \\{/);
+  assert.match(source, /for \\(const \\[key,value\\] of Object\\.entries\\(previous\\)\\) localStorage\\.setItem\\(key,value\\);/);
+});
