@@ -127,7 +127,10 @@ export default async function handler(req, res) {
     }
     if (action === "disconnect") {
       if (!validId(body.extensionId)) return res.status(400).json({ error:"Extension ID tidak valid." });
-      await supabaseTable("mcp_connections", "user_id=eq." + encodeURIComponent(user.id) + "&extension_id=eq." + encodeURIComponent(body.extensionId), { method:"PATCH", body:{ status:"disconnected", encrypted_tokens:null, token_expires_at:null, granted_scopes:[] } });
+      const ownerFilter = "user_id=eq." + encodeURIComponent(user.id) + "&extension_id=eq." + encodeURIComponent(body.extensionId);
+      await supabaseTable("mcp_connections", ownerFilter, { method:"PATCH", body:{ status:"disconnected", encrypted_tokens:null, token_expires_at:null, granted_scopes:[] } });
+      await supabaseTable("extension_oauth_transactions", ownerFilter, { method:"DELETE" });
+      await supabaseTable("mcp_tool_approvals", ownerFilter, { method:"DELETE" });
       await writeExtensionAudit(user.id, "mcp.oauth_disconnected", body.extensionId);
       return res.status(200).json({ success:true });
     }
