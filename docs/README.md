@@ -13,13 +13,14 @@ A quick index for operators, contributors, and people evaluating the project.
 | [Privacy policy template](PRIVACY-POLICY.md) | You are preparing a privacy notice for your own deployment. |
 | [License & asset audit](LICENSE-AUDIT.md) | You are reviewing dependencies, fonts, branding, and reuse permissions. |
 | [Audit status](AUDIT-STATUS.md) | You need the latest reviewed findings, completed fixes, and release blockers. |
+| [Extensions](EXTENSIONS.md) | Manifest format, GitHub import, Agent Skills, MCP support, and security boundaries. |
+| [Extensions](EXTENSIONS.md) | You want the manifest format, GitHub import, Agent Skills, and MCP limitations. |
 
 ## Important project boundaries
 
 - Oddbean is designed for one owner per self-hosted deployment, not a shared API-key proxy.
 - API keys pass through the owner's backend before being forwarded to the selected provider.
 - Browser-local chats and project files do not automatically sync across devices.
-- Code Lab is a sandboxed browser preview, not a full IDE or autonomous coding agent.
 - The privacy template is a draft and must be completed and reviewed before publication.
 - The license audit is preliminary. No project-wide open-source license is granted by this documentation.
 

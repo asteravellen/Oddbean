@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "clear-writing",
+  "name": "Clear Writing",
+  "version": "1.0.0",
+  "description": "A practical skill for clear, natural, and concise writing.",
+  "type": "skill",
+  "developer": "Oddbean Example",
+  "category": "Writing",
+  "permissions": [],
+  "skills": ["skills/clear-writing/SKILL.md"],
+  "commands": [
+    {
+      "id": "polish-draft",
+      "description": "Polish a draft",
+      "prompt": "Help me improve the clarity, structure, and tone of this draft while preserving its meaning:"
+    }
+  ]
+}

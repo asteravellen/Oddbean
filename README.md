@@ -7,7 +7,7 @@
 <br />
 
 <p><strong>An AI workspace with room to think.</strong></p>
-<p>Chat with different models, compare their answers, organize project context, and test front-end ideas — without scattering your work across a dozen tabs.</p>
+<p>Chat with different models, compare their answers, and keep project context together — without scattering your work across a dozen tabs.</p>
 
 <br />
 
@@ -31,9 +31,9 @@
 
 ## Overview
 
-AI work tends to spread out: one tab for a conversation, another for a second opinion, somewhere else for project notes, and yet another for quick experiments.
+AI work tends to spread out: one tab for a conversation, another for a second opinion, and somewhere else for project notes.
 
-**Oddbean brings those parts into one workspace.** It gives you a place to talk with supported AI models, compare responses, keep related project material together, and try small front-end ideas.
+**Oddbean brings those parts into one workspace.** It gives you a place to talk with supported AI models, compare responses, and keep related project material together.
 
 Oddbean is an independent, self-hostable project. You bring your own provider access and operate your own deployment.
 
@@ -55,16 +55,10 @@ Put responses from 2–3 models side by side.
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
+<td colspan="2" valign="top">
 
 ### Projects & Files
 Keep project instructions, conversations, and browser-local files together.
-
-</td>
-<td width="50%" valign="top">
-
-### Prompt Library
-Save reusable prompts so they're easy to find again.
 
 </td>
 </tr>
@@ -73,6 +67,14 @@ Save reusable prompts so they're easy to find again.
 
 ### AI Patch Review
 Inspect, validate, approve, and undo proposed file changes.
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### Oddbean Extensions
+Import GitHub skills, create custom prompt skills, and run manually confirmed tools from allowlisted MCP servers.
 
 </td>
 </tr>
@@ -143,7 +145,6 @@ Oddbean is still being developed. Here's what the current implementation does an
 | API keys | Held in page memory and passed through your backend |
 | Attachments | Support depends on provider/model; image and PDF binaries are not restored after reload |
 | AI Patch Review | Proposed changes require review, validation, and explicit approval |
-| Usage dashboard | Estimates usage; it is not an official provider billing record |
 
 Treat generated code as a draft and review important changes before using them.
 

@@ -76,6 +76,6 @@ Back up any browser-local data you need before changing devices or browser profi
 - There is no built-in app account system or application-level authentication. Use hosting-level access protection for a private instance.
 - There is no built-in distributed rate limiter. Configure one at the hosting or edge layer.
 - Browser-local data does not automatically sync between devices.
-- Code Lab is a sandboxed browser preview, not a full IDE with terminal, package installation, or Git integration.
+- Project files are browser-local and are not a hosted development environment; there is no terminal or package installation.
 
 [Security guide](SECURITY.md) · [Privacy policy template](PRIVACY-POLICY.md) · [License audit](LICENSE-AUDIT.md)

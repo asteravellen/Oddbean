@@ -22,7 +22,7 @@ AI provider selected by the owner
 
 The key is held in page memory by the UI and sent to the deployment backend for forwarding. It passes through the operator's backend and hosting environment and is also sent to the selected provider. The app does not intentionally save keys in browser storage or provider profiles. Do not describe keys as visible only to the provider.
 
-Chats, projects, project files, preferences, and usage estimates are browser-local in the current implementation. Browser-local storage is not encrypted by Oddbean and may be accessible to someone who can access that browser profile or device.
+Chats, projects, project files, and preferences are browser-local in the current implementation. Browser-local storage is not encrypted by Oddbean and may be accessible to someone who can access that browser profile or device.
 
 ## Provider destination validation
 
@@ -60,6 +60,14 @@ node --test
 ```
 
 Passing unit tests does not establish that a deployed environment is secure. Review the source, hosting configuration, and actual runtime behavior.
+
+## Extension security model
+
+The extension manager stores skill instructions and metadata in browser-local storage. Imported repository code is never evaluated or executed. A skill is injected into the model's system context only after the user enables it. Extension permissions are declarative; no arbitrary filesystem, shell, browser, or network capability is granted to a skill.
+
+GitHub import fetches only files from `api.github.com`, follows no redirects, validates a bounded JSON manifest and `SKILL.md` files, rejects unsafe paths, and limits file sizes. It does not clone or run repository code.
+
+MCP discovery is a limited read-only handshake using Streamable HTTP. The operator must configure exact hostnames in `ODDBEAN_ALLOWED_MCP_HOSTS`; only HTTPS `/mcp` endpoints are accepted. No Authorization header or token is stored, and remote tools are listed but not invoked. OAuth authorization, encrypted credential vaults, per-user permission grants, persistent audit logs, and tool execution are not included yet. Do not expose this prototype as a shared multi-user service.
 
 ## Operator hardening checklist
 

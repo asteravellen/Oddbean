@@ -2,7 +2,6 @@
   "use strict";
   const $ = (selector) => document.querySelector(selector);
   const PROJECTS_KEY = "oddbean_projects_v1";
-  const PROMPTS_KEY = "oddbean_prompt_presets_v1";
   const ACTIVE_KEY = "oddbean_active_project_v1";
   const safeRead = (key, fallback) => {
     try { const value = JSON.parse(localStorage.getItem(key) || "null"); return value ?? fallback; }
@@ -21,11 +20,7 @@
     instructions: String(project.instructions || "").slice(0, 5000),
     createdAt: Number(project.createdAt) || Date.now()
   }));
-  let prompts = safeRead(PROMPTS_KEY, []);
-  if (!Array.isArray(prompts)) prompts = [];
-  prompts = prompts.filter(item => item && typeof item.id === "string" && typeof item.body === "string")
-    .map(item => ({ id: item.id, name: String(item.name || "Untitled prompt").slice(0, 50), body: item.body.slice(0, 12000), createdAt: Number(item.createdAt) || Date.now() }));
-  let activeId = "";
+    let activeId = "";
   try { activeId = localStorage.getItem(ACTIVE_KEY) || ""; } catch {}
   const getActiveProject = () => projects.find(project => project.id === activeId) || null;
   const setActive = (id) => {
@@ -117,27 +112,6 @@
       root.append(row);
     });
   }
-  function renderPrompts() {
-    const root = $("#promptPresetList");
-    if (!root) return;
-    root.querySelectorAll("[data-saved-prompt]").forEach(node => node.remove());
-    prompts.forEach(item => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.savedPrompt = item.id;
-      button.textContent = item.name;
-      button.addEventListener("click", () => {
-        const composer = $("#prompt");
-        if (!composer) return;
-        composer.value = item.body;
-        composer.focus();
-        composer.dispatchEvent(new Event("input", { bubbles: true }));
-        $("#overlay")?.classList.remove("show");
-        document.querySelectorAll(".modal").forEach(modal => modal.classList.remove("show"));
-      });
-      root.append(button);
-    });
-  }
   $("#activeProjectSelect")?.addEventListener("change", event => setActive(event.target.value));
   $("#projectsBtn")?.addEventListener("click", () => { renderProjects(); });
   $("#addProjectBtn")?.addEventListener("click", () => {
@@ -157,21 +131,7 @@
     $("#projectInstructions").value = "";
     setActive(project.id);
   });
-  const openPromptLibrary = () => { renderPrompts(); $("#overlay")?.classList.add("show"); $("#agentsModal")?.classList.add("show"); };
-
-  $("#promptLibraryComposerBtn")?.addEventListener("click", openPromptLibrary);
-  $("#savePromptPresetBtn")?.addEventListener("click", () => {
-    const name = ($("#promptPresetName")?.value || "").trim();
-    const body = ($("#promptPresetBody")?.value || "").trim();
-    if (!name || !body) { alert("Isi nama dan instruksi prompt terlebih dahulu."); return; }
-    prompts.push({ id: crypto.randomUUID(), name: name.slice(0, 50), body: body.slice(0, 12000), createdAt: Date.now() });
-    if (!safeWrite(PROMPTS_KEY, prompts)) { prompts.pop(); alert("Penyimpanan browser penuh. Prompt tidak dapat disimpan."); return; }
-    $("#promptPresetName").value = "";
-    $("#promptPresetBody").value = "";
-    renderPrompts();
-  });
   window.OddbeanWorkspace = { getActiveProject, getProjectById: id => projects.find(project => project.id === id) || null, getProjects: () => [...projects], setActiveProject: setActive, renderProjects };
   renderProjectSelect();
   renderProjects();
-  renderPrompts();
 })();
