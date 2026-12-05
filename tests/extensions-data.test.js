@@ -24,7 +24,11 @@ test("accepts bounded built-in skill extension records", () => {
   assert.equal(validateStoredExtension(skill), "clear-writing");
 });
 
-test("rejects unsupported manifest schema versions", () => {\n  assert.throws(() => validateStoredExtension({ ...skill, manifest: { ...skill.manifest, schemaVersion: 2 } }));\n});\n\ntest("rejects malformed extension identifiers and unapproved permissions", () => {
+test("rejects unsupported manifest schema versions", () => {
+  assert.throws(() => validateStoredExtension({ ...skill, manifest: { ...skill.manifest, schemaVersion: 2 } }));
+});
+
+test("rejects malformed extension identifiers and unapproved permissions", () => {
   assert.throws(() => validateStoredExtension({
     ...skill,
     manifest: { ...skill.manifest, id: "../escape" }
