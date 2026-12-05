@@ -189,8 +189,8 @@
       if (latest.manifest.version !== item.manifest.version) {
         if (force && confirm("Update " + item.manifest.name + " dari " + item.manifest.version + " ke " + latest.manifest.version + "?")) {
           latest.enabled = item.enabled; install(latest); notify("Extension berhasil diperbarui.");
-        } else { item.updateAvailable = latest.manifest.version; persist(); }
-      } else { delete item.updateAvailable; persist(); if (force) notify("Extension sudah versi terbaru."); }
+        } else { item.updateAvailable = latest.manifest.version; persist(); render(); }
+      } else { delete item.updateAvailable; persist(); render(); if (force) notify("Extension sudah versi terbaru."); }
     } catch (error) { if (force) notify("Update check gagal: " + error.message); }
   }
   async function checkUpdates() {
