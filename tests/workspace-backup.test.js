@@ -111,3 +111,31 @@ test("workspace backup rejects file names that would be rewritten during import"
   payload.data.projectFiles["project-1"][0].name = "../notes.txt";
   assert.throws(() => validator()(payload), /file project yang tidak valid/);
 });
+
+test("workspace backup migrates schema v1 into the current v2 format", () => {
+  const api = (() => {
+    const window = {};
+    vm.runInNewContext(source, { window, document:{ querySelector:() => null }, TextEncoder, JSON, Set, Object, Array, Error, Date });
+    return window.OddbeanWorkspaceBackup;
+  })();
+  const oldBackup = backup();
+  const migrated = api.migrate(oldBackup);
+  assert.equal(migrated.schemaVersion, 2);
+  assert.equal(migrated.migratedFromSchemaVersion, 1);
+  assert.equal(migrated.appVersion, "1.0.0");
+  assert.equal(api.validate(migrated), true);
+  assert.equal(oldBackup.schemaVersion, 1, "migration must not mutate the imported file object");
+});
+
+test("workspace backup rejects future schema versions without modifying them", () => {
+  const window = {};
+  vm.runInNewContext(source, { window, document:{ querySelector:() => null }, TextEncoder, JSON, Set, Object, Array, Error, Date });
+  const future = backup();
+  future.schemaVersion = 99;
+  assert.throws(() => window.OddbeanWorkspaceBackup.migrate(future), /lebih baru|tidak didukung/);
+});
+
+test("new workspace exports advertise schema v2 and application version", () => {
+  assert.match(source, /const VERSION = 2/);
+  assert.match(source, /schemaVersion:VERSION,[\\s\\S]*appVersion:"1\\.0\\.0"/);
+});
