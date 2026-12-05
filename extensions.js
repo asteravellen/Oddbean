@@ -49,7 +49,7 @@
     if (!response.ok) throw new Error(data.error || "Gagal memuat Extensions dari cloud.");
     const rows = Array.isArray(data.extensions) ? data.extensions : [];
     if (rows.length) {
-      installed = rows.map(row => ({ manifest:row.manifest, source:row.source || {}, enabled:row.enabled, grantedPermissions:row.granted_permissions || [], installedAt:new Date(row.created_at).getTime(), updatedAt:new Date(row.updated_at).getTime() }));
+      installed = rows.map(row => ({ manifest:row.manifest, source:row.source || {}, mcpTools:Array.isArray(row.mcp_tools) ? row.mcp_tools : [], enabled:row.enabled, grantedPermissions:row.granted_permissions || [], installedAt:new Date(row.created_at).getTime(), updatedAt:new Date(row.updated_at).getTime() }));
       saveLocal();
     } else if (installed.length) {
       await syncInstalled();
