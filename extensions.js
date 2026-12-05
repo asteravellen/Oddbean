@@ -62,7 +62,7 @@
       button("Uninstall", "danger-quiet", () => { if (!confirm("Uninstall " + item.manifest.name + "?")) return; installed = installed.filter(entry => entry.manifest.id !== item.manifest.id); persist(); render(); notify("Extension dihapus."); });
     }
     article.append(head, desc, tags, actions);
-    if (item.manifest.commands?.length) {
+    if (isInstalled && item.enabled && item.manifest.type !== "mcp" && item.manifest.commands?.length) {
       const commands = document.createElement("div"); commands.className = "extension-commands";
       item.manifest.commands.forEach(command => {
         const b = document.createElement("button"); b.type = "button"; b.textContent = "＋ " + command.description;
