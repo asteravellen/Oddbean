@@ -42,3 +42,11 @@ test("workspace cloud sync rejects missing JSON sections", () => {
   assert.match(migration, /is distinct from 'object'/i);
   assert.match(migration, /is distinct from 'array'/i);
 });
+
+
+test("project files UI accurately describes optional cloud sync", () => {
+  const html = read("index.html");
+  assert.match(html, /Data tersimpan lokal secara default; Cloud Sync opsional tersedia di Settings/);
+  assert.match(html, /File ikut Cloud Sync hanya jika fitur tersebut diaktifkan dan kamu memilih Upload/);
+  assert.doesNotMatch(html, /File belum disinkronkan ke cloud/);
+});
