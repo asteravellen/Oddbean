@@ -20,9 +20,74 @@
     { manifest: { id:"research-map",name:"Research Map",version:"1.0.0",description:"Turn a broad topic into a structured research plan and source checklist.",type:"skill",developer:"Oddbean Garden",category:"Research",permissions:[],skills:[],commands:[{id:"research-plan",description:"Build a research plan",prompt:"Create a balanced research plan for this topic. Separate known facts, open questions, and sources to verify:"}] }, skills:[{name:"research-map",description:"Research planning",instructions:"Help organize research into clear questions, evidence needs, source quality checks, and a concise synthesis. Do not invent sources or claim that unverified information is confirmed."}] },
     { manifest: { id:"code-review-notes",name:"Code Review Notes",version:"1.0.0",description:"A review checklist for maintainability, edge cases, and regressions.",type:"skill",developer:"Oddbean Garden",category:"Development",permissions:[],skills:[],commands:[{id:"review-checklist",description:"Review code changes",prompt:"Review these code changes for correctness, maintainability, accessibility, security, and likely regressions. Prioritize concrete findings:"}] }, skills:[{name:"code-review-notes",description:"Code review guidance",instructions:"Review code systematically. Prioritize correctness, security boundaries, accessibility, error handling, and regressions. Distinguish confirmed defects from hypotheses. Never claim tests ran unless they did."}] }
   ];
-  function persist() {
+  function saveLocal() {
     try { localStorage.setItem(STORE, JSON.stringify(installed)); return true; }
     catch { notify("Penyimpanan browser penuh. Hapus extension yang tidak dipakai lalu coba lagi."); return false; }
+  }
+  async function syncInstalled() {
+    const auth = window.OddbeanAuth;
+    if (!auth?.isSignedIn()) return;
+    const token = await auth.getAccessToken();
+    if (!token) return;
+    for (const item of installed) {
+      const response = await fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"save", extension:item }) });
+      if (!response.ok) { notify("Sinkronisasi cloud gagal. Periksa koneksi akun Supabase."); break; }
+    }
+  }
+  function persist() {
+    if (!saveLocal()) return false;
+    syncInstalled().catch(() => notify("Sinkronisasi cloud belum tersedia."));
+    return true;
+  }
+  async function loadCloud() {
+    const auth = window.OddbeanAuth;
+    const token = await auth?.getAccessToken?.();
+    if (!token) return;
+    const response = await fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"list" }) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Gagal memuat Extensions dari cloud.");
+    const rows = Array.isArray(data.extensions) ? data.extensions : [];
+    if (rows.length) {
+      installed = rows.map(row => ({ manifest:row.manifest, source:row.source || {}, enabled:row.enabled, grantedPermissions:row.granted_permissions || [], installedAt:new Date(row.created_at).getTime(), updatedAt:new Date(row.updated_at).getTime() }));
+      saveLocal();
+    } else if (installed.length) {
+      await syncInstalled();
+    }
+  }
+  function renderAuthGate() {
+    root.replaceChildren();
+    const panel = document.createElement("section"); panel.className = "extension-import";
+    const heading = document.createElement("h3"); heading.textContent = "Connect your Oddbean account";
+    const copy = document.createElement("p"); copy.textContent = "Masuk untuk menyimpan Extensions, izin, dan koneksi MCP secara aman di akun Supabase kamu.";
+    const email = document.createElement("input"); email.type = "email"; email.autocomplete = "email"; email.placeholder = "Email";
+    const password = document.createElement("input"); password.type = "password"; password.autocomplete = "current-password"; password.placeholder = "Password";
+    const status = document.createElement("p"); status.className = "extension-note"; status.setAttribute("role","status");
+    const signIn = document.createElement("button"); signIn.type = "button"; signIn.className = "primary"; signIn.textContent = "Sign in";
+    const signUp = document.createElement("button"); signUp.type = "button"; signUp.className = "secondary"; signUp.textContent = "Create account";
+    async function submit(mode) {
+      if (!email.value.trim() || password.value.length < 8) { status.textContent = "Masukkan email dan password minimal 8 karakter."; return; }
+      signIn.disabled = signUp.disabled = true; status.textContent = "Connecting…";
+      try {
+        if (mode === "signup") {
+          const result = await window.OddbeanAuth.signUp(email.value.trim(), password.value);
+          if (!window.OddbeanAuth.isSignedIn()) { status.textContent = result.user?.identities?.length === 0 ? "Akun sudah terdaftar. Coba sign in." : "Cek email untuk konfirmasi akun, lalu sign in."; return; }
+        } else await window.OddbeanAuth.signIn(email.value.trim(), password.value);
+        await loadCloud(); activeTab = "installed"; render();
+        notify("Akun Oddbean berhasil terhubung.");
+      } catch (error) { status.textContent = error.message; }
+      finally { signIn.disabled = signUp.disabled = false; }
+    }
+    signIn.addEventListener("click", () => submit("signin"));
+    signUp.addEventListener("click", () => submit("signup"));
+    panel.append(heading, copy, email, password, signIn, signUp, status);
+    root.append(panel);
+  }
+  function renderAccountBar() {
+    const bar = document.createElement("div"); bar.className = "extension-account-bar";
+    const label = document.createElement("span"); label.textContent = "Cloud sync enabled";
+    const signOut = document.createElement("button"); signOut.type = "button"; signOut.className = "secondary"; signOut.textContent = "Sign out";
+    signOut.addEventListener("click", async () => { await window.OddbeanAuth.signOut(); renderAuthGate(); notify("Kamu sudah sign out."); });
+    bar.append(label, signOut); root.append(bar);
   }
   function notify(message) {
     const toast = $("#toast");
@@ -74,7 +139,7 @@
       button("Details", "secondary", () => showDetails(item));
       if (item.source?.type === "github") button(item.updateAvailable ? "Update available · Update" : "Check updates", item.updateAvailable ? "primary" : "secondary", () => checkOneUpdate(item, true));
       if (item.manifest.type === "mcp") { const note = document.createElement("small"); note.className = "extension-note"; note.textContent = item.enabled ? "Tools require manual arguments and confirmation for every call." : "Disabled · tools cannot be called."; actions.append(note); }
-      button("Uninstall", "danger-quiet", () => { if (!confirm("Uninstall " + item.manifest.name + "?")) return; installed = installed.filter(entry => entry.manifest.id !== item.manifest.id); persist(); render(); notify("Extension dihapus."); });
+      button("Uninstall", "danger-quiet", async () => { if (!confirm("Uninstall " + item.manifest.name + "?")) return; installed = installed.filter(entry => entry.manifest.id !== item.manifest.id); persist(); const token = await window.OddbeanAuth?.getAccessToken?.(); if (token) fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"remove", extensionId:item.manifest.id }) }).catch(() => {}); render(); notify("Extension dihapus."); });
     }
     article.append(head, desc, tags, actions);
     if (isInstalled && item.enabled && item.manifest.type !== "mcp" && item.manifest.commands?.length) {
@@ -159,6 +224,8 @@
   }
   function render() {
     root.replaceChildren();
+    if (!window.OddbeanAuth?.isSignedIn()) { renderAuthGate(); return; }
+    renderAccountBar();
     const detailPanel = $("#extensionDetails");
     if (detailPanel) { detailPanel.hidden = true; detailPanel.replaceChildren(); }
     const tabs = document.createElement("div"); tabs.className = "extension-tabs";
@@ -223,7 +290,8 @@
     root.append(box);
   }
   async function post(payload) {
-    const response = await fetch("/api/extensions", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(payload) });
+    const token = await window.OddbeanAuth?.getAccessToken?.();
+    const response = await fetch("/api/extensions", { method:"POST", headers:{ "Content-Type":"application/json", ...(token ? { Authorization:"Bearer " + token } : {}) }, body:JSON.stringify(payload) });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Extension request gagal.");
     return data;
