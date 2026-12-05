@@ -112,12 +112,18 @@
     if (!state.enabled) throw new Error("Aktifkan Cloud Sync terlebih dahulu.");
     if (state.userId !== currentUser.id) throw new Error("Akun berubah. Aktifkan ulang Cloud Sync untuk akun ini.");
   }
+  function assertContextUser(context) {
+    if (!context?.user?.id || context.user.id !== currentUser?.id || context.user.id !== state.userId) {
+      throw new Error("Akun berubah selama operasi. Sinkronisasi dibatalkan demi keamanan data.");
+    }
+  }
   async function uploadLocal(initial = false) {
     requireMatchingUser();
     if (saving) return;
     saving = true; render();
     try {
       const context = await authContext();
+      assertContextUser(context);
       const payload = collectLocal();
       const remote = await fetchRemote(context);
       const revision = Number(remote?.revision || 0);
@@ -167,6 +173,7 @@
     saving = true; render();
     try {
       const context = await authContext();
+      assertContextUser(context);
       const remote = await fetchRemote(context);
       if (!remote?.payload) {
         status("Belum ada salinan workspace di cloud. Upload data lokal terlebih dahulu.");
@@ -190,6 +197,7 @@
     saving = true; render();
     try {
       const context = await authContext();
+      assertContextUser(context);
       const payload = collectLocal();
       const result = await saveRemote(context, payload, Number(state.revision || 0));
       state.revision = Number(result?.revision || state.revision + 1);
@@ -263,6 +271,7 @@
     saving = true; render();
     try {
       const context = await authContext();
+      if (context.user.id !== currentUser?.id) throw new Error("Akun berubah. Penghapusan dibatalkan.");
       await request("/rest/v1/workspace_sync?user_id=eq." + encodeURIComponent(context.user.id), context, { method:"DELETE" });
       state = { ...DEFAULT };
       writeState();
