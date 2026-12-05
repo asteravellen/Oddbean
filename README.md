@@ -6,8 +6,9 @@
 
 <br />
 
-<p><strong>A home for your AI workflow.</strong></p>
-<p>Bring conversations, model comparisons, project context, and front-end experiments into one focused workspace.</p>
+<p><strong>🌿 A little garden for big AI ideas.</strong></p>
+<p>Grow conversations, compare model minds, keep project context close, and let your experiments take root — all in one focused workspace.</p>
+<p><sub>✦ ROOTED IN CURIOSITY &nbsp; · &nbsp; GROWN FOR CREATORS &nbsp; · &nbsp; POWERED BY YOUR OWN PROVIDER ACCESS ✦</sub></p>
 
 <br />
 
@@ -43,7 +44,14 @@
   <a href="#explore-the-project">Docs</a>
 </p>
 
-> **At a glance:** Oddbean is a self-hostable AI workspace prototype. It brings chat, model comparison, project context, and browser-based code experiments together—while keeping provider access and deployment under the operator's control.
+<table>
+<tr><td bgcolor="#10251b" align="center">
+<strong>🌱 THE ODDBEAN GARDEN</strong><br />
+<sub>Plant an idea · grow it with AI · shape it into something real</sub><br /><br />
+<strong>CHAT&nbsp; ✦ &nbsp;COMPARE&nbsp; ✦ &nbsp;ORGANIZE&nbsp; ✦ &nbsp;EXPERIMENT</strong><br />
+<sub>A self-hostable AI workspace prototype. Your deployment, your provider access, your workflow.</sub>
+</td></tr>
+</table>
 
 ---
 
@@ -55,7 +63,7 @@ AI work gets scattered across tabs, chats, prompts, and half-finished experiment
 
 Oddbean is designed for people who want more control over their AI workflow. Choose a supported provider, bring your own API access, and run your own instance.
 
-## ◈ One workspace. Different ways to create.
+## 🪴 One workspace. Different ways to create.
 
 <table>
 <tr>
@@ -128,7 +136,7 @@ Keep reusable prompts close and ready for your next task.
 
 The pieces are designed to sit close together, so you can move from asking a question to testing an idea without losing the surrounding project context.
 
-## ⇄ Bring the models you work with
+## 🍃 Bring the models you work with
 
 Oddbean currently includes integrations for:
 
@@ -140,7 +148,7 @@ Choose a supported provider and model for the task at hand. Availability depends
 
 **Your API usage is yours to manage.** Oddbean does not bundle provider credits. Provider pricing, rate limits, and terms still apply.
 
-## ⟡ How Oddbean handles a request
+## 🌾 How Oddbean handles a request
 
 For a self-hosted instance, the request travels through the backend you operate:
 
@@ -170,7 +178,7 @@ A few things worth knowing:
 
 **Self-hosting is the intended model:** one owner operates one deployment. Oddbean is not designed to be a shared public API-key proxy.
 
-## 🚀 Get your own Oddbean
+## 🌱 Grow your own Oddbean
 
 The recommended path is to deploy your own copy using an account and provider credentials you control.
 
@@ -185,7 +193,7 @@ The recommended path is to deploy your own copy using an account and provider cr
 
 The hosted demo linked above is access-protected and is not a public shared service. A GitHub update does not necessarily mean the hosted demo has already been redeployed to that revision.
 
-## ◇ Honest boundaries
+## 🍂 Honest boundaries
 
 Oddbean is evolving. Here's what the current implementation does—and does not—promise:
 
@@ -200,7 +208,7 @@ Oddbean is evolving. Here's what the current implementation does—and does not�
 
 Treat generated code as a draft. Review important changes before using them.
 
-## 🔐 Security & privacy
+## 🌳 Security & privacy
 
 Security is an ongoing engineering task, not a badge or a promise. The source has backend input and attachment validation, request limits, provider-host checks, and a restricted Code Lab preview. However, additional operational protections and browser testing are still required before public release.
 
@@ -212,7 +220,7 @@ Security is an ongoing engineering task, not a badge or a promise. The source ha
 
 The privacy document is a template, not legal advice or a claim of compliance with Indonesia's Personal Data Protection Law (UU PDP).
 
-## 📚 Explore the project
+## 🌼 Explore the project
 
 | Guide | What you'll find |
 |---|---|
@@ -223,7 +231,7 @@ The privacy document is a template, not legal advice or a claim of compliance wi
 | [License & asset audit](docs/LICENSE-AUDIT.md) | Dependency, branding, and asset notes |
 | [Audit status](docs/AUDIT-STATUS.md) | Current engineering review and release checklist |
 
-## ✦ Project status
+## 🌱 Project status
 
 Oddbean is an independent project in active development. The core experience is being refined, while production readiness work continues.
 
@@ -237,7 +245,7 @@ Oddbean is an independent project in active development. The core experience is 
 
 See the [latest audit status](docs/AUDIT-STATUS.md) before treating any deployment as production-ready.
 
-## ◇ Build with Oddbean
+## 🌻 Build with Oddbean
 
 Have an idea, found a bug, or want to improve the experience? Start here:
 
@@ -248,7 +256,7 @@ Have an idea, found a bug, or want to improve the experience? Start here:
 
 Please avoid posting API keys, access tokens, private conversations, or other sensitive information in public issues.
 
-## 🌱 Help the bean grow
+## 🌿 Help the bean grow
 
 If Oddbean feels useful or interesting, a ⭐ helps more builders discover the project.
 
@@ -258,7 +266,7 @@ If Oddbean feels useful or interesting, a ⭐ helps more builders discover the p
 
 <br />
 
-### Small bean. Big ideas.
+### Small bean. Deep roots. Big ideas.
 
 <a href="https://github.com/asteravellen/Oddbean/stargazers"><strong>★ STAR ODDbean</strong></a>
 &nbsp;&nbsp;·&nbsp;&nbsp;
@@ -268,7 +276,7 @@ If Oddbean feels useful or interesting, a ⭐ helps more builders discover the p
 
 <br /><br />
 
-<sub>Independent project · Built with curiosity and a little green.</sub>
+<sub>Independent project · Grown with curiosity, patience, and a little green.</sub>
 
 <br /><br />
 
