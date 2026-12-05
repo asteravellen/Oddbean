@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
     const action = body.action;
     if (action === "list") {
-      const rows = await supabaseTable("extension_installs", "select=id,extension_id,manifest,source,enabled,granted_permissions,created_at,updated_at&user_id=eq." + encodeURIComponent(user.id) + "&order=created_at.desc");
+      const rows = await supabaseTable("extension_installs", "select=id,extension_id,manifest,source,mcp_tools,enabled,granted_permissions,created_at,updated_at&user_id=eq." + encodeURIComponent(user.id) + "&order=created_at.desc");
       return res.status(200).json({ extensions: rows || [] });
     }
     if (action === "save") {
@@ -38,6 +38,7 @@ export default async function handler(req, res) {
         extension_id: id,
         manifest: item.manifest,
         source: item.source && typeof item.source === "object" ? item.source : {},
+        mcp_tools: Array.isArray(item.mcpTools) ? item.mcpTools.slice(0,50) : [],
         enabled: item.manifest.type === "mcp" ? item.enabled === true : item.enabled !== false,
         granted_permissions: granted
       };
