@@ -10,7 +10,7 @@ Oddbean Extensions is a lightweight extension manager for adding reusable Agent 
 - Create custom local skills and prompt commands.
 - Enable, disable, inspect, update, and uninstall installed skills.
 - Check GitHub-backed extension versions when the Extensions manager opens; applying an update always requires confirmation.
-- Discover tools exposed by an operator-allowlisted MCP Streamable HTTP endpoint.
+- Discover and manually invoke tools exposed by an operator-allowlisted MCP Streamable HTTP endpoint. Each invocation requires user-supplied JSON arguments and a separate confirmation.
 
 Extension metadata and skill instructions are stored in the current browser's local storage. They do not sync between devices.
 
@@ -77,7 +77,7 @@ MCP discovery uses the Streamable HTTP transport and performs `initialize` follo
 ODDBEAN_ALLOWED_MCP_HOSTS=mcp.example.com
 ```
 
-Only HTTPS endpoints using the root path or `/mcp` are accepted. Wildcards are not supported. The initial implementation does not send bearer tokens, perform OAuth, invoke remote tools, or persist credentials. Discovered tools are shown as metadata only.
+Only HTTPS endpoints using the root path or `/mcp` are accepted. Wildcards are not supported. Unauthenticated remote tool invocation is supported for allowlisted servers. Before each call, Oddbean reinitializes the MCP session, verifies that the requested tool is currently listed, and sends only the user-confirmed arguments. The UI requires a separate confirmation because a tool may change remote data or trigger external actions. This release does not send bearer tokens, perform OAuth, or persist credentials; servers that require login are not supported.
 
 Do not add a host to the allowlist unless the operator has reviewed and trusts that MCP service. Hosting-level outbound network and DNS protections remain necessary.
 
@@ -88,6 +88,6 @@ Do not add a host to the allowlist unless the operator has reviewed and trusts t
 - Skill instructions are included in chat context only while the skill is enabled.
 - Extension content is untrusted input. Review it before enabling.
 - Extension data is local to the browser and is not encrypted by Oddbean.
-- OAuth, encrypted server-side credential storage, multi-user permission grants, remote tool execution, durable audit logs, and background update scheduling are future work.
+- OAuth, encrypted server-side credential storage, multi-user permission grants, durable audit logs, and background update scheduling are future work. MCP calls are available only to unauthenticated services on the operator allowlist and require per-call user confirmation.
 
 This prototype is intended for a private, single-owner deployment. See [Security](SECURITY.md) before enabling remote integrations.
