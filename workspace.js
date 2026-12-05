@@ -140,10 +140,28 @@
         instructions:String(project.instructions || "").slice(0,5000),
         createdAt:Number(project.createdAt) || Date.now() }));
     const previousProjects = projects, previousActive = activeId;
+    let previousStoredProjects = null, previousStoredActive = null;
+    try {
+      previousStoredProjects = localStorage.getItem(PROJECTS_KEY);
+      previousStoredActive = localStorage.getItem(ACTIVE_KEY);
+    } catch { return false; }
     projects = cleaned;
     activeId = projects.some(project => project.id === nextActiveId) ? nextActiveId : "";
-    if (!safeWrite(PROJECTS_KEY, projects)) { projects=previousProjects; activeId=previousActive; return false; }
-    try { localStorage.setItem(ACTIVE_KEY, activeId); } catch {}
+    try {
+      localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+      localStorage.setItem(ACTIVE_KEY, activeId);
+    } catch {
+      projects = previousProjects;
+      activeId = previousActive;
+      try {
+        if (previousStoredProjects === null) localStorage.removeItem(PROJECTS_KEY);
+        else localStorage.setItem(PROJECTS_KEY, previousStoredProjects);
+        if (previousStoredActive === null) localStorage.removeItem(ACTIVE_KEY);
+        else localStorage.setItem(ACTIVE_KEY, previousStoredActive);
+      } catch {}
+      return false;
+    }
+    window.dispatchEvent(new Event("oddbean:local-data-changed"));
     renderProjectSelect(); renderProjects();
     window.dispatchEvent(new CustomEvent("oddbean:project-change", { detail:getActiveProject() }));
     return true;
