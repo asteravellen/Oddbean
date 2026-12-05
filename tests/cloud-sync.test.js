@@ -94,15 +94,16 @@ test("cloud sync checks remote revisions when a tab becomes active or connectivi
 
 test("workspace restore rolls back project and active-project keys if either write fails", () => {
   const source = read("workspace.js");
-  assert.match(source, /previousStoredProjects = localStorage\\.getItem\\(PROJECTS_KEY\\)/);
-  assert.match(source, /localStorage\\.setItem\\(PROJECTS_KEY, JSON\\.stringify\\(projects\\)\\);\\s*localStorage\\.setItem\\(ACTIVE_KEY, activeId\\);/);
-  assert.match(source, /previousStoredActive === null/);
+  assert.ok(source.includes("previousStoredProjects = localStorage.getItem(PROJECTS_KEY)"));
+  assert.ok(source.includes("localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));"));
+  assert.ok(source.includes("localStorage.setItem(ACTIVE_KEY, activeId);"));
+  assert.ok(source.includes("previousStoredActive === null"));
 });
 
 test("project-file restore guards rollback when browser storage remains unavailable", () => {
   const source = read("project-files.js");
-  assert.match(source, /catch \\{\\s*try \\{/);
-  assert.match(source, /for \\(const \\[key,value\\] of Object\\.entries\\(previous\\)\\) localStorage\\.setItem\\(key,value\\);/);
+  assert.ok(source.includes("catch {\n        try {"));
+  assert.ok(source.includes("Object.entries(previous)) localStorage.setItem(key,value);"));
 });
 
 test("project file export bundles can be validated and restored through the import control", () => {
