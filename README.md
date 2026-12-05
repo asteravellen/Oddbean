@@ -29,6 +29,22 @@
 
 </div>
 
+
+## ✧ Navigate
+
+<p align="center">
+  <a href="#the-idea">Overview</a> ·
+  <a href="#one-workspace-different-ways-to-create">Features</a> ·
+  <a href="#bring-the-models-you-work-with">Providers</a> ·
+  <a href="#how-oddbean-handles-a-request">Architecture</a> ·
+  <a href="#get-your-own-oddbean">Get started</a> ·
+  <a href="#honest-boundaries">Limitations</a> ·
+  <a href="#security--privacy">Security</a> ·
+  <a href="#explore-the-project">Docs</a>
+</p>
+
+> **At a glance:** Oddbean is a self-hostable AI workspace prototype. It brings chat, model comparison, project context, and browser-based code experiments together—while keeping provider access and deployment under the operator's control.
+
 ---
 
 ## ✳ The idea
