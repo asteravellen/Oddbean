@@ -38,3 +38,36 @@ test("accepts GitHub repository and selected branch URLs only", () => {
   assert.throws(() => parseGitHubRepositoryUrl("http://github.com/example/repo"));
   assert.throws(() => parseGitHubRepositoryUrl("https://github.com/example/repo?ref=main"));
 });
+
+test("supports an explicit branch or release tag without URL query tricks", () => {
+  assert.deepEqual(parseGitHubRepositoryUrl("https://github.com/example/repo", "v2.1.0"), { owner: "example", repo: "repo", ref: "v2.1.0" });
+  assert.throws(() => parseGitHubRepositoryUrl("https://github.com/example/repo/tree/develop", "main"));
+  assert.throws(() => parseGitHubRepositoryUrl("https://github.com/example/repo", "../private"));
+});
+
+test("rejects manifest skills with a missing or empty skill list", () => {
+  assert.throws(() => validateManifest({ ...base, skills: undefined }));
+  assert.throws(() => validateManifest({ ...base, skills: [] }));
+});
+
+import { validateMcpUrl, assertSameOrigin as assertExtensionOrigin } from "../api/extensions.js";
+
+test("MCP discovery requires an exact operator allowlist and a safe endpoint path", () => {
+  const original = process.env.ODDBEAN_ALLOWED_MCP_HOSTS;
+  process.env.ODDBEAN_ALLOWED_MCP_HOSTS = "mcp.example.com";
+  try {
+    assert.equal(validateMcpUrl("https://mcp.example.com/mcp"), "https://mcp.example.com/mcp");
+    assert.throws(() => validateMcpUrl("https://mcp.example.com/admin"));
+    assert.throws(() => validateMcpUrl("https://other.example.com/mcp"));
+    assert.throws(() => validateMcpUrl("http://mcp.example.com/mcp"));
+    assert.throws(() => validateMcpUrl("https://127.0.0.1/mcp"));
+  } finally {
+    if (original === undefined) delete process.env.ODDBEAN_ALLOWED_MCP_HOSTS;
+    else process.env.ODDBEAN_ALLOWED_MCP_HOSTS = original;
+  }
+});
+
+test("extension endpoint rejects cross-origin browser requests", () => {
+  assert.doesNotThrow(() => assertExtensionOrigin({ headers:{ origin:"https://oddbean.example", host:"oddbean.example" } }));
+  assert.throws(() => assertExtensionOrigin({ headers:{ origin:"https://evil.example", host:"oddbean.example" } }), error => error.status === 403);
+});
