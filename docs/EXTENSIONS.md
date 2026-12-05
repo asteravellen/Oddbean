@@ -62,12 +62,12 @@ The importer currently supports the required frontmatter fields and Markdown ins
 | `type` | `skill`, `mcp`, or `integration` |
 | `developer` | Optional display name |
 | `category` | Optional category |
-| `permissions` | Optional declared permission list; no runtime grants are active yet |
+| `permissions` | Optional requested permissions; users approve them during install and can change grants in Details |
 | `skills` | Up to 10 relative paths to `SKILL.md` files |
 | `commands` | Up to 12 prompt-template commands |
 | `mcp.url` | Required for an MCP manifest |
 
-Supported declared permission labels are `read-chat-context`, `read-project-files`, `write-project-files`, `network`, and `mcp-tools`. In this initial release, these are metadata only. The application does not grant extensions direct access to those capabilities.
+Supported declared permission labels are `read-chat-context`, `read-project-files`, `write-project-files`, `network`, and `mcp-tools`. Installation asks the user to approve all requested permissions or install without them; individual grants can later be changed in Details. The `mcp-tools` grant is enforced before an MCP tool can be invoked. Other labels are consent metadata only until their corresponding runtime capabilities are implemented; they do not grant file, chat, or arbitrary network access.
 
 ## MCP support boundary
 
@@ -88,6 +88,6 @@ Do not add a host to the allowlist unless the operator has reviewed and trusts t
 - Skill instructions are included in chat context only while the skill is enabled.
 - Extension content is untrusted input. Review it before enabling.
 - Extension data is local to the browser and is not encrypted by Oddbean.
-- OAuth, encrypted server-side credential storage, multi-user permission grants, durable audit logs, and background update scheduling are future work. MCP calls are available only to unauthenticated services on the operator allowlist and require per-call user confirmation.
+- OAuth/PKCE, encrypted server-side credential storage, multi-user permission grants, durable audit logs, and background update scheduling are future work. Installation consent, locally stored per-extension grants, and per-call MCP tool confirmation are implemented. MCP calls are available only to unauthenticated services on the operator allowlist.
 
 This prototype is intended for a private, single-owner deployment. See [Security](SECURITY.md) before enabling remote integrations.
