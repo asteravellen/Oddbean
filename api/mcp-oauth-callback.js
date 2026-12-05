@@ -46,6 +46,7 @@ export default async function handler(req, res) {
       returning:true,
       body:{status:"connected",encrypted_tokens:encryptSecret(stored),token_expires_at:new Date(expiresAt).toISOString(),granted_scopes:stored.scope.split(/\s+/).filter(Boolean)}
     });
+    if (!saved?.length) throw new Error("MCP connection owner mismatch.");
     await writeExtensionAudit(tx.user_id,"mcp.oauth_connected",null,{ connection_id:tx.connection_id });
     await supabaseTable("extension_oauth_transactions","id=eq."+encodeURIComponent(tx.id),{method:"DELETE"});
     return res.redirect(302,appUrl+"/?mcp_oauth=connected");
