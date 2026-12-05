@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { createHash, randomBytes } from "node:crypto";
 import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateManifest } from "../lib/extensions.js";
 import { decryptSecret, encryptSecret, enforceExtensionRateLimit, requireSupabaseUser, supabaseTable, validateOAuthEndpoint, writeExtensionAudit } from "../lib/supabase.js";
 
@@ -7,6 +8,9 @@ const MAX_BODY = 64 * 1024;
 const MAX_GITHUB_FILE = 64 * 1024;
 const MAX_GITHUB_RESPONSE = 128 * 1024;
 const MAX_MCP_RESPONSE = 256 * 1024;
+
+function mcpArgumentsHash(args) { return createHash("sha256").update(JSON.stringify(args)).digest("hex"); }
+function approvalTokenHash(token) { return createHash("sha256").update(token).digest("hex"); }
 
 async function readBoundedText(response, maxBytes) {
   if (!response.body) return "";
@@ -223,22 +227,53 @@ export default async function handler(req, res) {
     const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
     if (Buffer.byteLength(JSON.stringify(body)) > MAX_BODY) return res.status(413).json({ error: "Request terlalu besar." });
     if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl, body.ref));
-    if (body.action === "mcp-discover" || body.action === "mcp-call") {
+    if (body.action === "mcp-discover" || body.action === "mcp-approve" || body.action === "mcp-call") {
       const user = await requireSupabaseUser(req);
-      await enforceExtensionRateLimit(user.id, body.action === "mcp-call" ? "mcp-call" : "mcp-discover", body.action === "mcp-call" ? 30 : 60, 60);
-      const installs = await supabaseTable("extension_installs","select=manifest,source,enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(body.extensionId || ""));
+      await enforceExtensionRateLimit(user.id, body.action === "mcp-call" ? "mcp-call" : body.action === "mcp-approve" ? "mcp-approve" : "mcp-discover", body.action === "mcp-call" ? 30 : 60, 60);
+      const installs = await supabaseTable("extension_installs","select=manifest,source,mcp_tools,enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(body.extensionId || ""));
       const install = installs?.[0];
       if (!install || install.manifest?.type !== "mcp") return res.status(404).json({ error:"Extension MCP tidak ditemukan pada akun ini." });
-      if (body.action === "mcp-call" && (install.enabled !== true || !(install.granted_permissions || []).includes("mcp-tools"))) {
+      if (body.action !== "mcp-discover" && (install.enabled !== true || !(install.granted_permissions || []).includes("mcp-tools"))) {
         return res.status(403).json({ error:"Extension harus aktif dan izin mcp-tools harus disetujui sebelum menjalankan tool." });
       }
       const serverUrl = validateMcpUrl(install.source?.url);
       if (validateMcpUrl(body.url) !== serverUrl) return res.status(403).json({ error:"URL server tidak cocok dengan source extension yang terpasang." });
       const accessToken = await getMcpAccessToken(user.id, body.extensionId, serverUrl);
+      if (body.action === "mcp-approve") {
+        if (typeof body.toolName !== "string" || !/^[A-Za-z0-9_.-]{1,100}$/.test(body.toolName) ||
+            !Array.isArray(install.mcp_tools) || !install.mcp_tools.some(tool => tool?.name === body.toolName) ||
+            !body.arguments || typeof body.arguments !== "object" || Array.isArray(body.arguments) ||
+            Buffer.byteLength(JSON.stringify(body.arguments)) > 32 * 1024) {
+          return res.status(400).json({ error:"Persetujuan MCP tidak valid atau tool tidak terdaftar." });
+        }
+        const token = randomBytes(32).toString("base64url");
+        const expiresAt = new Date(Date.now() + 90_000).toISOString();
+        await supabaseTable("mcp_tool_approvals", "", { method:"POST", body:{
+          token_hash:approvalTokenHash(token), user_id:user.id, extension_id:body.extensionId,
+          server_url:serverUrl, tool_name:body.toolName, arguments_hash:mcpArgumentsHash(body.arguments), expires_at:expiresAt
+        }});
+        await writeExtensionAudit(user.id, "mcp.tool_approval_issued", body.extensionId, { tool:body.toolName, expires_at:expiresAt });
+        return res.status(200).json({ approvalToken:token, expiresAt });
+      }
       if (body.action === "mcp-discover") {
         const result = await discoverMcp(serverUrl, accessToken);
         await writeExtensionAudit(user.id, "mcp.discovered", body.extensionId || null, { server: result.server.name, host: new URL(result.server.url).hostname, requiresOAuth:result.requiresOAuth });
         return res.status(200).json(result);
+      }
+      if (typeof body.approvalToken !== "string" || body.approvalToken.length < 40 || body.approvalToken.length > 100) {
+        return res.status(403).json({ error:"Persetujuan sekali pakai diperlukan sebelum menjalankan MCP tool." });
+      }
+      const consumed = await supabaseTable("mcp_tool_approvals",
+        "token_hash=eq."+encodeURIComponent(approvalTokenHash(body.approvalToken))+
+        "&user_id=eq."+encodeURIComponent(user.id)+
+        "&extension_id=eq."+encodeURIComponent(body.extensionId)+
+        "&server_url=eq."+encodeURIComponent(serverUrl)+
+        "&tool_name=eq."+encodeURIComponent(body.toolName)+
+        "&arguments_hash=eq."+encodeURIComponent(mcpArgumentsHash(body.arguments))+
+        "&expires_at=gt."+encodeURIComponent(new Date().toISOString()),
+        { method:"DELETE", returning:true });
+      if (!Array.isArray(consumed) || consumed.length !== 1) {
+        return res.status(403).json({ error:"Persetujuan MCP tidak valid, kedaluwarsa, atau sudah digunakan." });
       }
       const result = await invokeMcp(serverUrl, body.toolName, body.arguments, accessToken);
       await writeExtensionAudit(user.id, "mcp.tool_called", body.extensionId, { tool: String(body.toolName).slice(0, 100), host: new URL(serverUrl).hostname, isError: result.isError });

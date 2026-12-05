@@ -279,10 +279,12 @@
           try { args = JSON.parse(raw); } catch { notify("Arguments harus JSON yang valid."); return; }
           if (!args || typeof args !== "object" || Array.isArray(args)) { notify("Arguments harus berupa object JSON."); return; }
           const preview = JSON.stringify(args);
-          if (!confirm("Jalankan MCP tool " + tool.name + " pada " + item.manifest.name + "?\n\nArguments: " + preview.slice(0, 1200) + "\n\nTool dapat mengubah data atau melakukan aksi pada layanan eksternal.")) return;
-          run.disabled = true; run.textContent = "Running…";
+          if (!confirm("Jalankan MCP tool " + tool.name + " pada " + item.manifest.name + "?\n\nArguments: " + preview.slice(0, 1200) + "\n\nPersetujuan ini berlaku sekali, untuk argumen persis ini, dan kedaluwarsa dalam 90 detik.")) return;
+          run.disabled = true; run.textContent = "Approving…";
           try {
-            const result = await post({ action:"mcp-call", url:item.source.url, extensionId:item.manifest.id, toolName:tool.name, arguments:args });
+            const approval = await post({ action:"mcp-approve", url:item.source.url, extensionId:item.manifest.id, toolName:tool.name, arguments:args });
+            run.textContent = "Running…";
+            const result = await post({ action:"mcp-call", url:item.source.url, extensionId:item.manifest.id, toolName:tool.name, arguments:args, approvalToken:approval.approvalToken });
             output.hidden = false; output.textContent = JSON.stringify(result, null, 2).slice(0, 12000);
             notify(result.isError ? "MCP tool mengembalikan error." : "MCP tool selesai.");
           } catch (error) { output.hidden = false; output.textContent = error.message; notify("MCP tool gagal."); }
@@ -437,7 +439,11 @@
   async function callTool(extensionId, toolName, args) {
     const item = installed.find(entry => entry.manifest.id === extensionId && entry.enabled && entry.manifest.type === "mcp" && (entry.grantedPermissions || []).includes("mcp-tools"));
     if (!item || !item.source?.url || !item.mcpTools?.some(tool => tool.name === toolName)) throw new Error("MCP tool tidak tersedia atau izinnya belum diberikan.");
-    return post({ action:"mcp-call", url:item.source.url, extensionId, toolName, arguments:args });
+    if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Arguments MCP harus berupa object JSON.");
+    const preview = JSON.stringify(args);
+    if (!confirm("Izinkan MCP tool " + toolName + " pada " + item.manifest.name + "?\\n\\nArguments: " + preview.slice(0, 1200) + "\\n\\nPersetujuan hanya berlaku sekali untuk argumen persis ini dan kedaluwarsa dalam 90 detik.")) throw new Error("Pemanggilan MCP dibatalkan.");
+    const approval = await post({ action:"mcp-approve", url:item.source.url, extensionId, toolName, arguments:args });
+    return post({ action:"mcp-call", url:item.source.url, extensionId, toolName, arguments:args, approvalToken:approval.approvalToken });
   }
   window.OddbeanExtensions = { getInstructions, open, getInstalled:() => installed.map(item => ({ ...item })), getMcpTools:() => installed.filter(item => item.enabled && item.manifest.type === "mcp" && (item.grantedPermissions || []).includes("mcp-tools")).map(item => ({ extensionId:item.manifest.id, name:item.manifest.name, url:item.source?.url, tools:item.mcpTools || [] })), callTool };
   persist();
