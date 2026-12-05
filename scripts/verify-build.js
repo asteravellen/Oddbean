@@ -3,7 +3,7 @@ import path from "node:path";
 
 const root = process.cwd();
 const required = [
-  ".gitignore", "index.html", "app.js", "auth.js", "extensions.js", "workspace.js", "project-files.js", "cloud-sync.js",
+  ".gitignore", "index.html", "app.js", "auth.js", "extensions.js", "workspace.js", "project-files.js", "cloud-sync.js", "workspace-backup.js",
   "style.css", "api/chat.js", "api/extensions.js", "api/extensions-data.js",
   "api/auth-config.js", "api/mcp-oauth-start.js", "api/mcp-oauth-callback.js", "lib/extensions.js", "lib/supabase.js",
   "supabase/migrations/202612050001_extensions_backend.sql",
@@ -30,7 +30,7 @@ for (const route of ["/api/extensions", "/api/extensions-data", "/api/auth-confi
   if (!vercel.builds.some(build => build.src === name && build.use === "@vercel/node")) throw new Error("Missing Vercel function build for " + route);
   if (!vercel.routes.some(item => item.src === route && item.dest === "/" + name)) throw new Error("Missing Vercel route for " + route);
 }
-const checked = ["app.js", "extensions.js", "workspace.js", "project-files.js", "cloud-sync.js"];
+const checked = ["app.js", "extensions.js", "workspace.js", "project-files.js", "cloud-sync.js", "workspace-backup.js"];
 const selectors = new Set();
 const dynamicIds = new Set();
 for (const file of checked) {
