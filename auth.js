@@ -53,7 +53,9 @@
     return next.user || null;
   }
   async function signUp(email, password) {
-    return authRequest("signup", { email, password });
+    const next = await authRequest("signup", { email, password });
+    if (next.access_token) write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
+    return next;
   }
   async function signOut() {
     const token = await getAccessToken();
