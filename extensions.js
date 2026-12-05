@@ -177,7 +177,25 @@
       button("Details", "secondary", () => showDetails(item));
       if (item.source?.type === "github") button(item.updateAvailable ? "Update available · Update" : "Check updates", item.updateAvailable ? "primary" : "secondary", () => checkOneUpdate(item, true));
       if (item.manifest.type === "mcp") { const note = document.createElement("small"); note.className = "extension-note"; note.textContent = item.enabled ? "Tools require manual arguments and confirmation for every call." : "Disabled · tools cannot be called."; actions.append(note); }
-      button("Uninstall", "danger-quiet", async () => { if (!confirm("Uninstall " + item.manifest.name + "?")) return; installed = installed.filter(entry => entry.manifest.id !== item.manifest.id); persist(); const token = await window.OddbeanAuth?.getAccessToken?.(); if (token) fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"remove", extensionId:item.manifest.id }) }).catch(() => {}); render(); notify("Extension dihapus."); });
+      button("Uninstall", "danger-quiet", async () => {
+        if (!confirm("Uninstall " + item.manifest.name + "?")) return;
+        const uninstallButton = actions.querySelector(".danger-quiet");
+        if (uninstallButton) uninstallButton.disabled = true;
+        try {
+          const token = await window.OddbeanAuth?.getAccessToken?.();
+          if (token) {
+            const response = await fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"remove", extensionId:item.manifest.id }) });
+            if (!response.ok) throw new Error("Gagal menghapus data extension dari cloud. Coba lagi.");
+            mcpConnections = mcpConnections.filter(entry => entry.extension_id !== item.manifest.id);
+          }
+          installed = installed.filter(entry => entry.manifest.id !== item.manifest.id);
+          if (!persist()) throw new Error("Extension tidak dapat dihapus dari penyimpanan lokal.");
+          render(); notify("Extension dan data koneksi terkait dihapus.");
+        } catch (error) {
+          if (uninstallButton) uninstallButton.disabled = false;
+          notify(error.message || "Gagal menghapus extension.");
+        }
+      });
     }
     article.append(head, desc, tags, actions);
     if (isInstalled && item.enabled && item.manifest.type !== "mcp" && item.manifest.commands?.length) {
