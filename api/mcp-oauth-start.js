@@ -76,8 +76,8 @@ export default async function handler(req, res) {
     const tokenEndpoint = safeHttps(metadata.token_endpoint);
     const registrationEndpoint = safeHttps(metadata.registration_endpoint);
     if (!metadata.code_challenge_methods_supported?.includes("S256")) throw new Error("OAuth provider tidak mendukung PKCE S256.");
-    const scopesSupported = Array.isArray(metadata.scopes_supported) ? metadata.scopes_supported.filter(value => typeof value === "string" && /^[a-zA-Z0-9:._/-]{1,80}$/.test(value)) : [];
-    const scopes = scopesSupported.slice(0, 12);
+    // Least privilege: request no optional scopes until the user explicitly selects them.
+    const scopes = [];
     const registration = await fetch(registrationEndpoint, {
       method:"POST", headers:{ "Content-Type":"application/json", Accept:"application/json" },
       body:JSON.stringify({ client_name:"Oddbean", redirect_uris:[redirectUri], grant_types:["authorization_code","refresh_token"], response_types:["code"], token_endpoint_auth_method:"none" }),
