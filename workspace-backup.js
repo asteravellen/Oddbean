@@ -158,7 +158,7 @@
     if (button) button.disabled = true;
     try {
       if (file.size > MAX_BYTES) throw new Error("File backup melebihi batas 20 MiB.");
-      const payload = JSON.parse(await file.text());
+      const payload = migratePayload(JSON.parse(await file.text()));
       validate(payload);
       if (!window.confirm("Restore backup akan mengganti semua chat, Projects, project aktif, dan Project Files di perangkat ini. Buat backup kondisi saat ini terlebih dahulu jika ingin menyimpannya. Lanjutkan?")) return;
       apply(payload.data);
