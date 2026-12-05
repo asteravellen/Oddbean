@@ -1,4 +1,4 @@
-import { requireSupabaseUser, supabaseTable, writeExtensionAudit } from "../lib/supabase.js";
+import { enforceExtensionRateLimit, requireSupabaseUser, supabaseTable, writeExtensionAudit } from "../lib/supabase.js";
 
 function sameOrigin(req) {
   const origin = req.headers?.origin;
@@ -21,6 +21,7 @@ export default async function handler(req, res) {
   try {
     sameOrigin(req);
     const user = await requireSupabaseUser(req);
+    await enforceExtensionRateLimit(user.id, "extensions-data", 120, 60);
     const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
     const action = body.action;
     if (action === "list") {
