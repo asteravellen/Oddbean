@@ -11,6 +11,8 @@ Set these in Vercel Project Settings → Environment Variables (never commit the
 - `SUPABASE_SERVICE_ROLE_KEY`: server-only service role key. Never expose it to browser code.
 - `ODDBEAN_ENCRYPTION_KEY`: random 32-byte key encoded as 64 hexadecimal characters. Used only by server-side AES-256-GCM encryption.
 - `ODDBEAN_APP_URL`: canonical HTTPS origin, e.g. `https://oddbean.vercel.app`.
+- `ODDBEAN_ALLOWED_MCP_HOSTS`: comma-separated exact MCP server hostnames approved by the operator.
+- `ODDBEAN_ALLOWED_OAUTH_HOSTS`: comma-separated exact OAuth issuer, authorization, token, and dynamic-client-registration hostnames approved by the operator. No wildcards.
 
 Do not put service-role keys, encryption keys, OAuth tokens, or provider client secrets in chat, source code, `.env.example`, or client-visible variables.
 
@@ -27,6 +29,7 @@ Do not put service-role keys, encryption keys, OAuth tokens, or provider client 
 - Browser sessions authenticate users; API routes verify the access token with Supabase Auth.
 - User data is scoped by `auth.uid()` and RLS.
 - The service-role key is used only in server routes and must never be returned to the browser.
+- MCP resource metadata is fetched only from an exact allowlisted MCP host; OAuth issuer and endpoint hosts must independently appear in `ODDBEAN_ALLOWED_OAUTH_HOSTS` to reduce server-side request forgery risk.
 - MCP OAuth access/refresh tokens and PKCE verifiers are encrypted server-side with AES-256-GCM before persistence.
 - OAuth state is random, hashed at rest, short-lived, and single-use.
 - Audit events are written by server routes; users can read only their own events.
