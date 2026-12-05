@@ -31,3 +31,30 @@ test("rejects missing or malformed encryption keys", () => {
     else process.env.ODDBEAN_ENCRYPTION_KEY = previous;
   }
 });
+
+test("enforces atomic server-side rate limit decisions", async () => {
+  const previous = {
+    url:process.env.SUPABASE_URL,
+    service:process.env.SUPABASE_SERVICE_ROLE_KEY
+  };
+  const originalFetch = globalThis.fetch;
+  process.env.SUPABASE_URL = "https://project.supabase.co";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-key";
+  let decision = true;
+  globalThis.fetch = async (url, options) => {
+    assert.match(String(url), /\/rest\/v1\/rpc\/consume_extension_rate_limit$/);
+    assert.equal(options.headers.Authorization, "Bearer service-role-key");
+    assert.match(String(options.body), /"p_limit":30/);
+    return new Response(JSON.stringify(decision), { status:200 });
+  };
+  try {
+    const { enforceExtensionRateLimit } = await import("../lib/supabase.js");
+    await enforceExtensionRateLimit("user-1", "mcp-call", 30, 60);
+    decision = false;
+    await assert.rejects(() => enforceExtensionRateLimit("user-1", "mcp-call", 30, 60), error => error.status === 429);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (previous.url === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = previous.url;
+    if (previous.service === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = previous.service;
+  }
+});
