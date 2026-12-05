@@ -34,14 +34,14 @@ Oddbean has a substantial working feature set, but it is **not yet cleared for a
 | Provider/MCP SSRF | Partially mitigated | Exact host allowlists and URL checks do not fully prevent DNS rebinding or private-address resolution |
 | Abuse protection | Partial | Extensions routes have per-user Supabase rate limits; chat and hosting still need edge/WAF controls appropriate to the deployment |
 | Secrets/logging | Needs operator verification | Confirm hosting logs and monitoring never retain API keys, Authorization headers, prompts, or attachment contents |
-| Browser storage / Cloud Sync | Implemented, runtime verification pending | Local remains default; opt-in Supabase snapshot sync, owner-scoped RLS, revision conflict checks, 3.5 MiB client limit; not end-to-end encrypted |
+| Browser storage / Cloud Sync / Backup | Implemented, runtime verification pending | Local remains default; opt-in Supabase snapshot sync, owner-scoped RLS, revision conflict checks, 3.5 MiB sync limit; local full-workspace JSON backup supports schema v1, app-version metadata, validation, restore rollback, and automated clean-device restore simulation; not end-to-end encrypted |
 | Privacy / UU PDP | Not ready to publish | Privacy document is a template; operator, lawful bases, processors, locations, retention, rights process, and age policy must be completed |
 | Licensing / assets | Not cleared | No root project license; rights-holder provenance for mascot, banner, fonts, and adapted code must be confirmed |
 | Production deployment | Not verified in this audit | A GitHub commit or preview deployment does not prove the production site runs that commit |
 
 ## Automated validation
 
-The latest main commit checked during this audit was 3c7df8da54b1143ff8ba22c13b9153920078f82b. GitHub Actions run [47497892973](https://github.com/asteravellen/Oddbean/actions/runs/47497892973) completed successfully, including backend and extension security regression tests, JavaScript syntax checks, and production build-configuration verification.
+The latest backup portability audit commit checked here is `ef4f80bad70f93c0fba5cb135406e1e9f1551736`. GitHub Actions run [47525897988](https://github.com/asteravellen/Oddbean/actions/runs/47525897988) completed successfully: 91 tests passed, JavaScript lint passed, and production build-configuration verification passed. Automated restore onto an empty second-device workspace is covered; real Android/browser transfer, download picker behavior, and live Cloud Sync between signed-in devices remain unverified.
 
 Passing CI is not equivalent to live browser, OAuth, provider, MCP, or penetration testing.
 
@@ -59,7 +59,7 @@ Passing CI is not equivalent to live browser, OAuth, provider, MCP, or penetrati
 
 ## Known product limitations
 
-- Chat history, Projects, and project files remain local unless the user opts in to Cloud Sync. Sync is snapshot-based, has a 3.5 MiB client limit, and pauses on revision conflicts.
+- Chat history, Projects, and project files remain local unless the user opts in to Cloud Sync. Sync is snapshot-based, has a 3.5 MiB client limit, and pauses on revision conflicts. Full-workspace JSON backup is a separate manual transfer path (20 MiB limit); live cross-device browser behavior still requires manual QA.
 - API keys pass through the deployment backend to reach the selected provider.
 - Image/PDF attachment binaries are not recoverable from saved chat history after reload or regeneration.
 - Patch validation is a limited structural check, not a full compiler, linter, or runtime security test.
