@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateManifest } from "../lib/extensions.js";
-import { decryptSecret, encryptSecret, requireSupabaseUser, supabaseTable, writeExtensionAudit } from "../lib/supabase.js";
+import { decryptSecret, encryptSecret, requireSupabaseUser, supabaseTable, validateOAuthEndpoint, writeExtensionAudit } from "../lib/supabase.js";
 
 const HEADERS = { "Accept": "application/vnd.github+json" };
 const MAX_BODY = 64 * 1024;
@@ -196,7 +196,7 @@ async function getMcpAccessToken(userId, extensionId) {
   const tokens = decryptSecret(connection.encrypted_tokens);
   if (Number(tokens.expires_at || 0) > Date.now() + 60000) return tokens.access_token;
   if (!tokens.refresh_token || !tokens.token_endpoint || !tokens.client_id) throw Object.assign(new Error("MCP OAuth token kedaluwarsa. Hubungkan ulang akun MCP."), { status:424 });
-  const response = await fetch(tokens.token_endpoint,{
+  const response = await fetch(validateOAuthEndpoint(tokens.token_endpoint),{
     method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},
     body:new URLSearchParams({grant_type:"refresh_token",refresh_token:tokens.refresh_token,client_id:tokens.client_id,resource:tokens.resource_url || ""}),
     redirect:"error",signal:AbortSignal.timeout(10000)
