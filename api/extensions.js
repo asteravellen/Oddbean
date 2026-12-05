@@ -57,8 +57,9 @@ async function importGitHub(repositoryUrl, selectedRef = "") {
     const expected = path.split("/").at(-2) || "";
     skills.push({ ...parseAgentSkill(markdown, expected), path });
   }
+  const mcp = manifest.type === "mcp" ? await discoverMcp(manifest.mcp.url) : null;
   return {
-    manifest, skills,
+    manifest, skills, mcpTools: mcp?.tools || [], mcpServer: mcp?.server || null,
     source: { type: "github", owner, repo, ref, url: "https://github.com/" + owner + "/" + repo },
     repository: { fullName: String(repository.full_name || owner + "/" + repo), description: String(repository.description || "").slice(0, 240), htmlUrl: String(repository.html_url || "") }
   };
@@ -131,4 +132,4 @@ export default async function handler(req, res) {
   }
 }
 
-export { importGitHub, validateMcpUrl, discoverMcp };
+export { importGitHub, validateMcpUrl, discoverMcp, assertSameOrigin };
