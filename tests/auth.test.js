@@ -50,3 +50,43 @@ test("concurrent requests share one refresh-token rotation", async () => {
   const saved = JSON.parse(store.get("oddbean.supabase.session.v1"));
   assert.equal(saved.refresh_token, "rotated-refresh");
 });
+
+
+test("a late refresh response cannot overwrite a newer sign-in", async () => {
+  const source = fs.readFileSync(new URL("../auth.js", import.meta.url), "utf8");
+  const store = new Map([["oddbean.supabase.session.v1", JSON.stringify({
+    access_token:"expired-access", refresh_token:"old-refresh",
+    expires_at:Math.floor(Date.now()/1000)-10
+  })]]);
+  const localStorage = {
+    getItem:key => store.get(key) ?? null,
+    setItem:(key,value) => store.set(key,String(value)),
+    removeItem:key => store.delete(key)
+  };
+  let resolveRefresh;
+  const refreshResponse = new Promise(resolve => { resolveRefresh = resolve; });
+  const fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target === "/api/auth-config") return {ok:true,json:async()=>({url:"https://project.supabase.co",anonKey:"public-test-key"})};
+    if (target.includes("grant_type=refresh_token")) return refreshResponse;
+    if (target.includes("grant_type=password")) return {
+      ok:true,
+      json:async()=>({access_token:"signed-in-access",refresh_token:"new-refresh",expires_in:3600,user:{id:"user-1"}})
+    };
+    throw new Error("Unexpected fetch: " + target);
+  };
+  const window = {location:{search:"",href:"https://oddbean.example/"}};
+  vm.runInNewContext(source, {
+    window, localStorage, sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},
+    fetch, URL, URLSearchParams, Date, JSON, Math, Promise, Uint8Array, TextEncoder,
+    btoa:value=>Buffer.from(value,"binary").toString("base64")
+  });
+  const refresh = window.OddbeanAuth.getAccessToken();
+  await new Promise(resolve=>setImmediate(resolve));
+  await window.OddbeanAuth.signIn("user@example.com","password-123");
+  resolveRefresh({ok:true,json:async()=>({access_token:"stale-refresh-access",refresh_token:"stale-refresh",expires_in:3600})});
+  assert.equal(await refresh,"signed-in-access");
+  const saved=JSON.parse(store.get("oddbean.supabase.session.v1"));
+  assert.equal(saved.access_token,"signed-in-access");
+  assert.equal(saved.refresh_token,"new-refresh");
+});
