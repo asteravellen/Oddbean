@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const STORE = "oddbean_extensions_v1";
+  const OWNER_STORE = "oddbean_extensions_owner_v1";
   const $ = selector => document.querySelector(selector);
   const root = $("#extensionsContent");
   if (!root) return;
@@ -28,6 +29,12 @@
   async function syncInstalled() {
     const auth = window.OddbeanAuth;
     if (!auth?.isSignedIn()) return;
+    const user = await auth.getUser();
+    if (!user?.id) return;
+    let owner = "";
+    try { owner = localStorage.getItem(OWNER_STORE) || ""; } catch {}
+    if (owner && owner !== user.id) return;
+    if (!owner) { try { localStorage.setItem(OWNER_STORE, user.id); } catch {} }
     const token = await auth.getAccessToken();
     if (!token) return;
     for (const item of installed) {
@@ -42,6 +49,12 @@
   }
   async function loadCloud() {
     const auth = window.OddbeanAuth;
+    const user = await auth?.getUser?.();
+    if (!user?.id) return;
+    let owner = "";
+    try { owner = localStorage.getItem(OWNER_STORE) || ""; } catch {}
+    if (owner && owner !== user.id) { installed = []; saveLocal(); }
+    try { localStorage.setItem(OWNER_STORE, user.id); } catch {}
     const token = await auth?.getAccessToken?.();
     if (!token) return;
     const response = await fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"list" }) });
