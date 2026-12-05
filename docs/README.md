@@ -13,6 +13,7 @@ A quick index for operators, contributors, and people evaluating the project.
 | [Privacy policy template](PRIVACY-POLICY.md) | You are preparing a privacy notice for your own deployment. |
 | [License & asset audit](LICENSE-AUDIT.md) | You are reviewing dependencies, fonts, branding, and reuse permissions. |
 | [Audit status](AUDIT-STATUS.md) | You need the latest reviewed findings, completed fixes, and release blockers. |
+| [Extensions](EXTENSIONS.md) | Manifest format, GitHub import, Agent Skills, MCP support, and security boundaries. |
 | [Extensions](EXTENSIONS.md) | You want the manifest format, GitHub import, Agent Skills, and MCP limitations. |
 
 ## Important project boundaries
