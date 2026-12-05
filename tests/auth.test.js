@@ -105,7 +105,7 @@ test("a late sign-out response cannot clear a newer signed-in session", async ()
     if (target.includes("grant_type=password")) return {ok:true,json:async()=>({access_token:"new-access",refresh_token:"new-refresh",expires_in:3600,user:{id:"user-2"}})};
     throw new Error("Unexpected fetch: "+target);
   };
-  const window={location:{search:"",href:"https://oddbean.example/"}};
+  const window={location:{search:"",href:"https://oddbean.example/"},addEventListener:()=>{}};
   vm.runInNewContext(source,{window,localStorage,sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},fetch,URL,URLSearchParams,Date,JSON,Math,Promise,Uint8Array,TextEncoder,btoa:value=>Buffer.from(value,"binary").toString("base64")});
   const signingOut=window.OddbeanAuth.signOut();
   await new Promise(resolve=>setImmediate(resolve));
@@ -130,7 +130,7 @@ test("a stale user lookup cannot clear a newer signed-in session", async () => {
     if (target.includes("grant_type=password")) return {ok:true,json:async()=>({access_token:"new-access",refresh_token:"new-refresh",expires_in:3600,user:{id:"user-2"}})};
     throw new Error("Unexpected fetch: "+target);
   };
-  const window={location:{search:"",href:"https://oddbean.example/"}};
+  const window={location:{search:"",href:"https://oddbean.example/"},addEventListener:()=>{}};
   vm.runInNewContext(source,{window,localStorage,sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},fetch,URL,URLSearchParams,Date,JSON,Math,Promise,Uint8Array,TextEncoder,btoa:value=>Buffer.from(value,"binary").toString("base64")});
   const lookup=window.OddbeanAuth.getUser();
   await new Promise(resolve=>setImmediate(resolve));
@@ -156,7 +156,7 @@ test("a sign-in response started before a later sign-out cannot restore the sess
     if (target.includes("/auth/v1/logout")) return {ok:true,json:async()=>({})};
     throw new Error("Unexpected fetch: "+target);
   };
-  const window={location:{search:"",href:"https://oddbean.example/"}};
+  const window={location:{search:"",href:"https://oddbean.example/"},addEventListener:()=>{}};
   vm.runInNewContext(source,{window,localStorage,sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},fetch,URL,URLSearchParams,Date,JSON,Math,Promise,Uint8Array,TextEncoder,btoa:value=>Buffer.from(value,"binary").toString("base64")});
   const pendingSignIn=window.OddbeanAuth.signIn("new@example.com","password-123");
   await new Promise(resolve=>setImmediate(resolve));
