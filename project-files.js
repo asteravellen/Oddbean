@@ -381,8 +381,13 @@
         window.dispatchEvent(new Event("oddbean:local-data-changed"));
         return true;
       } catch {
-        for (let index=localStorage.length-1; index>=0; index--) { const key=localStorage.key(index); if (key?.startsWith(prefix)) localStorage.removeItem(key); }
-        for (const [key,value] of Object.entries(previous)) localStorage.setItem(key,value);
+        try {
+          for (let index=localStorage.length-1; index>=0; index--) {
+            const key=localStorage.key(index);
+            if (key?.startsWith(prefix)) localStorage.removeItem(key);
+          }
+          for (const [key,value] of Object.entries(previous)) localStorage.setItem(key,value);
+        } catch {}
         loadProject();
         return false;
       }
