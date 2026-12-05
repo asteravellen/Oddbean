@@ -34,8 +34,7 @@
         projectFiles:window.OddbeanProjectFiles.getAll()
       }
     };
-    const bytes = new TextEncoder().encode(JSON.stringify(payload)).length;
-    if (bytes > MAX_BYTES) throw new Error("Backup melebihi batas 20 MiB. Ekspor atau kurangi file besar terlebih dahulu.");
+    validate(payload);
     return payload;
   }
   const migrations = {
@@ -173,5 +172,5 @@
     }
   });
   if (!storesReady()) setStatus("Modul workspace backup belum siap.", true);
-  window.OddbeanWorkspaceBackup = { export:() => download(collect()), validate, migrate:migratePayload };
+  window.OddbeanWorkspaceBackup = { export:() => download(collect()), createBackup:collect, validate, migrate:migratePayload };
 })();
