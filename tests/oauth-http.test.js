@@ -34,3 +34,11 @@ test("MCP OAuth callback binds token persistence to the transaction owner", asyn
   assert.match(source, /id=eq\.\"\+encodeURIComponent\(tx\.connection_id\)\+\"&user_id=eq\.\"\+encodeURIComponent\(tx\.user_id\)/);
   assert.match(source, /if \(!saved\?\.length\)/);
 });
+
+test("MCP OAuth refresh bounds responses, coalesces local refreshes, and uses owner/version compare-and-swap", async () => {
+  const source = await (await import("node:fs/promises")).readFile(new URL("../api/extensions.js", import.meta.url), "utf8");
+  assert.match(source, /const mcpRefreshPromises = new Map\(\)/);
+  assert.match(source, /readBoundedResponseText\(response, 64 \* 1024/);
+  assert.match(source, /encrypted_tokens=eq\."\+encodeURIComponent\(connection\.encrypted_tokens\)/);
+  assert.match(source, /user_id=eq\."\+encodeURIComponent\(userId\)/);
+});
