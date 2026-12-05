@@ -4,7 +4,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const source = fs.readFileSync(new URL("../workspace-backup.js", import.meta.url), "utf8");
-function harness({ failAt = "" } = {}) {
+function harness({ failAt = "", empty = false } = {}) {
   const elements = new Map();
   for (const id of ["workspaceBackupStatus", "workspaceBackupExport", "workspaceBackupImportBtn", "workspaceBackupImport", "toast"]) {
     elements.set("#" + id, {
@@ -15,7 +15,9 @@ function harness({ failAt = "" } = {}) {
     });
   }
   const calls = [];
-  let state = {
+  let state = empty ? {
+    chats: [], projects: [], activeProjectId: "", projectFiles: { personal: [] }
+  } : {
     chats: [{ id: "old-chat", messages: [] }],
     projects: [{ id: "old-project", name: "Old" }],
     activeProjectId: "old-project",
@@ -109,4 +111,14 @@ test("restore always releases busy state and resets the file input", async () =>
   await h.input.listeners.change({ target });
   assert.equal(target.value, "");
   assert.equal(h.input.disabled, false);
+});
+
+test("restore brings a backup onto a clean second-device workspace", async () => {
+  const h = harness({ empty: true });
+  await h.input.listeners.change({ target: { files: [{ size: 100, text: async () => JSON.stringify(h.valid) }], value: "backup-from-device-a.json" } });
+  assert.equal(h.state.chats[0].id, "new-chat");
+  assert.equal(h.state.projects[0].id, "new-project");
+  assert.equal(h.state.activeProjectId, "new-project");
+  assert.equal(h.state.projectFiles.personal[0].id, "new-file");
+  assert.match(h.status.textContent, /berhasil dipulihkan/);
 });
