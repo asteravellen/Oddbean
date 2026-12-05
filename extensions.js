@@ -76,9 +76,29 @@
     const panel = document.createElement("section"); panel.className = "extension-import";
     const heading = document.createElement("h3"); heading.textContent = "Connect your Oddbean account";
     const copy = document.createElement("p"); copy.textContent = "Masuk untuk menyimpan Extensions, izin, dan koneksi MCP secara aman di akun Supabase kamu.";
+    const social = document.createElement("div"); social.className = "auth-social-list";
+    const providers = [
+      { id:"google", label:"Continue with Google", logo:'<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg>' },
+      { id:"discord", label:"Continue with Discord", logo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M19.7 5.1A18.8 18.8 0 0 0 15 3.7l-.6 1.2a17.4 17.4 0 0 0-4.8 0L9 3.7a18.8 18.8 0 0 0-4.7 1.4C1.3 9.5.5 13.8.9 18a19 19 0 0 0 5.8 2.9l1.3-2.1-2-1 .5-.4c3.9 1.8 8.1 1.8 12 0l.5.4-2 1 1.3 2.1a19 19 0 0 0 5.8-2.9c.5-4.9-.8-9.1-4.4-12.9ZM8.8 15.1c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.4 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/></svg>' },
+      { id:"github", label:"Continue with GitHub", logo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.6.1.8-.3.8-.6v-2.1c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.5 1.2 3.1.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.2-5.1-5.5 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3 1.1a10.4 10.4 0 0 1 5.5 0c2.1-1.4 3-1.1 3-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.7 1.1 2.9 0 4.3-2.6 5.2-5.1 5.5.4.3.8 1 .8 2v3c0 .3.2.7.8.6A11.1 11.1 0 0 0 12 .9Z"/></svg>' }
+    ];
+    providers.forEach(provider => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "auth-social-button auth-social-" + provider.id;
+      button.innerHTML = provider.logo + "<span>" + provider.label + "</span>";
+      button.addEventListener("click", async () => {
+        social.querySelectorAll("button").forEach(item => item.disabled = true);
+        status.textContent = "Connecting to " + provider.id + "…";
+        try { await window.OddbeanAuth.signInWithOAuth(provider.id); }
+        catch (error) { status.textContent = error.message; social.querySelectorAll("button").forEach(item => item.disabled = false); }
+      });
+      social.append(button);
+    });
+    const divider = document.createElement("div"); divider.className = "auth-divider"; divider.innerHTML = "<span></span><b>OR EMAIL</b><span></span>";
     const email = document.createElement("input"); email.type = "email"; email.autocomplete = "email"; email.placeholder = "Email";
     const password = document.createElement("input"); password.type = "password"; password.autocomplete = "current-password"; password.placeholder = "Password";
     const status = document.createElement("p"); status.className = "extension-note"; status.setAttribute("role","status");
+    const oauthError = new URLSearchParams(window.location.search).get("oauth_error");
+    if (oauthError) { status.textContent = oauthError; const clean = new URL(window.location.href); clean.searchParams.delete("oauth_error"); history.replaceState({}, "", clean.pathname + clean.search); }
     const signIn = document.createElement("button"); signIn.type = "button"; signIn.className = "primary"; signIn.textContent = "Sign in";
     const signUp = document.createElement("button"); signUp.type = "button"; signUp.className = "secondary"; signUp.textContent = "Create account";
     async function submit(mode) {
@@ -96,7 +116,7 @@
     }
     signIn.addEventListener("click", () => submit("signin"));
     signUp.addEventListener("click", () => submit("signup"));
-    panel.append(heading, copy, email, password, signIn, signUp, status);
+    panel.append(heading, copy, social, divider, email, password, signIn, signUp, status);
     root.append(panel);
   }
   function renderAccountBar() {
