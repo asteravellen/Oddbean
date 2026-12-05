@@ -230,7 +230,7 @@ export default async function handler(req, res) {
     if (body.action === "mcp-discover" || body.action === "mcp-approve" || body.action === "mcp-call") {
       const user = await requireSupabaseUser(req);
       await enforceExtensionRateLimit(user.id, body.action === "mcp-call" ? "mcp-call" : body.action === "mcp-approve" ? "mcp-approve" : "mcp-discover", body.action === "mcp-call" ? 30 : 60, 60);
-      const installs = await supabaseTable("extension_installs","select=manifest,source,enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(body.extensionId || ""));
+      const installs = await supabaseTable("extension_installs","select=manifest,source,mcp_tools,enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(body.extensionId || ""));
       const install = installs?.[0];
       if (!install || install.manifest?.type !== "mcp") return res.status(404).json({ error:"Extension MCP tidak ditemukan pada akun ini." });
       if (body.action !== "mcp-discover" && (install.enabled !== true || !(install.granted_permissions || []).includes("mcp-tools"))) {
