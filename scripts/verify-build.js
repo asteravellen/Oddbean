@@ -6,7 +6,7 @@ const required = [
   "index.html", "app.js", "auth.js", "extensions.js", "workspace.js", "project-files.js", "cloud-sync.js",
   "style.css", "api/chat.js", "api/extensions.js", "api/extensions-data.js",
   "api/auth-config.js", "api/mcp-oauth-start.js", "api/mcp-oauth-callback.js", "lib/extensions.js", "lib/supabase.js",
-  "supabase/migrations/202612050001_extensions_backend.sql", "supabase/migrations/20261205082302_workspace_cloud_sync.sql", "supabase/migrations/20261205082730_workspace_sync_revision_guard.sql"
+  "supabase/migrations/202612050001_extensions_backend.sql", "supabase/migrations/20261205082302_workspace_cloud_sync.sql", "supabase/migrations/20261205082730_workspace_sync_revision_guard.sql", "supabase/migrations/20261205082910_workspace_sync_payload_validation.sql"
 ];
 for (const file of required) {
   if (!fs.existsSync(path.join(root, file))) throw new Error("Missing required file: " + file);
