@@ -69,7 +69,7 @@ MCP discovery is a limited Streamable HTTP handshake. The operator must configur
 
 MCP OAuth uses PKCE state transactions and encrypted token storage. OAuth tokens, connection lifecycle, audit events, and rate-limit counters are written through trusted server routes. Browser roles have no direct table privileges for the Extensions backend tables; the Vercel backend uses the Supabase service role. Never expose the service-role key in client code or public environment variables.
 
-The live Supabase database has a hardening migration that revokes public/browser table grants, limits the rate-limit and OAuth transaction tables to server access, restricts execution of internal trigger functions, and scopes user-readable RLS policies to `auth.uid()`. The repository records this migration in `supabase/migrations/202612050002_extensions_database_hardening.sql`.
+The live Supabase database has a hardening migration that revokes public/browser table grants, limits the rate-limit and OAuth transaction tables to server access, restricts execution of internal trigger functions, and scopes user-readable RLS policies to `auth.uid()`. The repository records this migration in `supabase/migrations/20261205062337_extensions_database_hardening.sql`.
 
 Remaining limitations: Chat, projects, and project files remain browser-local; OAuth/provider and MCP behavior still needs end-to-end testing against real configured providers; and the deployment must remain access-protected until live smoke tests and a full security review are complete.
  
