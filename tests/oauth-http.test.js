@@ -64,3 +64,12 @@ test("uninstall removes MCP credentials, pending OAuth transactions, and approva
   assert.match(api, /supabaseTable\("mcp_tool_approvals", ownerFilter, \{ method:"DELETE" \}\)/);
   assert.match(ui, /if \(!response\.ok\) throw new Error\("Gagal menghapus data extension dari cloud/);
 });
+
+test("OAuth disconnect clears Oddbean tokens without claiming provider-side revocation", async () => {
+  const fs = await import("node:fs/promises");
+  const api = await fs.readFile(new URL("../api/extensions-data.js", import.meta.url), "utf8");
+  const ui = await fs.readFile(new URL("../extensions.js", import.meta.url), "utf8");
+  assert.match(api, /status:"disconnected", encrypted_tokens:null, token_expires_at:null/);
+  assert.match(ui, /provider may keep it active until it expires or is revoked there/);
+  assert.match(ui, /disconnect\.textContent = "Remove saved token"/);
+});
