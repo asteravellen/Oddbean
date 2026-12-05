@@ -62,14 +62,16 @@
     return session?.access_token || "";
   }
   async function signIn(email, password) {
-    identityVersion++;
+    const operation = ++identityVersion;
     const next = await authRequest("token?grant_type=password", { email, password });
+    if (operation !== identityVersion) return null;
     write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
     return next.user || null;
   }
   async function signUp(email, password) {
-    identityVersion++;
+    const operation = ++identityVersion;
     const next = await authRequest("signup", { email, password });
+    if (operation !== identityVersion) return null;
     if (next.access_token) write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
     return next;
   }
@@ -96,14 +98,15 @@
   async function handleOAuthCallback() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("oddbean_auth") !== "callback") return false;
+    const operation = ++identityVersion;
     const code = params.get("code");
     const verifier = sessionStorage.getItem("oddbean.oauth.verifier") || "";
     sessionStorage.removeItem("oddbean.oauth.verifier");
     try {
       if (!code || !verifier) throw new Error(params.get("error_description") || params.get("error") || "OAuth callback tidak lengkap. Coba login lagi.");
       const next = await authRequest("token?grant_type=pkce", { auth_code:code, code_verifier:verifier });
+      if (operation !== identityVersion) throw new Error("Login dibatalkan karena sesi berubah.");
       if (!next.access_token) throw new Error("Provider tidak mengembalikan sesi login.");
-      identityVersion++;
       write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
       const clean = new URL(window.location.href);
       clean.searchParams.delete("oddbean_auth");
