@@ -3,10 +3,10 @@ import path from "node:path";
 
 const root = process.cwd();
 const required = [
-  "index.html", "app.js", "auth.js", "extensions.js", "workspace.js", "project-files.js",
+  "index.html", "app.js", "auth.js", "extensions.js", "workspace.js", "project-files.js", "cloud-sync.js",
   "style.css", "api/chat.js", "api/extensions.js", "api/extensions-data.js",
   "api/auth-config.js", "api/mcp-oauth-start.js", "api/mcp-oauth-callback.js", "lib/extensions.js", "lib/supabase.js",
-  "supabase/migrations/202612050001_extensions_backend.sql"
+  "supabase/migrations/202612050001_extensions_backend.sql", "supabase/migrations/20261205082302_workspace_cloud_sync.sql"
 ];
 for (const file of required) {
   if (!fs.existsSync(path.join(root, file))) throw new Error("Missing required file: " + file);
@@ -29,7 +29,7 @@ for (const match of html.matchAll(/<script\s+src="([^"]+)"/g)) {
   const source = match[1].startsWith("/") ? match[1].slice(1) : match[1];
   if (!fs.existsSync(path.join(root, source))) throw new Error("Missing script referenced by index.html: " + source);
 }
-const checked = ["app.js", "extensions.js", "workspace.js", "project-files.js"];
+const checked = ["app.js", "extensions.js", "workspace.js", "project-files.js", "cloud-sync.js"];
 const selectors = new Set();
 const dynamicIds = new Set();
 for (const file of checked) {
