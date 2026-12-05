@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateManifest } from "../lib/extensions.js";
+import { requireSupabaseUser, writeExtensionAudit } from "../lib/supabase.js";
 
 const HEADERS = { "Accept": "application/vnd.github+json" };
 const MAX_BODY = 64 * 1024;
@@ -190,8 +191,17 @@ export default async function handler(req, res) {
     const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
     if (Buffer.byteLength(JSON.stringify(body)) > MAX_BODY) return res.status(413).json({ error: "Request terlalu besar." });
     if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl, body.ref));
-    if (body.action === "mcp-discover") return res.status(200).json(await discoverMcp(body.url));
-    if (body.action === "mcp-call") return res.status(200).json(await invokeMcp(body.url, body.toolName, body.arguments));
+    if (body.action === "mcp-discover" || body.action === "mcp-call") {
+      const user = await requireSupabaseUser(req);
+      if (body.action === "mcp-discover") {
+        const result = await discoverMcp(body.url);
+        await writeExtensionAudit(user.id, "mcp.discovered", null, { server: result.server.name, host: new URL(result.server.url).hostname });
+        return res.status(200).json(result);
+      }
+      const result = await invokeMcp(body.url, body.toolName, body.arguments);
+      await writeExtensionAudit(user.id, "mcp.tool_called", null, { tool: String(body.toolName).slice(0, 100), host: new URL(body.url).hostname, isError: result.isError });
+      return res.status(200).json(result);
+    }
     return res.status(400).json({ error: "Action extension tidak dikenal." });
   } catch (error) {
     const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 400;
