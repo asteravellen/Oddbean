@@ -130,6 +130,7 @@
       if (initial && remote && !confirm("Cloud workspace sudah berisi data. Upload akan mengganti salinan cloud dengan data lokal perangkat ini. Lanjutkan?")) return;
       status("Mengunggah workspace dengan aman…");
       const result = await saveRemote(context, payload, revision);
+      assertContextUser(context);
       state.revision = Number(result?.revision || revision + 1);
       state.updatedAt = result?.updated_at || new Date().toISOString();
       state.ready = true;
@@ -180,6 +181,7 @@
         return;
       }
       if (!confirm("Restore akan mengganti chat, Projects, dan project files lokal pada perangkat ini dengan salinan cloud. Data lokal yang belum diunggah akan tertimpa. Lanjutkan?")) return;
+      assertContextUser(context);
       status("Memulihkan workspace dari cloud…");
       applyPayload(remote.payload);
       state.revision = Number(remote.revision || 0);
@@ -200,6 +202,7 @@
       assertContextUser(context);
       const payload = collectLocal();
       const result = await saveRemote(context, payload, Number(state.revision || 0));
+      assertContextUser(context);
       state.revision = Number(result?.revision || state.revision + 1);
       state.updatedAt = result?.updated_at || new Date().toISOString();
       writeState();
@@ -273,6 +276,7 @@
       const context = await authContext();
       if (context.user.id !== currentUser?.id) throw new Error("Akun berubah. Penghapusan dibatalkan.");
       await request("/rest/v1/workspace_sync?user_id=eq." + encodeURIComponent(context.user.id), context, { method:"DELETE" });
+      if (context.user.id !== currentUser?.id) throw new Error("Akun berubah. Status lokal tidak diubah.");
       state = { ...DEFAULT };
       writeState();
       status("Salinan cloud dihapus. Data lokal tetap tersimpan.");
