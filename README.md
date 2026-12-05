@@ -112,6 +112,7 @@ Useful setup references:
 - [Documentation index](docs/README.md)
 - [Extensions & MCP guide](docs/EXTENSIONS.md)
 - [Supabase setup](docs/EXTENSIONS_SUPABASE.md)
+- [Cloud Sync guide](docs/CLOUD-SYNC.md)
 - [Security guide](docs/SECURITY.md)
 
 ## 🌱 Project status
