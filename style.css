@@ -579,3 +579,45 @@ body{background:#f7f7f1;color:#263027}
  .hero-bean{width:70px;height:70px}
 }
 
+/* Oddbean Extensions — compact botanical management surface */
+.extension-manager{width:min(820px,calc(100% - 24px));max-height:min(88vh,900px);overflow:auto;padding:22px;background:#fbfcf7;border:1px solid #e3e9dc}
+.extension-manager .modal-head{position:sticky;top:-22px;z-index:2;margin:-22px -22px 14px;padding:18px 22px;background:#fbfcf7;border-bottom:1px solid #e7ebdf}
+.extension-manager .lab-subtitle{display:block;margin-top:4px;color:#87927d;font-size:11px;font-weight:400}
+.extension-tabs{display:flex;gap:6px;border-bottom:1px solid #e5eadd;padding-bottom:10px;margin-bottom:14px}
+.extension-tabs button{border:1px solid transparent;background:transparent;color:#697561;border-radius:9px;padding:8px 13px;font:inherit;font-size:12px;cursor:pointer}
+.extension-tabs button.active{background:#e8efdf;color:#39552b;border-color:#dce7cf}
+.extension-intro{font-size:11px;color:#7b8875}
+.extension-directory-tools{display:flex;gap:8px;margin:10px 0}
+.extension-directory-tools input{flex:1;min-width:0}
+.extension-directory-tools select,.extension-directory-tools input,.extension-import input,.extension-import textarea{border:1px solid #dfe6d7;background:#fff;border-radius:10px;padding:11px 12px;color:#344332;font:inherit;font-size:12px;width:100%;box-sizing:border-box;margin:4px 0}
+.extension-directory-tools select{width:140px}
+.extension-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.extension-card,.extension-import,.extension-details{border:1px solid #e1e8da;background:#fff;border-radius:13px;padding:14px;min-width:0}
+.extension-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.extension-card h3,.extension-import h3,.extension-details h3{margin:0 0 4px;color:#2d4229;font-size:14px}
+.extension-card small{color:#899384;font-size:10px}
+.extension-card p,.extension-import p,.extension-details p{font-size:11px;color:#73806d;line-height:1.55;overflow-wrap:anywhere}
+.extension-status{flex:none;border-radius:20px;background:#f0f1eb;color:#78816f;padding:5px 8px;font-size:9px}
+.extension-status.is-enabled{background:#e7f1df;color:#496c30}
+.extension-tags{display:flex;gap:5px;flex-wrap:wrap}
+.extension-tags span{background:#f2f5ed;color:#6c7b62;border-radius:20px;padding:4px 7px;font-size:9px}
+.extension-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.extension-actions button,.extension-import button{border-radius:9px;padding:8px 11px;font-size:11px}
+.danger-quiet{border:1px solid #eaded8;background:#fff;color:#986d5c;cursor:pointer}
+.extension-note{display:block;width:100%;color:#8a765d}
+.extension-commands{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid #eef1e9}
+.extension-commands button{border:1px solid #e1e8da;background:#f8faf5;color:#607451;border-radius:8px;padding:6px 8px;font:inherit;font-size:10px;cursor:pointer}
+.extension-import{margin-top:12px;background:#f8faf5}
+.extension-import h3{margin-bottom:8px}
+.extension-import button{margin-top:7px}
+.extension-details{margin-top:12px;background:#f2f6ed}
+.extension-details[hidden]{display:none}
+.extension-details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:8px;padding:10px;max-height:240px;overflow:auto;font:11px/1.55 "JetBrains Mono",monospace;color:#4b5b43}
+@media(max-width:620px){
+ .extension-manager{width:calc(100% - 12px);max-height:92vh;padding:14px}
+ .extension-manager .modal-head{top:-14px;margin:-14px -14px 12px;padding:14px}
+ .extension-list{grid-template-columns:1fr}
+ .extension-directory-tools{flex-direction:column}
+ .extension-directory-tools select{width:100%}
+ .extension-actions button{flex:1}
+}
