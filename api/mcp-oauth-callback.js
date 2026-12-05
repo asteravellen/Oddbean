@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { decryptSecret, encryptSecret, supabaseTable, writeExtensionAudit } from "../lib/supabase.js";
+import { decryptSecret, encryptSecret, supabaseTable, validateOAuthEndpoint, writeExtensionAudit } from "../lib/supabase.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control","no-store");
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       grant_type:"authorization_code", code, redirect_uri:tx.redirect_uri,
       client_id:tx.client_id, code_verifier:verifier, resource:tx.resource_url
     });
-    const tokenResponse = await fetch(tx.token_endpoint,{
+    const tokenResponse = await fetch(validateOAuthEndpoint(tx.token_endpoint),{
       method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},
       body:form,redirect:"error",signal:AbortSignal.timeout(10000)
     });
