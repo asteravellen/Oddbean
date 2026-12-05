@@ -635,3 +635,15 @@ body{background:#f7f7f1;color:#263027}
 .extension-account-bar button{margin:0;padding:6px 10px;font-size:11px}
 .extension-import input[type="email"],.extension-import input[type="password"]{width:100%;margin:5px 0;padding:11px 12px;border:1px solid #dfe5da;border-radius:9px;background:#fff;color:#283323;font:inherit}
 .extension-import [role="status"]{min-height:18px;overflow-wrap:anywhere}
+
+/* Social sign-in — Oddbean botanical palette */
+.auth-social-list{display:grid;gap:8px;margin:14px 0 13px}
+.auth-social-button{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:44px;padding:10px 14px;border:1px solid #dfe6d7;border-radius:11px;background:#fffefa;color:#2d4229;font:600 12px "DM Sans",sans-serif;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.auth-social-button:hover{background:#f0f4e9;border-color:#b9cba6;transform:translateY(-1px)}
+.auth-social-button:focus-visible{outline:3px solid #a5cc3c88;outline-offset:2px}
+.auth-social-button:disabled{opacity:.55;cursor:wait;transform:none}
+.auth-social-button svg{display:block;width:20px;height:20px;flex:0 0 20px}
+.auth-divider{display:flex;align-items:center;gap:11px;margin:13px 0;color:#9aa18f;font-size:9px;letter-spacing:1.5px}
+.auth-divider span{height:1px;flex:1;background:#e2e8dc}
+.extension-import .auth-social-button{margin-top:0}
+@media(max-width:480px){.auth-social-button{min-height:46px}}
