@@ -20,13 +20,8 @@ jobs:
         with:
           node-version: 22
       - name: Run backend and extension security tests
-        run: node --test
-      - name: Check JavaScript syntax
-        run: |
-          node --check app.js
-          node --check workspace.js
-          node --check project-files.js
-          node --check api/chat.js
-          node --check api/extensions.js
-          node --check extensions.js
-          node --check lib/extensions.js
+        run: npm test
+      - name: Lint JavaScript
+        run: npm run lint
+      - name: Verify production build configuration
+        run: npm run build
