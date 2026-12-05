@@ -139,3 +139,9 @@ test("new workspace exports advertise schema v2 and application version", () => 
   assert.match(source, /const VERSION = 2/);
   assert.match(source, /schemaVersion:VERSION,[\s\S]*appVersion:"1\.0\.0"/);
 });
+
+test("workspace export warns that backups are unencrypted and may contain secrets", () => {
+  assert.match(source, /File backup berisi seluruh chat, Projects, dan isi Project Files/);
+  assert.match(source, /tidak dienkripsi/);
+  assert.match(source, /password, API key, token/);
+});
