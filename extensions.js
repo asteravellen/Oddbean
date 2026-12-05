@@ -32,7 +32,7 @@
   function slug(value) { return String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 63); }
   function install(item) {
     const existing = installed.findIndex(entry => entry.manifest.id === item.manifest.id);
-    const record = { ...item, enabled: true, installedAt: Date.now(), updatedAt: Date.now() };
+    const record = { ...item, enabled: item.manifest.type === "mcp" ? false : item.enabled !== false, grantedPermissions: [], installedAt: Date.now(), updatedAt: Date.now() };
     if (existing >= 0) installed[existing] = record; else installed.push(record);
     if (!persist()) { if (existing >= 0) installed.splice(existing, 1); else installed.pop(); return false; }
     render();
@@ -46,7 +46,7 @@
     const title = document.createElement("h3"); title.textContent = item.manifest.name;
     const meta = document.createElement("small"); meta.textContent = item.manifest.developer + " · v" + item.manifest.version + " · " + item.manifest.type.toUpperCase();
     titleWrap.append(title, meta);
-    const status = document.createElement("span"); status.className = "extension-status" + (isInstalled && item.enabled ? " is-enabled" : ""); status.textContent = isInstalled ? (item.enabled ? "Enabled" : "Disabled") : "Directory";
+    const status = document.createElement("span"); status.className = "extension-status" + (isInstalled && item.enabled && item.manifest.type !== "mcp" ? " is-enabled" : ""); status.textContent = isInstalled ? (item.manifest.type === "mcp" ? "Discovered" : (item.enabled ? "Enabled" : "Disabled")) : "Directory";
     head.append(titleWrap, status);
     const desc = document.createElement("p"); desc.textContent = item.manifest.description;
     const tags = document.createElement("div"); tags.className = "extension-tags";
@@ -55,10 +55,10 @@
     const button = (label, className, handler) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = label; b.addEventListener("click", handler); actions.append(b); return b; };
     if (!isInstalled) button("Install", "primary", () => { if (install(item)) notify(item.manifest.name + " berhasil diinstal."); });
     else {
-      button(item.enabled ? "Disable" : "Enable", "secondary", () => { item.enabled = !item.enabled; persist(); render(); notify(item.enabled ? "Extension diaktifkan." : "Extension dinonaktifkan."); });
+      if (item.manifest.type !== "mcp") button(item.enabled ? "Disable" : "Enable", "secondary", () => { item.enabled = !item.enabled; persist(); render(); notify(item.enabled ? "Extension diaktifkan." : "Extension dinonaktifkan."); });
       button("Details", "secondary", () => showDetails(item));
-      if (item.source?.type === "github") button(updateAvailable ? "Update available · Update" : "Check updates", updateAvailable ? "primary" : "secondary", () => checkOneUpdate(item, true));
-      if (item.manifest.type === "mcp") { const note = document.createElement("small"); note.className = "extension-note"; note.textContent = "MCP discovery only · tool execution and OAuth are not enabled"; actions.append(note); }
+      if (item.source?.type === "github") button(item.updateAvailable ? "Update available · Update" : "Check updates", item.updateAvailable ? "primary" : "secondary", () => checkOneUpdate(item, true));
+      if (item.manifest.type === "mcp") { const note = document.createElement("small"); note.className = "extension-note"; note.textContent = "Discovery only · no tools executed, no OAuth token stored"; actions.append(note); }
       button("Uninstall", "danger-quiet", () => { if (!confirm("Uninstall " + item.manifest.name + "?")) return; installed = installed.filter(entry => entry.manifest.id !== item.manifest.id); persist(); render(); notify("Extension dihapus."); });
     }
     article.append(head, desc, tags, actions);
@@ -79,8 +79,9 @@
     const title = document.createElement("h3"); title.textContent = item.manifest.name + " · " + item.manifest.version;
     const desc = document.createElement("p"); desc.textContent = item.manifest.description;
     const permissions = document.createElement("p"); permissions.textContent = "Requested permissions: " + ((item.manifest.permissions || []).join(", ") || "None");
+    const grants = document.createElement("p"); grants.textContent = "Granted permissions: none · this release does not enable extension runtime access.";
     const source = document.createElement("p"); source.textContent = item.source?.url ? "Source: " + item.source.url + " · ref " + item.source.ref : "Source: Custom / local directory";
-    details.append(title, desc, permissions, source);
+    details.append(title, desc, permissions, grants, source);
     (item.skills || []).forEach(skill => { const label = document.createElement("b"); label.textContent = "Skill · " + skill.name; const body = document.createElement("pre"); body.textContent = escapeText(skill.instructions); details.append(label, body); });
     (item.mcpTools || []).forEach(tool => { const label = document.createElement("b"); label.textContent = "MCP tool · " + tool.name; const body = document.createElement("p"); body.textContent = tool.description || "No description"; details.append(label, body); });
     details.hidden = false;
@@ -94,7 +95,7 @@
     if (activeTab === "create") { renderCreate(); return; }
     if (activeTab === "installed") {
       const intro = document.createElement("p"); intro.className = "extension-intro"; intro.textContent = installed.length + " installed · Skills are prompt guidance only; imported code is never executed."; root.append(intro);
-      installed.forEach(item => root.append(card(item, true)));
+      installed.forEach(item => root.append(card(item, true, Boolean(item.updateAvailable))));
       if (!installed.length) { const empty = document.createElement("p"); empty.className = "empty-history"; empty.textContent = "Belum ada extension. Jelajahi directory atau import dari GitHub."; root.append(empty); }
     } else {
       const tools = document.createElement("div"); tools.className = "extension-directory-tools";
@@ -160,6 +161,7 @@
     button.disabled = true; button.textContent = "Inspecting…";
     try {
       const item = await post({ action:"github-import", repositoryUrl:repositoryUrl.trim(), ref:selectedRef.trim() });
+      if (item.manifest.permissions?.length && !confirm("Extension ini meminta permission: " + item.manifest.permissions.join(", ") + ". Permission runtime tidak diberikan oleh versi ini. Tetap import metadata dan skill?")) return;
       if (install(item)) { notify(item.manifest.name + " berhasil diimpor dan diinstal."); activeTab = "installed"; render(); }
     } catch (error) { notify(error.message); }
     finally { button.disabled = false; button.textContent = "Inspect & import"; }
@@ -185,7 +187,7 @@
         if (force && confirm("Update " + item.manifest.name + " dari " + item.manifest.version + " ke " + latest.manifest.version + "?")) {
           latest.enabled = item.enabled; install(latest); notify("Extension berhasil diperbarui.");
         } else { item.updateAvailable = latest.manifest.version; persist(); }
-      } else if (force) notify("Extension sudah versi terbaru.");
+      } else { delete item.updateAvailable; persist(); if (force) notify("Extension sudah versi terbaru."); }
     } catch (error) { if (force) notify("Update check gagal: " + error.message); }
   }
   async function checkUpdates() {
