@@ -85,6 +85,10 @@ Cloud Sync starts off. Choose whether to upload local data or restore a cloud co
 </tr>
 </table>
 
+## 🍃 Workspace backups
+
+Export and restore chats, Projects, and project files with a portable JSON backup. Oddbean supports migration from backup schema v1 to v2; see [Workspace Backup compatibility](docs/WORKSPACE-BACKUP.md) for the format and restore behavior.
+
 ## 🌿 Bring your preferred models
 
 Oddbean currently includes integrations for:
