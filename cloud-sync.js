@@ -114,14 +114,15 @@
   }
   async function uploadLocal(initial = false) {
     requireMatchingUser();
-    const context = await authContext();
-    const payload = collectLocal();
-    const remote = await fetchRemote(context);
-    const revision = Number(remote?.revision || 0);
-    if (initial && remote && !confirm("Cloud workspace sudah berisi data. Upload akan mengganti salinan cloud dengan data lokal perangkat ini. Lanjutkan?")) return;
-    status("Mengunggah workspace dengan aman…");
+    if (saving) return;
     saving = true; render();
     try {
+      const context = await authContext();
+      const payload = collectLocal();
+      const remote = await fetchRemote(context);
+      const revision = Number(remote?.revision || 0);
+      if (initial && remote && !confirm("Cloud workspace sudah berisi data. Upload akan mengganti salinan cloud dengan data lokal perangkat ini. Lanjutkan?")) return;
+      status("Mengunggah workspace dengan aman…");
       const result = await saveRemote(context, payload, revision);
       state.revision = Number(result?.revision || revision + 1);
       state.updatedAt = result?.updated_at || new Date().toISOString();
@@ -135,7 +136,10 @@
         status("Data cloud berubah dari perangkat lain. Pilih Restore atau Upload setelah memeriksa data.", true);
       } else status(error.message, true);
       throw error;
-    } finally { saving = false; render(); }
+    } finally {
+      saving = false; render();
+      if (pendingSave) { pendingSave = false; queueSave(); }
+    }
   }
   function applyPayload(payload) {
     if (!payload || payload.schemaVersion !== 1 || !Array.isArray(payload.chats) ||
@@ -159,16 +163,17 @@
   }
   async function restoreRemote() {
     requireMatchingUser();
-    const context = await authContext();
-    const remote = await fetchRemote(context);
-    if (!remote?.payload) {
-      status("Belum ada salinan workspace di cloud. Upload data lokal terlebih dahulu.");
-      return;
-    }
-    if (!confirm("Restore akan mengganti chat, Projects, dan project files lokal pada perangkat ini dengan salinan cloud. Data lokal yang belum diunggah akan tertimpa. Lanjutkan?")) return;
-    status("Memulihkan workspace dari cloud…");
+    if (saving) return;
     saving = true; render();
     try {
+      const context = await authContext();
+      const remote = await fetchRemote(context);
+      if (!remote?.payload) {
+        status("Belum ada salinan workspace di cloud. Upload data lokal terlebih dahulu.");
+        return;
+      }
+      if (!confirm("Restore akan mengganti chat, Projects, dan project files lokal pada perangkat ini dengan salinan cloud. Data lokal yang belum diunggah akan tertimpa. Lanjutkan?")) return;
+      status("Memulihkan workspace dari cloud…");
       applyPayload(remote.payload);
       state.revision = Number(remote.revision || 0);
       state.updatedAt = remote.updated_at || "";
