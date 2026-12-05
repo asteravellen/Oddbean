@@ -292,6 +292,9 @@ export default async function handler(req, res) {
       if (body.action === "mcp-discover") {
         try {
           const result = await discoverMcp(serverUrl, accessToken);
+          if (accessToken && result.requiresOAuth) {
+            await markMcpReauthRequired(user.id, body.extensionId);
+          }
           await writeExtensionAudit(user.id, "mcp.discovered", body.extensionId || null, { server: result.server.name, host: new URL(result.server.url).hostname, requiresOAuth:result.requiresOAuth });
           return res.status(200).json(result);
         } catch (error) {
