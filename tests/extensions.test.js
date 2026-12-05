@@ -55,7 +55,7 @@ test("rejects manifest skills with a missing or empty skill list", () => {
   assert.throws(() => validateManifest({ ...base, skills: [] }));
 });
 
-import { validateMcpUrl, assertSameOrigin as assertExtensionOrigin, importGitHub, discoverMcp } from "../api/extensions.js";
+import { validateMcpUrl, assertSameOrigin as assertExtensionOrigin, importGitHub, discoverMcp, invokeMcp } from "../api/extensions.js";
 
 test("MCP discovery requires an exact operator allowlist and a safe endpoint path", () => {
   const original = process.env.ODDBEAN_ALLOWED_MCP_HOSTS;
@@ -121,6 +121,35 @@ test("performs MCP initialize and tools/list without forwarding credentials", as
     assert.equal(calls.length, 3);
     assert.equal(calls[2].headers["MCP-Session-Id"], "test-session");
     assert.equal(calls.some(call => Object.keys(call.headers).some(key => key.toLowerCase() === "authorization")), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalAllowlist === undefined) delete process.env.ODDBEAN_ALLOWED_MCP_HOSTS;
+    else process.env.ODDBEAN_ALLOWED_MCP_HOSTS = originalAllowlist;
+  }
+});
+
+test("executes an explicitly selected MCP tool only after server-side discovery", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalAllowlist = process.env.ODDBEAN_ALLOWED_MCP_HOSTS;
+  process.env.ODDBEAN_ALLOWED_MCP_HOSTS = "mcp.example.com";
+  const calls = [];
+  globalThis.fetch = async (input, options = {}) => {
+    const body = JSON.parse(options.body || "{}");
+    calls.push(body);
+    if (body.method === "initialize") return new Response(JSON.stringify({ jsonrpc:"2.0", id:1, result:{ protocolVersion:"2025-11-25", serverInfo:{ name:"Test MCP", version:"1.0.0" } } }), { status:200, headers:{"content-type":"application/json","Mcp-Session-Id":"call-session"} });
+    if (body.method === "notifications/initialized") return new Response(null, { status:202 });
+    if (body.method === "tools/list") return new Response(JSON.stringify({ jsonrpc:"2.0", id:2, result:{ tools:[{ name:"lookup", inputSchema:{ type:"object" } }] } }), { status:200, headers:{"content-type":"application/json"} });
+    if (body.method === "tools/call") return new Response(JSON.stringify({ jsonrpc:"2.0", id:3, result:{ content:[{ type:"text", text:"Found it" }] } }), { status:200, headers:{"content-type":"application/json"} });
+    return new Response("Bad request", { status:400 });
+  };
+  try {
+    const result = await invokeMcp("https://mcp.example.com/mcp", "lookup", { query:"hello" });
+    assert.equal(result.isError, false);
+    assert.equal(result.content[0].text, "Found it");
+    assert.deepEqual(calls.map(call => call.method), ["initialize","notifications/initialized","tools/list","tools/call"]);
+    assert.equal(calls[3].params.name, "lookup");
+    await assert.rejects(invokeMcp("https://mcp.example.com/mcp", "not-listed", {}), /Tool tidak ditemukan/);
+    await assert.rejects(invokeMcp("https://mcp.example.com/mcp", "lookup", []), /object JSON/);
   } finally {
     globalThis.fetch = originalFetch;
     if (originalAllowlist === undefined) delete process.env.ODDBEAN_ALLOWED_MCP_HOSTS;
