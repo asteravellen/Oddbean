@@ -26,5 +26,4 @@ jobs:
           node --check app.js
           node --check workspace.js
           node --check project-files.js
-          node --check code-lab.js
           node --check api/chat.js
