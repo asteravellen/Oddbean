@@ -45,6 +45,10 @@ export default async function handler(req, res) {
       await writeExtensionAudit(user.id, "extension.saved", id, { enabled: row.enabled, granted_permissions: granted });
       return res.status(200).json({ extension: result?.[0] || row });
     }
+    if (action === "connections") {
+      const rows = await supabaseTable("mcp_connections", "select=id,extension_id,server_url,server_name,status,granted_scopes,updated_at&user_id=eq." + encodeURIComponent(user.id) + "&order=updated_at.desc");
+      return res.status(200).json({ connections: rows || [] });
+    }
     if (action === "remove") {
       if (!validId(body.extensionId)) return res.status(400).json({ error: "Extension ID tidak valid." });
       await supabaseTable("extension_installs", "user_id=eq." + encodeURIComponent(user.id) + "&extension_id=eq." + encodeURIComponent(body.extensionId), { method: "DELETE" });
