@@ -49,6 +49,12 @@ export default async function handler(req, res) {
       const rows = await supabaseTable("mcp_connections", "select=id,extension_id,server_url,server_name,status,granted_scopes,updated_at&user_id=eq." + encodeURIComponent(user.id) + "&order=updated_at.desc");
       return res.status(200).json({ connections: rows || [] });
     }
+    if (action === "disconnect") {
+      if (!validId(body.extensionId)) return res.status(400).json({ error:"Extension ID tidak valid." });
+      await supabaseTable("mcp_connections", "user_id=eq." + encodeURIComponent(user.id) + "&extension_id=eq." + encodeURIComponent(body.extensionId), { method:"PATCH", body:{ status:"revoked", encrypted_tokens:null, token_expires_at:null, granted_scopes:[] } });
+      await writeExtensionAudit(user.id, "mcp.oauth_disconnected", body.extensionId);
+      return res.status(200).json({ success:true });
+    }
     if (action === "remove") {
       if (!validId(body.extensionId)) return res.status(400).json({ error: "Extension ID tidak valid." });
       await supabaseTable("extension_installs", "user_id=eq." + encodeURIComponent(user.id) + "&extension_id=eq." + encodeURIComponent(body.extensionId), { method: "DELETE" });
