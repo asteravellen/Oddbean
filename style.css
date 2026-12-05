@@ -621,3 +621,11 @@ body{background:#f7f7f1;color:#263027}
  .extension-directory-tools select{width:100%}
  .extension-actions button{flex:1}
 }
+
+
+/* Extension permission consent */
+.extension-permission-manager{margin:12px 0;padding:12px;border:1px solid #dfe8d7;border-radius:10px;background:#f8faf5}
+.extension-permission-manager>p{margin:6px 0 10px;font-size:11px;line-height:1.5;color:#77836f}
+.extension-permission-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #e8eee2;color:#52634a;font-size:12px}
+.extension-permission-row input{accent-color:#7da83d;width:16px;height:16px}
+.extension-permission-manager button{margin-top:9px}
