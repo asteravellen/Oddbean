@@ -70,6 +70,14 @@ Inspect, validate, approve, and undo proposed file changes.
 
 </td>
 </tr>
+<tr>
+<td colspan="2" valign="top">
+
+### Oddbean Extensions
+Import GitHub skills, create custom prompt skills, and inspect allowlisted MCP servers.
+
+</td>
+</tr>
 </table>
 
 ## Supported providers
