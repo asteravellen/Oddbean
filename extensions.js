@@ -1,0 +1,214 @@
+(() => {
+  "use strict";
+  const STORE = "oddbean_extensions_v1";
+  const $ = selector => document.querySelector(selector);
+  const root = $("#extensionsContent");
+  if (!root) return;
+  const safeRead = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORE) || "[]");
+      return Array.isArray(value) ? value.filter(item => item && item.manifest && typeof item.manifest.id === "string") : [];
+    } catch { return []; }
+  };
+  let installed = safeRead();
+  let activeTab = "directory";
+  let selectedCategory = "All";
+  let searchText = "";
+  let updateNotice = "";
+  const directory = [
+    { manifest: { id:"clear-writing",name:"Clear Writing",version:"1.0.0",description:"A calm writing companion for clearer drafts and thoughtful edits.",type:"skill",developer:"Oddbean Garden",category:"Writing",permissions:[],skills:[],commands:[{id:"polish-draft",description:"Polish a draft",prompt:"Help me improve the clarity, structure, and tone of this draft while preserving my meaning:"}] }, skills:[{name:"clear-writing",description:"Writing guidance",instructions:"Help the user write clearly and naturally. Preserve their intent and voice. Prefer concise sentences, concrete wording, and useful structure. Ask before changing important meaning."}] },
+    { manifest: { id:"research-map",name:"Research Map",version:"1.0.0",description:"Turn a broad topic into a structured research plan and source checklist.",type:"skill",developer:"Oddbean Garden",category:"Research",permissions:[],skills:[],commands:[{id:"research-plan",description:"Build a research plan",prompt:"Create a balanced research plan for this topic. Separate known facts, open questions, and sources to verify:"}] }, skills:[{name:"research-map",description:"Research planning",instructions:"Help organize research into clear questions, evidence needs, source quality checks, and a concise synthesis. Do not invent sources or claim that unverified information is confirmed."}] },
+    { manifest: { id:"code-review-notes",name:"Code Review Notes",version:"1.0.0",description:"A review checklist for maintainability, edge cases, and regressions.",type:"skill",developer:"Oddbean Garden",category:"Development",permissions:[],skills:[],commands:[{id:"review-checklist",description:"Review code changes",prompt:"Review these code changes for correctness, maintainability, accessibility, security, and likely regressions. Prioritize concrete findings:"}] }, skills:[{name:"code-review-notes",description:"Code review guidance",instructions:"Review code systematically. Prioritize correctness, security boundaries, accessibility, error handling, and regressions. Distinguish confirmed defects from hypotheses. Never claim tests ran unless they did."}] }
+  ];
+  function persist() {
+    try { localStorage.setItem(STORE, JSON.stringify(installed)); return true; }
+    catch { notify("Penyimpanan browser penuh. Hapus extension yang tidak dipakai lalu coba lagi."); return false; }
+  }
+  function notify(message) {
+    const toast = $("#toast");
+    if (toast) { toast.textContent = message; toast.classList.add("show"); clearTimeout(notify.timer); notify.timer = setTimeout(() => toast.classList.remove("show"), 2800); }
+  }
+  function escapeText(value) { return String(value || "").slice(0, 12000); }
+  function slug(value) { return String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 63); }
+  function install(item) {
+    const existing = installed.findIndex(entry => entry.manifest.id === item.manifest.id);
+    const record = { ...item, enabled: true, installedAt: Date.now(), updatedAt: Date.now() };
+    if (existing >= 0) installed[existing] = record; else installed.push(record);
+    if (!persist()) { if (existing >= 0) installed.splice(existing, 1); else installed.pop(); return false; }
+    render();
+    return true;
+  }
+  function card(item, isInstalled, updateAvailable = false) {
+    const article = document.createElement("article");
+    article.className = "extension-card";
+    const head = document.createElement("div"); head.className = "extension-card-head";
+    const titleWrap = document.createElement("div");
+    const title = document.createElement("h3"); title.textContent = item.manifest.name;
+    const meta = document.createElement("small"); meta.textContent = item.manifest.developer + " · v" + item.manifest.version + " · " + item.manifest.type.toUpperCase();
+    titleWrap.append(title, meta);
+    const status = document.createElement("span"); status.className = "extension-status" + (isInstalled && item.enabled ? " is-enabled" : ""); status.textContent = isInstalled ? (item.enabled ? "Enabled" : "Disabled") : "Directory";
+    head.append(titleWrap, status);
+    const desc = document.createElement("p"); desc.textContent = item.manifest.description;
+    const tags = document.createElement("div"); tags.className = "extension-tags";
+    [item.manifest.category, ...(item.manifest.permissions || []).map(value => "Permission: " + value)].forEach(label => { const tag = document.createElement("span"); tag.textContent = label; tags.append(tag); });
+    const actions = document.createElement("div"); actions.className = "extension-actions";
+    const button = (label, className, handler) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = label; b.addEventListener("click", handler); actions.append(b); return b; };
+    if (!isInstalled) button("Install", "primary", () => { if (install(item)) notify(item.manifest.name + " berhasil diinstal."); });
+    else {
+      button(item.enabled ? "Disable" : "Enable", "secondary", () => { item.enabled = !item.enabled; persist(); render(); notify(item.enabled ? "Extension diaktifkan." : "Extension dinonaktifkan."); });
+      button("Details", "secondary", () => showDetails(item));
+      if (item.source?.type === "github") button(updateAvailable ? "Update available · Update" : "Check updates", updateAvailable ? "primary" : "secondary", () => checkOneUpdate(item, true));
+      if (item.manifest.type === "mcp") { const note = document.createElement("small"); note.className = "extension-note"; note.textContent = "MCP discovery only · tool execution and OAuth are not enabled"; actions.append(note); }
+      button("Uninstall", "danger-quiet", () => { if (!confirm("Uninstall " + item.manifest.name + "?")) return; installed = installed.filter(entry => entry.manifest.id !== item.manifest.id); persist(); render(); notify("Extension dihapus."); });
+    }
+    article.append(head, desc, tags, actions);
+    if (item.manifest.commands?.length) {
+      const commands = document.createElement("div"); commands.className = "extension-commands";
+      item.manifest.commands.forEach(command => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = "＋ " + command.description;
+        b.addEventListener("click", () => { const prompt = $("#prompt"); if (!prompt) return; prompt.value = command.prompt; prompt.dispatchEvent(new Event("input", { bubbles: true })); prompt.focus(); close(); });
+        commands.append(b);
+      });
+      article.append(commands);
+    }
+    return article;
+  }
+  function showDetails(item) {
+    const details = $("#extensionDetails");
+    details.replaceChildren();
+    const title = document.createElement("h3"); title.textContent = item.manifest.name + " · " + item.manifest.version;
+    const desc = document.createElement("p"); desc.textContent = item.manifest.description;
+    const permissions = document.createElement("p"); permissions.textContent = "Requested permissions: " + ((item.manifest.permissions || []).join(", ") || "None");
+    const source = document.createElement("p"); source.textContent = item.source?.url ? "Source: " + item.source.url + " · ref " + item.source.ref : "Source: Custom / local directory";
+    details.append(title, desc, permissions, source);
+    (item.skills || []).forEach(skill => { const label = document.createElement("b"); label.textContent = "Skill · " + skill.name; const body = document.createElement("pre"); body.textContent = escapeText(skill.instructions); details.append(label, body); });
+    (item.mcpTools || []).forEach(tool => { const label = document.createElement("b"); label.textContent = "MCP tool · " + tool.name; const body = document.createElement("p"); body.textContent = tool.description || "No description"; details.append(label, body); });
+    details.hidden = false;
+    details.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  function render() {
+    root.replaceChildren();
+    const tabs = document.createElement("div"); tabs.className = "extension-tabs";
+    [["directory","Discover"],["installed","Installed"],["create","Create"]].forEach(([id,label]) => { const b = document.createElement("button"); b.type = "button"; b.className = activeTab === id ? "active" : ""; b.textContent = label; b.addEventListener("click", () => { activeTab = id; render(); }); tabs.append(b); });
+    root.append(tabs);
+    if (activeTab === "create") { renderCreate(); return; }
+    if (activeTab === "installed") {
+      const intro = document.createElement("p"); intro.className = "extension-intro"; intro.textContent = installed.length + " installed · Skills are prompt guidance only; imported code is never executed."; root.append(intro);
+      installed.forEach(item => root.append(card(item, true)));
+      if (!installed.length) { const empty = document.createElement("p"); empty.className = "empty-history"; empty.textContent = "Belum ada extension. Jelajahi directory atau import dari GitHub."; root.append(empty); }
+    } else {
+      const tools = document.createElement("div"); tools.className = "extension-directory-tools";
+      const search = document.createElement("input"); search.type = "search"; search.placeholder = "Search extensions"; search.value = searchText; search.addEventListener("input", () => { searchText = search.value; renderDirectoryList(); });
+      const category = document.createElement("select"); ["All","Writing","Research","Development"].forEach(value => { const option = document.createElement("option"); option.value = value; option.textContent = value; category.append(option); }); category.value = selectedCategory; category.addEventListener("change", () => { selectedCategory = category.value; renderDirectoryList(); });
+      tools.append(search, category); root.append(tools);
+      const list = document.createElement("div"); list.id = "extensionDirectoryList"; list.className = "extension-list"; root.append(list);
+      renderDirectoryList();
+      const importBox = document.createElement("section"); importBox.className = "extension-import";
+      const heading = document.createElement("h3"); heading.textContent = "Import from GitHub";
+      const url = document.createElement("input"); url.id = "extensionGithubUrl"; url.type = "url"; url.placeholder = "https://github.com/owner/repository";
+      const ref = document.createElement("input"); ref.id = "extensionGithubRef"; ref.placeholder = "Branch or release tag (default: main)";
+      const importButton = document.createElement("button"); importButton.className = "primary"; importButton.textContent = "Inspect & import";
+      importButton.addEventListener("click", () => importGithub(url.value, ref.value, importButton));
+      const help = document.createElement("p"); help.textContent = "Oddbean reads .oddbean/extension.json and the SKILL.md files it references. Repository code is never executed.";
+      importBox.append(heading, url, ref, importButton, help); root.append(importBox);
+      const mcpBox = document.createElement("section"); mcpBox.className = "extension-import";
+      const mcpHeading = document.createElement("h3"); mcpHeading.textContent = "Connect an MCP server";
+      const mcpUrl = document.createElement("input"); mcpUrl.id = "extensionMcpUrl"; mcpUrl.type = "url"; mcpUrl.placeholder = "https://mcp.example.com/mcp";
+      const mcpButton = document.createElement("button"); mcpButton.className = "secondary"; mcpButton.textContent = "Discover tools";
+      mcpButton.addEventListener("click", () => discoverMcp(mcpUrl.value, mcpButton));
+      const mcpHelp = document.createElement("p"); mcpHelp.textContent = "Only HTTPS hosts explicitly allowed by the instance operator can be inspected. OAuth servers are not yet supported.";
+      mcpBox.append(mcpHeading, mcpUrl, mcpButton, mcpHelp); root.append(mcpBox);
+    }
+  }
+  function renderDirectoryList() {
+    const list = $("#extensionDirectoryList"); if (!list) return;
+    list.replaceChildren();
+    const matches = directory.filter(item => (selectedCategory === "All" || item.manifest.category === selectedCategory) && (item.manifest.name + " " + item.manifest.description + " " + item.manifest.category).toLowerCase().includes(searchText.toLowerCase()));
+    matches.forEach(item => list.append(card(item, installed.some(entry => entry.manifest.id === item.manifest.id))));
+    if (!matches.length) { const empty = document.createElement("p"); empty.className = "empty-history"; empty.textContent = "Tidak ada extension yang cocok."; list.append(empty); }
+  }
+  function renderCreate() {
+    const box = document.createElement("section"); box.className = "extension-import";
+    const heading = document.createElement("h3"); heading.textContent = "Create a custom skill";
+    const name = document.createElement("input"); name.placeholder = "Extension name";
+    const description = document.createElement("input"); description.placeholder = "What does it help with?";
+    const instructions = document.createElement("textarea"); instructions.rows = 7; instructions.placeholder = "Write the instructions Oddbean should use when this skill is enabled.";
+    const commandName = document.createElement("input"); commandName.placeholder = "Optional command name (e.g. outline)";
+    const commandPrompt = document.createElement("textarea"); commandPrompt.rows = 3; commandPrompt.placeholder = "Optional command prompt template";
+    const save = document.createElement("button"); save.className = "primary"; save.textContent = "Create & install";
+    save.addEventListener("click", () => {
+      const title = name.value.trim(), summary = description.value.trim(), body = instructions.value.trim();
+      const id = slug(title);
+      if (!id || !summary || !body || body.length > 12000) { notify("Isi nama, deskripsi, dan instruksi (maks. 12.000 karakter)."); return; }
+      const commandId = slug(commandName.value);
+      const commands = commandName.value.trim() && commandPrompt.value.trim() ? [{ id: commandId, description: commandName.value.trim().slice(0, 100), prompt: commandPrompt.value.trim().slice(0, 4000) }] : [];
+      if (commandName.value.trim() && (!commandId || !commandPrompt.value.trim())) { notify("Lengkapi nama dan template command."); return; }
+      const item = { manifest: { schemaVersion:1,id,name:title.slice(0,80),version:"1.0.0",description:summary.slice(0,500),type:"skill",developer:"You",category:"Custom",permissions:[],skills:[],commands }, skills:[{ name:id,description:summary,instructions:body }], source:{type:"custom"} };
+      if (install(item)) { notify("Custom skill berhasil dibuat."); activeTab = "installed"; render(); }
+    });
+    box.append(heading, name, description, instructions, commandName, commandPrompt, save);
+    root.append(box);
+  }
+  async function post(payload) {
+    const response = await fetch("/api/extensions", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(payload) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Extension request gagal.");
+    return data;
+  }
+  async function importGithub(repositoryUrl, selectedRef, button) {
+    if (!repositoryUrl.trim()) { notify("Masukkan URL repository GitHub."); return; }
+    button.disabled = true; button.textContent = "Inspecting…";
+    try {
+      const item = await post({ action:"github-import", repositoryUrl:repositoryUrl.trim(), ref:selectedRef.trim() });
+      if (install(item)) { notify(item.manifest.name + " berhasil diimpor dan diinstal."); activeTab = "installed"; render(); }
+    } catch (error) { notify(error.message); }
+    finally { button.disabled = false; button.textContent = "Inspect & import"; }
+  }
+  async function discoverMcp(url, button) {
+    if (!url.trim()) { notify("Masukkan URL MCP server."); return; }
+    button.disabled = true; button.textContent = "Connecting…";
+    try {
+      const result = await post({ action:"mcp-discover", url:url.trim() });
+      const id = slug(result.server.name) || "mcp-server";
+      const existing = installed.find(item => item.manifest.id === id);
+      if (existing && !confirm("MCP server sudah ada. Perbarui metadata tools?")) return;
+      const item = { manifest:{ schemaVersion:1,id,name:result.server.name,version:result.server.version || "0.0.0",description:"MCP server · " + result.server.url,type:"mcp",developer:"Remote MCP server",category:"Integrations",permissions:["mcp-tools"],skills:[],commands:[] },skills:[],mcpTools:result.tools,source:{type:"mcp",url:result.server.url,protocolVersion:result.server.protocolVersion} };
+      if (install(item)) { notify(result.tools.length + " MCP tools ditemukan. Tool execution belum diaktifkan."); activeTab = "installed"; render(); }
+    } catch (error) { notify(error.message); }
+    finally { button.disabled = false; button.textContent = "Discover tools"; }
+  }
+  async function checkOneUpdate(item, force = false) {
+    if (!item.source?.url || item.source.type !== "github") return;
+    try {
+      const latest = await post({ action:"github-import", repositoryUrl:item.source.url, ref:item.source.ref || "main" });
+      if (latest.manifest.version !== item.manifest.version) {
+        if (force && confirm("Update " + item.manifest.name + " dari " + item.manifest.version + " ke " + latest.manifest.version + "?")) {
+          latest.enabled = item.enabled; install(latest); notify("Extension berhasil diperbarui.");
+        } else { item.updateAvailable = latest.manifest.version; persist(); }
+      } else if (force) notify("Extension sudah versi terbaru.");
+    } catch (error) { if (force) notify("Update check gagal: " + error.message); }
+  }
+  async function checkUpdates() {
+    const remote = installed.filter(item => item.source?.type === "github");
+    for (const item of remote.slice(0, 5)) await checkOneUpdate(item, false);
+  }
+  function close() {
+    $("#overlay")?.classList.remove("show");
+    $("#extensionManager")?.classList.remove("show");
+  }
+  function open() {
+    activeTab = "directory"; render();
+    $("#overlay")?.classList.add("show");
+    $("#extensionManager")?.classList.add("show");
+    checkUpdates();
+  }
+  function getInstructions() {
+    return installed.filter(item => item.enabled && item.manifest.type === "skill")
+      .flatMap(item => (item.skills || []).map(skill => "Extension skill: " + skill.name + "\\n" + skill.instructions))
+      .join("\\n\\n").slice(0, 12000);
+  }
+  $("#extensionsBtn")?.addEventListener("click", open);
+  $("#extensionClose")?.addEventListener("click", close);
+  window.OddbeanExtensions = { getInstructions, open, getInstalled:() => installed.map(item => ({ ...item })) };
+  persist();
+})();
