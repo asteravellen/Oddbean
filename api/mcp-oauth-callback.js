@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { decryptSecret, encryptSecret, supabaseTable, validateOAuthEndpoint, writeExtensionAudit } from "../lib/supabase.js";
+import { readBoundedResponseText } from "../lib/http.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control","no-store");
@@ -26,8 +27,7 @@ export default async function handler(req, res) {
       method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},
       body:form,redirect:"error",signal:AbortSignal.timeout(10000)
     });
-    const tokenText = await tokenResponse.text();
-    if (Buffer.byteLength(tokenText)>64*1024) return fail("token_response_too_large");
+    const tokenText = await readBoundedResponseText(tokenResponse, 64 * 1024, "Token response too large.");
     const tokens = JSON.parse(tokenText || "{}");
     if (!tokenResponse.ok || typeof tokens.access_token!=="string" || (tokens.token_type && String(tokens.token_type).toLowerCase() !== "bearer")) return fail("token_exchange_failed");
     const expiresAt = Date.now() + Math.max(0,Number(tokens.expires_in || 3600))*1000;
@@ -41,8 +41,9 @@ export default async function handler(req, res) {
       client_id:tx.client_id,
       resource_url:tx.resource_url
     };
-    await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(tx.connection_id),{
+    const saved = await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(tx.connection_id)+"&user_id=eq."+encodeURIComponent(tx.user_id),{
       method:"PATCH",
+      returning:true,
       body:{status:"connected",encrypted_tokens:encryptSecret(stored),token_expires_at:new Date(expiresAt).toISOString(),granted_scopes:stored.scope.split(/\s+/).filter(Boolean)}
     });
     await writeExtensionAudit(tx.user_id,"mcp.oauth_connected",null,{ connection_id:tx.connection_id });
