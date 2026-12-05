@@ -41,7 +41,7 @@ function validateStoredExtension(item) {
   boundedString(m.description, 500, "Deskripsi extension", true);
   boundedString(m.developer ?? "Unknown developer", 80, "Developer");
   boundedString(m.category ?? "Other", 32, "Kategori");
-  if (!/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/.test(m.version)) {
+  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/.test(m.version)) {
     throw new Error("Versi extension harus mengikuti format semver.");
   }
   if (!Array.isArray(m.permissions) || m.permissions.length > 8 ||
@@ -50,7 +50,7 @@ function validateStoredExtension(item) {
   }
   if (!Array.isArray(m.skills) || m.skills.length > 10 ||
       m.skills.some(path => typeof path !== "string" || path.length > 180 || path.startsWith("/") ||
-        path.includes("..") || path.includes("\\\\") || !/^[A-Za-z0-9._/-]+$/.test(path))) {
+        path.includes("..") || path.includes("\\") || !/^[A-Za-z0-9._/-]+$/.test(path))) {
     throw new Error("Daftar skill extension tidak valid.");
   }
   if (!Array.isArray(m.commands) || m.commands.length > 12 ||
