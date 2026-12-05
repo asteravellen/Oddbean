@@ -35,7 +35,7 @@ test("workspace backup validator accepts a complete valid backup", () => {
 test("workspace backup validator rejects unsupported or incomplete formats", () => {
   const validate = validator();
   for (const payload of [null, {}, { ...backup(), format: "other" },
-    { ...backup(), schemaVersion: 2 },
+    { ...backup(), schemaVersion: 3 },
     { ...backup(), data: { ...backup().data, chats: undefined } }]) {
     assert.throws(() => validate(payload));
   }
