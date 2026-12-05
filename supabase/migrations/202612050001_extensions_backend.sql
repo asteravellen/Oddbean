@@ -8,6 +8,7 @@ create table if not exists public.extension_installs (
   extension_id text not null check (extension_id ~ '^[a-z0-9][a-z0-9._-]{1,79}$'),
   manifest jsonb not null,
   source jsonb not null default '{}'::jsonb,
+  mcp_tools jsonb not null default '[]'::jsonb,
   enabled boolean not null default false,
   granted_permissions text[] not null default '{}',
   created_at timestamptz not null default now(),
