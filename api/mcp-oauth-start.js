@@ -96,6 +96,7 @@ export default async function handler(req, res) {
     });
     const connection = connectionRows?.[0];
     if (!connection?.id) throw new Error("Koneksi MCP tidak dapat disimpan.");
+    await supabaseTable("extension_oauth_transactions", "user_id=eq."+encodeURIComponent(user.id)+"&connection_id=eq."+encodeURIComponent(connection.id), { method:"DELETE" });
     const state = randomBytes(32).toString("base64url");
     const verifier = randomBytes(32).toString("base64url");
     const challenge = createHash("sha256").update(verifier).digest("base64url");
