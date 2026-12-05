@@ -27,9 +27,9 @@ test("workspace cloud sync revision guard rejects stale writes and stale first i
 test("client cloud sync stays opt-in and requires an explicit initial choice", () => {
   const source = read("cloud-sync.js");
   assert.match(source, /enabled:false/);
-  assert.match(source, /Upload local data/);
-  assert.match(source, /Restore from cloud/);
   const html = read("index.html");
+  assert.match(html, /Upload local data/i);
+  assert.match(html, /Restore from cloud/i);
   assert.match(html, /Nothing is uploaded until you enable it/i);
   assert.match(source, /MAX_BYTES = 3\.5 \* 1024 \* 1024/);
   assert.match(source, /oddbean:local-data-changed/);
