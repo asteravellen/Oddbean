@@ -144,8 +144,9 @@
     if (busy) return;
     try {
       const payload = collect();
+      if (!window.confirm("File backup berisi seluruh chat, Projects, dan isi Project Files. File JSON tidak dienkripsi dan siapa pun yang mendapatkannya dapat membacanya. Periksa dulu apakah ada password, API key, token, data pribadi, atau rahasia lain yang pernah kamu tulis di chat/file. Lanjutkan export?")) return;
       download(payload);
-      setStatus("Backup lengkap berhasil dibuat. Simpan file JSON ini di tempat aman.");
+      setStatus("Backup lengkap berhasil dibuat. File tidak dienkripsi; simpan di tempat aman dan jangan bagikan sembarangan.");
     } catch (error) { setStatus(error.message, true); }
   });
   $("#workspaceBackupImportBtn")?.addEventListener("click", () => $("#workspaceBackupImport")?.click());
