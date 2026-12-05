@@ -92,7 +92,7 @@ async function importGitHub(repositoryUrl, selectedRef = "") {
   };
 }
 
-function validateMcpUrl(value) {
+export function validateMcpUrl(value) {
   let url;
   try { url = new URL(String(value || "")); } catch { throw new Error("MCP server URL tidak valid."); }
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
@@ -125,7 +125,7 @@ async function mcpPost(url, body, sessionId = "", accessToken = "") {
   if (sessionId) headers["MCP-Session-Id"] = sessionId;
   if (accessToken) headers.Authorization = "Bearer " + accessToken;
   const response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(10000) });
-  if (response.status === 401 || response.status === 403) { const error = new Error("Server ini memerlukan OAuth/login. Koneksi berautentikasi belum diaktifkan pada build ini."); error.status = 424; throw error; }
+  if (response.status === 401 || response.status === 403) { const error = new Error("MCP OAuth token ditolak. Hubungkan ulang akun MCP."); error.status = 424; throw error; }
   if (response.status === 202) return { result: null, sessionId: response.headers.get("MCP-Session-Id") || sessionId };
   if (!response.ok) throw new Error("MCP server menolak request (" + response.status + ").");
   return { result: await readMcpResult(response), sessionId: response.headers.get("MCP-Session-Id") || sessionId };
@@ -224,6 +224,12 @@ export default async function handler(req, res) {
     if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl, body.ref));
     if (body.action === "mcp-discover" || body.action === "mcp-call") {
       const user = await requireSupabaseUser(req);
+      const installs = await supabaseTable("extension_installs","select=manifest,enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(body.extensionId || ""));
+      const install = installs?.[0];
+      if (!install || install.manifest?.type !== "mcp") return res.status(404).json({ error:"Extension MCP tidak ditemukan pada akun ini." });
+      if (body.action === "mcp-call" && (install.enabled !== true || !(install.granted_permissions || []).includes("mcp-tools"))) {
+        return res.status(403).json({ error:"Extension harus aktif dan izin mcp-tools harus disetujui sebelum menjalankan tool." });
+      }
       const accessToken = await getMcpAccessToken(user.id, body.extensionId);
       if (body.action === "mcp-discover") {
         const result = await discoverMcp(body.url, accessToken);
