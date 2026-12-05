@@ -9,7 +9,8 @@ A quick index for operators, contributors, and people evaluating the project.
 | Document | Use it when |
 |---|---|
 | [Self-hosting guide](SELF-HOSTING.md) | You want to deploy and operate your own Oddbean instance. |
-| [Supabase setup](EXTENSIONS_SUPABASE.md) | You are configuring Auth, account-backed Extensions, database migrations, or server-side secrets. |
+| [Supabase setup](EXTENSIONS_SUPABASE.md) | You are configuring Auth, account-backed Extensions, Cloud Sync, database migrations, or server-side secrets. |
+| [Cloud Sync guide](CLOUD-SYNC.md) | You want to understand opt-in workspace backup, restore, conflict handling, and privacy boundaries. |
 | [Security guide](SECURITY.md) | You need to understand request flow, safeguards, and deployment hardening. |
 | [Privacy policy template](PRIVACY-POLICY.md) | You are preparing a privacy notice for your own deployment. |
 | [License & asset audit](LICENSE-AUDIT.md) | You are reviewing dependencies, fonts, branding, and reuse permissions. |
