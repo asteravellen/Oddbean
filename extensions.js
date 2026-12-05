@@ -268,13 +268,13 @@
       });
       details.append(status, connect, refresh);
       if (connection?.status === "connected" || connection?.status === "reauth_required") {
-        const disconnect = document.createElement("button"); disconnect.type = "button"; disconnect.className = "danger-quiet"; disconnect.textContent = "Disconnect OAuth";
+        const disconnect = document.createElement("button"); disconnect.type = "button"; disconnect.className = "danger-quiet"; disconnect.textContent = "Remove saved token";
         disconnect.addEventListener("click", async () => {
-          if (!confirm("Cabut koneksi OAuth untuk " + item.manifest.name + "?")) return;
+          if (!confirm("Remove the saved OAuth token from Oddbean for " + item.manifest.name + "? The provider may keep it active until it expires or is revoked there.")) return;
           const token = await window.OddbeanAuth.getAccessToken();
           const response = await fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"disconnect", extensionId:item.manifest.id }) });
           if (!response.ok) { notify("Gagal mencabut koneksi OAuth."); return; }
-          mcpConnections = mcpConnections.map(entry => entry.extension_id === item.manifest.id ? { ...entry, status:"revoked" } : entry);
+          mcpConnections = mcpConnections.map(entry => entry.extension_id === item.manifest.id ? { ...entry, status:"disconnected" } : entry);
           showDetails(item); notify("Koneksi OAuth dicabut.");
         });
         details.append(disconnect);
