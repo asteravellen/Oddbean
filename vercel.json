@@ -2,6 +2,10 @@
   "version": 2,
   "builds": [
     {
+      "src": "api/extensions.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "api/chat.js",
       "use": "@vercel/node"
     },
@@ -11,6 +15,17 @@
     }
   ],
   "routes": [
+    {
+      "src": "/api/extensions",
+      "dest": "/api/extensions.js",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+      }
+    },
     {
       "src": "/api/chat",
       "dest": "/api/chat.js",
