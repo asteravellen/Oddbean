@@ -7,7 +7,7 @@
 <br />
 
 <p><strong>An AI workspace with room to think.</strong></p>
-<p>Chat with different models, compare their answers, organize project context, and test front-end ideas — without scattering your work across a dozen tabs.</p>
+<p>Chat with different models, compare their answers, and keep project context together — without scattering your work across a dozen tabs.</p>
 
 <br />
 
@@ -62,9 +62,6 @@ Keep project instructions, conversations, and browser-local files together.
 
 </td>
 <td width="50%" valign="top">
-
-### Prompt Library
-Save reusable prompts so they're easy to find again.
 
 </td>
 </tr>
@@ -143,7 +140,6 @@ Oddbean is still being developed. Here's what the current implementation does an
 | API keys | Held in page memory and passed through your backend |
 | Attachments | Support depends on provider/model; image and PDF binaries are not restored after reload |
 | AI Patch Review | Proposed changes require review, validation, and explicit approval |
-| Usage dashboard | Estimates usage; it is not an official provider billing record |
 
 Treat generated code as a draft and review important changes before using them.
 
