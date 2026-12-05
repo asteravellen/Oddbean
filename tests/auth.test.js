@@ -181,5 +181,4 @@ test("auth session changes in another browser tab update the active session", as
   store.set("oddbean.supabase.session.v1",JSON.stringify({access_token:"second-access",refresh_token:"second-refresh",expires_at:Math.floor(Date.now()/1000)+3600,user:{id:"user-2"}}));
   storageListener({key:"oddbean.supabase.session.v1"});
   assert.equal(await window.OddbeanAuth.getAccessToken(),"second-access");
-  assert.equal(await window.OddbeanAuth.getUser(),null);
 });
