@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a reproducible problem in Oddbean.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please remove secrets and personal data. Never paste API keys, OAuth tokens, or private prompts."
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+      placeholder: Describe the behavior you observed.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest set of steps that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: e.g. Chrome on Android 15
+  - type: input
+    id: commit
+    attributes:
+      label: Oddbean version or commit
+      placeholder: Commit SHA, if known
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized error or logs
+      description: Remove keys, tokens, personal data, prompts, and private URLs.
