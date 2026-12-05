@@ -41,7 +41,7 @@ export default async function handler(req, res) {
       client_id:tx.client_id,
       resource_url:tx.resource_url
     };
-    const saved = await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(tx.connection_id)+"&user_id=eq."+encodeURIComponent(tx.user_id),{
+    const saved = await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(tx.connection_id)+"&user_id=eq."+encodeURIComponent(tx.user_id)+"&status=eq.pending",{
       method:"PATCH",
       returning:true,
       body:{status:"connected",encrypted_tokens:encryptSecret(stored),token_expires_at:new Date(expiresAt).toISOString(),granted_scopes:stored.scope.split(/\s+/).filter(Boolean)}
