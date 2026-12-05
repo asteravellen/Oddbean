@@ -312,7 +312,7 @@
       const mcpUrl = document.createElement("input"); mcpUrl.id = "extensionMcpUrl"; mcpUrl.type = "url"; mcpUrl.placeholder = "https://mcp.example.com/mcp";
       const mcpButton = document.createElement("button"); mcpButton.className = "secondary"; mcpButton.textContent = "Discover tools";
       mcpButton.addEventListener("click", () => discoverMcp(mcpUrl.value, mcpButton));
-      const mcpHelp = document.createElement("p"); mcpHelp.textContent = "Only HTTPS hosts explicitly allowed by the instance operator can be inspected. OAuth servers are not yet supported.";
+      const mcpHelp = document.createElement("p"); mcpHelp.textContent = "MCP and OAuth hosts must be explicitly approved by the instance operator. Account access is connected separately from install permissions.";
       mcpBox.append(mcpHeading, mcpUrl, mcpButton, mcpHelp); root.append(mcpBox);
     }
   }
