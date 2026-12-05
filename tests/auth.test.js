@@ -90,3 +90,54 @@ test("a late refresh response cannot overwrite a newer sign-in", async () => {
   assert.equal(saved.access_token,"signed-in-access");
   assert.equal(saved.refresh_token,"new-refresh");
 });
+
+
+test("a late sign-out response cannot clear a newer signed-in session", async () => {
+  const source = fs.readFileSync(new URL("../auth.js", import.meta.url), "utf8");
+  const store = new Map([["oddbean.supabase.session.v1", JSON.stringify({access_token:"old-access",refresh_token:"old-refresh",expires_at:Math.floor(Date.now()/1000)+3600})]]);
+  const localStorage = {getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,String(value)),removeItem:key=>store.delete(key)};
+  let resolveLogout;
+  const logoutResponse = new Promise(resolve=>{resolveLogout=resolve;});
+  const fetch = async (url) => {
+    const target=String(url);
+    if (target==="/api/auth-config") return {ok:true,json:async()=>({url:"https://project.supabase.co",anonKey:"public-test-key"})};
+    if (target.includes("/auth/v1/logout")) return logoutResponse;
+    if (target.includes("grant_type=password")) return {ok:true,json:async()=>({access_token:"new-access",refresh_token:"new-refresh",expires_in:3600,user:{id:"user-2"}})};
+    throw new Error("Unexpected fetch: "+target);
+  };
+  const window={location:{search:"",href:"https://oddbean.example/"}};
+  vm.runInNewContext(source,{window,localStorage,sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},fetch,URL,URLSearchParams,Date,JSON,Math,Promise,Uint8Array,TextEncoder,btoa:value=>Buffer.from(value,"binary").toString("base64")});
+  const signingOut=window.OddbeanAuth.signOut();
+  await new Promise(resolve=>setImmediate(resolve));
+  await window.OddbeanAuth.signIn("new@example.com","password-123");
+  resolveLogout({ok:true,json:async()=>({})});
+  await signingOut;
+  const saved=JSON.parse(store.get("oddbean.supabase.session.v1"));
+  assert.equal(saved.access_token,"new-access");
+  assert.equal(saved.refresh_token,"new-refresh");
+});
+
+test("a stale user lookup cannot clear a newer signed-in session", async () => {
+  const source = fs.readFileSync(new URL("../auth.js", import.meta.url), "utf8");
+  const store = new Map([["oddbean.supabase.session.v1", JSON.stringify({access_token:"old-access",refresh_token:"old-refresh",expires_at:Math.floor(Date.now()/1000)+3600})]]);
+  const localStorage = {getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,String(value)),removeItem:key=>store.delete(key)};
+  let resolveUser;
+  const userResponse = new Promise(resolve=>{resolveUser=resolve;});
+  const fetch = async (url) => {
+    const target=String(url);
+    if (target==="/api/auth-config") return {ok:true,json:async()=>({url:"https://project.supabase.co",anonKey:"public-test-key"})};
+    if (target.endsWith("/auth/v1/user")) return userResponse;
+    if (target.includes("grant_type=password")) return {ok:true,json:async()=>({access_token:"new-access",refresh_token:"new-refresh",expires_in:3600,user:{id:"user-2"}})};
+    throw new Error("Unexpected fetch: "+target);
+  };
+  const window={location:{search:"",href:"https://oddbean.example/"}};
+  vm.runInNewContext(source,{window,localStorage,sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},fetch,URL,URLSearchParams,Date,JSON,Math,Promise,Uint8Array,TextEncoder,btoa:value=>Buffer.from(value,"binary").toString("base64")});
+  const lookup=window.OddbeanAuth.getUser();
+  await new Promise(resolve=>setImmediate(resolve));
+  await window.OddbeanAuth.signIn("new@example.com","password-123");
+  resolveUser({ok:false,json:async()=>({})});
+  assert.equal(await lookup,null);
+  const saved=JSON.parse(store.get("oddbean.supabase.session.v1"));
+  assert.equal(saved.access_token,"new-access");
+  assert.equal(saved.refresh_token,"new-refresh");
+});
