@@ -199,4 +199,4 @@ export default async function handler(req, res) {
   }
 }
 
-export { importGitHub, validateMcpUrl, discoverMcp, assertSameOrigin };
+export { importGitHub, validateMcpUrl, discoverMcp, invokeMcp, assertSameOrigin };
