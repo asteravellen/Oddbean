@@ -927,3 +927,7 @@ kbd{
 .message-body :not(pre)>code{
   font-size:.9em;
 }
+
+/* Consistent botanical line icons */
+.nav .nav-icon svg,.account button svg,.hamburger svg,.attachment-icon{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.account button svg{width:17px;height:17px}.hamburger svg{width:18px;height:18px}.attachment-chip{display:inline-flex;align-items:center;gap:6px}.attachment-icon{width:13px;height:13px;flex:0 0 13px}
