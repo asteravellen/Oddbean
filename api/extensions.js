@@ -195,6 +195,14 @@ async function invokeMcp(rawUrl, toolName, args, accessToken = "") {
   };
 }
 
+async function markMcpReauthRequired(userId, extensionId) {
+  await supabaseTable("mcp_connections",
+    "user_id=eq."+encodeURIComponent(userId)+"&extension_id=eq."+encodeURIComponent(extensionId)+"&status=eq.connected",
+    { method:"PATCH", body:{status:"reauth_required",encrypted_tokens:null,token_expires_at:null,granted_scopes:[]} }
+  );
+  await writeExtensionAudit(userId,"mcp.oauth_reauth_required",extensionId);
+}
+
 async function getMcpAccessToken(userId, extensionId, expectedUrl) {
   if (typeof extensionId !== "string" || !/^[a-z0-9][a-z0-9._-]{1,79}$/.test(extensionId)) return "";
   const rows = await supabaseTable("mcp_connections","select=id,server_url,encrypted_tokens,token_expires_at,status&user_id=eq."+encodeURIComponent(userId)+"&extension_id=eq."+encodeURIComponent(extensionId)+"&limit=1");
@@ -282,9 +290,17 @@ export default async function handler(req, res) {
         return res.status(200).json({ approvalToken:token, expiresAt });
       }
       if (body.action === "mcp-discover") {
-        const result = await discoverMcp(serverUrl, accessToken);
-        await writeExtensionAudit(user.id, "mcp.discovered", body.extensionId || null, { server: result.server.name, host: new URL(result.server.url).hostname, requiresOAuth:result.requiresOAuth });
-        return res.status(200).json(result);
+        try {
+          const result = await discoverMcp(serverUrl, accessToken);
+          await writeExtensionAudit(user.id, "mcp.discovered", body.extensionId || null, { server: result.server.name, host: new URL(result.server.url).hostname, requiresOAuth:result.requiresOAuth });
+          return res.status(200).json(result);
+        } catch (error) {
+          if (accessToken && error.status === 424) {
+            await markMcpReauthRequired(user.id, body.extensionId);
+            error.message = "Akses MCP ditolak. Koneksi ditandai perlu autentikasi ulang; hubungkan kembali OAuth.";
+          }
+          throw error;
+        }
       }
       if (typeof body.approvalToken !== "string" || body.approvalToken.length < 40 || body.approvalToken.length > 100) {
         return res.status(403).json({ error:"Persetujuan sekali pakai diperlukan sebelum menjalankan MCP tool." });
@@ -301,7 +317,16 @@ export default async function handler(req, res) {
       if (!Array.isArray(consumed) || consumed.length !== 1) {
         return res.status(403).json({ error:"Persetujuan MCP tidak valid, kedaluwarsa, atau sudah digunakan." });
       }
-      const result = await invokeMcp(serverUrl, body.toolName, body.arguments, accessToken);
+      let result;
+      try {
+        result = await invokeMcp(serverUrl, body.toolName, body.arguments, accessToken);
+      } catch (error) {
+        if (accessToken && error.status === 424) {
+          await markMcpReauthRequired(user.id, body.extensionId);
+          error.message = "Akses MCP ditolak. Koneksi ditandai perlu autentikasi ulang; hubungkan kembali OAuth.";
+        }
+        throw error;
+      }
       await writeExtensionAudit(user.id, "mcp.tool_called", body.extensionId, { tool: String(body.toolName).slice(0, 100), host: new URL(serverUrl).hostname, isError: result.isError });
       return res.status(200).json(result);
     }
