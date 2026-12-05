@@ -22,7 +22,7 @@ Depending on how this instance is configured and used, information may include:
 - Prompts, conversation messages, AI responses, and instructions.
 - API keys and provider configuration submitted for a request.
 - Images, documents, and other supported attachments.
-- Browser-local chat history, projects, project files, preferences, and usage estimates.
+- Browser-local chat history, projects, project files, and preferences.
 - Hosting and security metadata such as IP address, timestamps, and request metadata, depending on provider configuration.
 - Requests to external interface resources, including Google Fonts if the operator continues to load fonts from Google's servers.
 
@@ -48,7 +48,7 @@ If relying on consent, explain how consent is requested, recorded, and withdrawn
 
 Describe the actual behavior of your deployed version:
 
-- **Browser workspace data:** the current app stores chats, projects, project files, preferences, and usage estimates in browser storage on the current device. This storage is not encrypted by Oddbean.
+- **Browser workspace data:** the current app stores chats, projects, project files, and preferences in browser storage on the current device. This storage is not encrypted by Oddbean.
 - **Text file context:** text file contents included in a chat may be part of the saved user message.
 - **Attachments:** image/PDF binary payloads are sent with the active provider request and are not restored from browser chat history after reload or regeneration in the current app. The hosting environment and selected AI provider still process the request and may retain data under their own logs, terms, and settings. Text extracted from text-file attachments is included in the saved chat message.
 - **API keys:** the app does not intentionally persist keys in browser storage; keys are transmitted to the backend for request handling.
