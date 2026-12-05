@@ -85,33 +85,12 @@ body{background:var(--paper);color:var(--ink)}
 .primary{background:var(--bean);color:#293518;font-weight:700}.primary:hover,.send:hover{background:#b4d65a}
 .secondary{background:#f4f2e9;border-color:#e2dfd4;color:#5c5d52;font-weight:600}
 .toast{border:1px solid #555747;box-shadow:0 10px 30px #0002}
-.code-lab-modal{width:min(1120px,96vw);max-height:92vh;padding:20px;overflow:auto}
 .lab-subtitle{display:block;margin-top:4px;color:#929084;font-size:11px;font-weight:500}
-.lab-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 12px;flex-wrap:wrap}
-.lab-tabs,.lab-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.lab-tabs{padding:4px;background:#eeece2;border:1px solid #e2dfd4;border-radius:12px}
-.lab-tabs button{border:0;background:transparent;border-radius:8px;padding:8px 13px;color:#77776b;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
-.lab-tabs button.active{background:#fbfaf5;color:#526b23;box-shadow:0 2px 8px #292b2210}
-.lab-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:440px}
-.lab-editor{min-width:0;min-height:440px;background:#282c23;border:1px solid #20231d;border-radius:14px;overflow:hidden}
-.lab-editor textarea{display:block;width:100%;height:440px;resize:vertical;border:0;outline:0;padding:18px;background:#282c23;color:#e9eddf;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
-.lab-preview-wrap{min-width:0;display:flex;flex-direction:column;border:1px solid #e1ded3;border-radius:14px;overflow:hidden;background:#fff}
-.lab-preview-head{height:39px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#f0eee5;border-bottom:1px solid #e1ded3}
-.lab-preview-head b{font-size:9px;letter-spacing:1.4px;color:#77776a}.lab-preview-head span{font-size:9px;color:#738b3c;background:#e4ebd5;padding:4px 7px;border-radius:99px}
-#labPreview{display:block;width:100%;height:440px;border:0;background:white}
-.lab-status{margin:10px 0 0!important;color:#657c31!important;font-size:11px!important}
-.lab-disclaimer{margin:3px 0 0!important;font-size:10px!important;color:#99968a!important}
-@media(max-width:760px){
+.project-files-layout@media(max-width:760px){
  .sidebar{padding:18px 13px}
  .topbar{height:66px}
  .welcome{padding-top:42px}
  .hero-bean{width:108px;height:108px}
- .code-lab-modal{padding:14px}
- .lab-workspace{grid-template-columns:1fr;min-height:0}
- .lab-editor,.lab-editor textarea{min-height:300px;height:300px}
- #labPreview{height:340px}
- .lab-toolbar{align-items:flex-start}
- .lab-actions{width:100%}.lab-actions button{flex:1}
 }
 
 /* Project file workspace */
@@ -233,7 +212,6 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .project-row{border:1px solid #2b392e;border-radius:11px;background:#151f18;color:#dce8d9}.project-row button{color:#b7e58e}
 .toast{border:1px solid #455843;background:#1a281d;color:#e7f4e2;box-shadow:0 14px 40px #0008}
 
-/* Project workspace, patch review and Code Lab */
 .lab-subtitle{color:#839184}.project-create{display:grid;gap:8px}.project-create textarea,.prompt-save-row textarea{min-height:76px;resize:vertical}
 .project-files-toolbar{gap:7px}.project-files-layout{gap:13px}
 .project-file-list{border:1px solid #2a392e;border-radius:12px;background:#0d140f}
@@ -243,12 +221,6 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .patch-review{border:1px solid #3c4b35;background:#172219;border-radius:13px}.patch-review-head b{color:#c7ed9e}.patch-review-head span{color:#8c9b8b}
 #projectPatchInput{border-color:#344337;background:#0b120d;color:#e3eee0}#projectPatchDiff{border:1px solid #2c3a2e;background:#080e09;color:#dcebd8}
 .patch-validation{border-color:#344337;background:#111a13;color:#aebda9}
-.lab-tabs{border-color:#2d3b30;background:#0d140f}.lab-tabs button{color:#839183}.lab-tabs button.active{background:#263622;color:#d4f4b4;box-shadow:0 2px 10px #0004}
-.lab-editor{border-color:#344337;background:#080e09}.lab-editor textarea{background:#080e09;color:#dcebd8}
-.lab-preview-wrap{border-color:#344337;background:#fff}.lab-preview-head{background:#172219;border-bottom-color:#2d3a30}
-.lab-preview-head b{color:#b5c3b0}.lab-preview-head span{background:#263a22;color:#c6ee9a}
-.lab-status{color:#b7df8e!important}.lab-disclaimer{color:#718073!important}
-.lab-error-tools pre{border-color:#603c35;background:#261714;color:#ffb6a9}
 .message-body blockquote{border-left-color:#718f50;color:#aab9a7}
 
 /* Responsive */
@@ -269,9 +241,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .composer textarea{font-size:13px}.tool{padding:7px 8px}.mode-select{max-width:85px}
 .send{min-width:36px;min-height:36px}.disclaimer{font-size:8px}
 .modal{width:min(560px,95vw);max-height:90vh;padding:15px}
-.code-lab-modal,.project-files-modal{width:96vw;padding:13px}
-.lab-workspace{grid-template-columns:1fr;min-height:0}.lab-editor,.lab-editor textarea{height:300px;min-height:300px}
-#labPreview{height:320px}.project-files-layout{grid-template-columns:1fr;min-height:0}
+.project-files-layout{grid-template-columns:1fr;min-height:0}
 .project-file-list{max-height:145px}.project-file-editor-wrap,#projectFileEditor{height:300px;min-height:300px}
 .project-files-toolbar button{flex:1 1 auto}
 }
