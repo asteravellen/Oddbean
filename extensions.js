@@ -56,10 +56,10 @@
     const button = (label, className, handler) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = label; b.addEventListener("click", handler); actions.append(b); return b; };
     if (!isInstalled) button("Install", "primary", () => { if (install(item)) notify(item.manifest.name + " berhasil diinstal."); });
     else {
-      if (item.manifest.type !== "mcp") button(item.enabled ? "Disable" : "Enable", "secondary", () => { item.enabled = !item.enabled; persist(); render(); notify(item.enabled ? "Extension diaktifkan." : "Extension dinonaktifkan."); });
+      button(item.enabled ? "Disable" : "Enable", "secondary", () => { item.enabled = !item.enabled; persist(); render(); notify(item.enabled ? "Extension diaktifkan." : "Extension dinonaktifkan."); });
       button("Details", "secondary", () => showDetails(item));
       if (item.source?.type === "github") button(item.updateAvailable ? "Update available · Update" : "Check updates", item.updateAvailable ? "primary" : "secondary", () => checkOneUpdate(item, true));
-      if (item.manifest.type === "mcp") { const note = document.createElement("small"); note.className = "extension-note"; note.textContent = "Discovery only · no tools executed, no OAuth token stored"; actions.append(note); }
+      if (item.manifest.type === "mcp") { const note = document.createElement("small"); note.className = "extension-note"; note.textContent = item.enabled ? "Tools require manual arguments and confirmation for every call." : "Disabled · tools cannot be called."; actions.append(note); }
       button("Uninstall", "danger-quiet", () => { if (!confirm("Uninstall " + item.manifest.name + "?")) return; installed = installed.filter(entry => entry.manifest.id !== item.manifest.id); persist(); render(); notify("Extension dihapus."); });
     }
     article.append(head, desc, tags, actions);
@@ -84,7 +84,37 @@
     const source = document.createElement("p"); source.textContent = item.source?.url ? "Source: " + item.source.url + " · ref " + item.source.ref : "Source: Custom / local directory";
     details.append(title, desc, permissions, grants, source);
     (item.skills || []).forEach(skill => { const label = document.createElement("b"); label.textContent = "Skill · " + skill.name; const body = document.createElement("pre"); body.textContent = escapeText(skill.instructions); details.append(label, body); });
-    (item.mcpTools || []).forEach(tool => { const label = document.createElement("b"); label.textContent = "MCP tool · " + tool.name; const body = document.createElement("p"); body.textContent = tool.description || "No description"; details.append(label, body); });
+    (item.mcpTools || []).forEach(tool => {
+      const section = document.createElement("section"); section.className = "extension-tool";
+      const label = document.createElement("b"); label.textContent = "MCP tool · " + tool.name;
+      const body = document.createElement("p"); body.textContent = tool.description || "No description";
+      const schema = document.createElement("pre"); schema.textContent = "Input schema: " + JSON.stringify(tool.inputSchema || {}, null, 2).slice(0, 5000);
+      section.append(label, body, schema);
+      if (item.enabled && item.source?.type === "mcp") {
+        const run = document.createElement("button"); run.type = "button"; run.className = "secondary"; run.textContent = "Run tool";
+        const output = document.createElement("pre"); output.hidden = true;
+        run.addEventListener("click", async () => {
+          const raw = window.prompt("Arguments JSON untuk " + tool.name + ":", "{}");
+          if (raw === null) return;
+          let args;
+          try { args = JSON.parse(raw); } catch { notify("Arguments harus JSON yang valid."); return; }
+          if (!args || typeof args !== "object" || Array.isArray(args)) { notify("Arguments harus berupa object JSON."); return; }
+          const preview = JSON.stringify(args);
+          if (!confirm("Jalankan MCP tool " + tool.name + " pada " + item.manifest.name + "?\n\nArguments: " + preview.slice(0, 1200) + "\n\nTool dapat mengubah data atau melakukan aksi pada layanan eksternal.")) return;
+          run.disabled = true; run.textContent = "Running…";
+          try {
+            const result = await post({ action:"mcp-call", url:item.source.url, toolName:tool.name, arguments:args });
+            output.hidden = false; output.textContent = JSON.stringify(result, null, 2).slice(0, 12000);
+            notify(result.isError ? "MCP tool mengembalikan error." : "MCP tool selesai.");
+          } catch (error) { output.hidden = false; output.textContent = error.message; notify("MCP tool gagal."); }
+          finally { run.disabled = false; run.textContent = "Run tool"; }
+        });
+        section.append(run, output);
+      } else if (!item.enabled) {
+        const note = document.createElement("small"); note.textContent = "Aktifkan extension untuk menjalankan tool."; section.append(note);
+      }
+      details.append(section);
+    });
     details.hidden = false;
     details.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
