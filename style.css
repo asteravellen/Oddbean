@@ -888,3 +888,42 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Typography refresh: crisp product UI with a distinctive display face */
+:root{
+  font-family:"Inter",sans-serif;
+  font-optical-sizing:auto;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+}
+body,button,input,textarea,select{
+  font-family:"Inter",sans-serif;
+}
+h1,h2,h3,h4,h5,h6,
+.brand b,
+.model-pill b,
+.modal-head b,
+.welcome h1,
+.nav-label,
+.recent-title{
+  font-family:"Space Grotesk","Inter",sans-serif;
+}
+.welcome h1{
+  font-weight:700;
+  letter-spacing:-.045em;
+}
+.brand b{
+  font-weight:700;
+  letter-spacing:-.055em;
+}
+.message-body pre,
+.message-body code,
+code,
+pre,
+kbd{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+}
+.message-body :not(pre)>code{
+  font-size:.9em;
+}
