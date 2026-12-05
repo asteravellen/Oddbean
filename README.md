@@ -74,7 +74,7 @@ Inspect, validate, approve, and undo proposed file changes.
 <td colspan="2" valign="top">
 
 ### Oddbean Extensions
-Import GitHub skills, create custom prompt skills, and inspect allowlisted MCP servers.
+Import GitHub skills, create custom prompt skills, and run manually confirmed tools from allowlisted MCP servers.
 
 </td>
 </tr>
