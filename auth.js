@@ -57,6 +57,51 @@
     if (next.access_token) write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
     return next;
   }
+  async function signInWithOAuth(provider) {
+    if (!["google", "discord", "github"].includes(provider)) throw new Error("Provider login tidak didukung.");
+    const cfg = await config();
+    if (!window.crypto?.subtle || !window.crypto?.getRandomValues) throw new Error("Browser ini belum mendukung login OAuth yang aman.");
+    const bytes = new Uint8Array(48); crypto.getRandomValues(bytes);
+    const verifier = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    const redirect = new URL(window.location.pathname, window.location.origin);
+    redirect.searchParams.set("oddbean_auth", "callback");
+    redirect.searchParams.set("open_extensions", "1");
+    sessionStorage.setItem("oddbean.oauth.verifier", verifier);
+    const url = new URL(cfg.url + "/auth/v1/authorize");
+    url.searchParams.set("provider", provider);
+    url.searchParams.set("redirect_to", redirect.toString());
+    url.searchParams.set("code_challenge", challenge);
+    url.searchParams.set("code_challenge_method", "s256");
+    window.location.assign(url.toString());
+  }
+  async function handleOAuthCallback() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("oddbean_auth") !== "callback") return false;
+    const code = params.get("code");
+    const verifier = sessionStorage.getItem("oddbean.oauth.verifier") || "";
+    sessionStorage.removeItem("oddbean.oauth.verifier");
+    try {
+      if (!code || !verifier) throw new Error(params.get("error_description") || params.get("error") || "OAuth callback tidak lengkap. Coba login lagi.");
+      const next = await authRequest("token?grant_type=pkce", { auth_code:code, code_verifier:verifier });
+      if (!next.access_token) throw new Error("Provider tidak mengembalikan sesi login.");
+      write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
+      const clean = new URL(window.location.href);
+      clean.searchParams.delete("oddbean_auth");
+      clean.searchParams.delete("code");
+      clean.searchParams.delete("error");
+      clean.searchParams.delete("error_description");
+      clean.searchParams.set("open_extensions", "1");
+      window.location.replace(clean.pathname + clean.search + clean.hash);
+    } catch (error) {
+      const clean = new URL(window.location.href);
+      ["oddbean_auth","code","error","error_description"].forEach(key => clean.searchParams.delete(key));
+      clean.searchParams.set("oauth_error", error.message.slice(0, 180));
+      window.location.replace(clean.pathname + clean.search + clean.hash);
+    }
+    return true;
+  }
   async function signOut() {
     const token = await getAccessToken();
     if (token) { try { await authRequest("logout", {}, token); } catch {} }
@@ -71,5 +116,6 @@
     return response.json();
   }
   function onChange(listener) { listeners.add(listener); return () => listeners.delete(listener); }
-  window.OddbeanAuth = { config, getAccessToken, getUser, signIn, signUp, signOut, onChange, isSignedIn:() => Boolean(session || read()) };
+  const callbackPromise = handleOAuthCallback().catch(() => false);
+  window.OddbeanAuth = { config, getAccessToken, getUser, signIn, signUp, signInWithOAuth, signOut, onChange, ready:() => callbackPromise, isSignedIn:() => Boolean(session || read()) };
 })();
