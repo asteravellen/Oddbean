@@ -41,7 +41,7 @@
   function validate(payload) {
     if (!payload || payload.format !== FORMAT || payload.schemaVersion !== VERSION || !payload.data || typeof payload.data !== "object")
       throw new Error("Format backup Oddbean tidak dikenali atau versi skemanya tidak didukung.");
-    if (payload.appVersion != null && (typeof payload.appVersion !== "string" || !/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(payload.appVersion)))
+    if (payload.appVersion != null && (typeof payload.appVersion !== "string" || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(payload.appVersion)))
       throw new Error("Metadata versi aplikasi dalam backup tidak valid.");
     if (payload.exportedAt != null && (typeof payload.exportedAt !== "string" || !Number.isFinite(Date.parse(payload.exportedAt))))
       throw new Error("Tanggal pembuatan backup tidak valid.");
