@@ -19,7 +19,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run backend security tests
+      - name: Run backend and extension security tests
         run: node --test
       - name: Check JavaScript syntax
         run: |
@@ -27,3 +27,6 @@ jobs:
           node --check workspace.js
           node --check project-files.js
           node --check api/chat.js
+          node --check api/extensions.js
+          node --check extensions.js
+          node --check lib/extensions.js
