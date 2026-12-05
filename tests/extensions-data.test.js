@@ -4,7 +4,6 @@ import { validateStoredExtension } from "../api/extensions-data.js";
 
 const skill = {
   manifest: {
-    schemaVersion: 1,
     id: "clear-writing",
     name: "Clear Writing",
     version: "1.0.0",
@@ -25,7 +24,7 @@ test("accepts bounded built-in skill extension records", () => {
   assert.equal(validateStoredExtension(skill), "clear-writing");
 });
 
-test("rejects malformed extension identifiers and unapproved permissions", () => {
+test("rejects unsupported manifest schema versions", () => {\n  assert.throws(() => validateStoredExtension({ ...skill, manifest: { ...skill.manifest, schemaVersion: 2 } }));\n});\n\ntest("rejects malformed extension identifiers and unapproved permissions", () => {
   assert.throws(() => validateStoredExtension({
     ...skill,
     manifest: { ...skill.manifest, id: "../escape" }
