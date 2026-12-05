@@ -148,7 +148,6 @@ Oddbean is still being developed. Here's what the current implementation does an
 | Chat & projects | Stored in the current browser; no automatic cloud sync |
 | API keys | Held in page memory and passed through your backend |
 | Attachments | Support depends on provider/model; image and PDF binaries are not restored after reload |
-| Code Lab | Sandboxed browser preview; no terminal, package installation, or Git integration |
 | AI Patch Review | Proposed changes require review, validation, and explicit approval |
 | Usage dashboard | Estimates usage; it is not an official provider billing record |
 
