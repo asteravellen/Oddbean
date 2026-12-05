@@ -927,3 +927,19 @@ kbd{
 .message-body :not(pre)>code{
   font-size:.9em;
 }
+
+
+/* Opt-in account cloud sync */
+.cloud-sync-panel{margin-top:18px;padding:16px;border:1px solid var(--line,#d8dfd1);border-radius:16px;background:rgba(232,239,224,.55);display:grid;gap:10px}
+.cloud-sync-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cloud-sync-heading b{display:block;font-family:"Space Grotesk",sans-serif;font-size:15px}
+.cloud-sync-heading small{display:block;margin-top:3px;color:var(--muted,#647363);font-size:12px}
+.cloud-sync-toggle{display:flex;align-items:center;gap:9px;font-weight:650;font-size:13px}
+.cloud-sync-toggle input{width:18px;height:18px;accent-color:var(--green,#426b48)}
+.cloud-sync-note{margin:0;color:var(--muted,#647363);font-size:12px;line-height:1.55}
+.cloud-sync-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cloud-sync-actions button{flex:1;min-width:130px}
+.cloud-sync-status{margin:0;font-size:12px;line-height:1.5;color:var(--green,#426b48)}
+.cloud-sync-status[data-state="error"]{color:#a34e3e}
+.text-button{justify-self:start;border:0;background:transparent;color:var(--muted,#647363);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px}
+@media(max-width:560px){.cloud-sync-panel{padding:13px}.cloud-sync-actions{flex-direction:column}.cloud-sync-actions button{width:100%}}
