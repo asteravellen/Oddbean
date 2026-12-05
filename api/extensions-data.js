@@ -35,7 +35,7 @@ function validateStoredExtension(item) {
   }
   if (Buffer.byteLength(JSON.stringify(item)) > MAX_EXTENSION_BYTES) throw new Error("Extension melebihi batas ukuran.");
   const m = item.manifest;
-  if (!validId(m.id) || m.schemaVersion !== 1 || !ALLOWED_TYPES.has(m.type)) throw new Error("Manifest extension tidak valid.");
+  if (!validId(m.id) || (m.schemaVersion !== undefined && m.schemaVersion !== 1) || !ALLOWED_TYPES.has(m.type)) throw new Error("Manifest extension tidak valid.");
   boundedString(m.name, 80, "Nama extension", true);
   boundedString(m.version, 40, "Versi extension", true);
   boundedString(m.description, 500, "Deskripsi extension", true);
