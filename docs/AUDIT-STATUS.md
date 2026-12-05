@@ -34,7 +34,7 @@ Oddbean has a substantial working feature set, but it is **not yet cleared for a
 | Provider/MCP SSRF | Partially mitigated | Exact host allowlists and URL checks do not fully prevent DNS rebinding or private-address resolution |
 | Abuse protection | Partial | Extensions routes have per-user Supabase rate limits; chat and hosting still need edge/WAF controls appropriate to the deployment |
 | Secrets/logging | Needs operator verification | Confirm hosting logs and monitoring never retain API keys, Authorization headers, prompts, or attachment contents |
-| Browser storage | Known limitation | Chats, projects, and project files are local to the browser and are not encrypted by Oddbean |
+| Browser storage / Cloud Sync | Implemented, runtime verification pending | Local remains default; opt-in Supabase snapshot sync, owner-scoped RLS, revision conflict checks, 3.5 MiB client limit; not end-to-end encrypted |
 | Privacy / UU PDP | Not ready to publish | Privacy document is a template; operator, lawful bases, processors, locations, retention, rights process, and age policy must be completed |
 | Licensing / assets | Not cleared | No root project license; rights-holder provenance for mascot, banner, fonts, and adapted code must be confirmed |
 | Production deployment | Not verified in this audit | A GitHub commit or preview deployment does not prove the production site runs that commit |
@@ -51,7 +51,7 @@ Passing CI is not equivalent to live browser, OAuth, provider, MCP, or penetrati
 2. Configure hosting-level rate limits/WAF and outbound network restrictions; verify DNS and private-address behavior for IPv4 and IPv6.
 3. Verify Vercel production points to the intended reviewed commit, then test the deployed site.
 4. Test first launch, sign-in providers, chat, streaming, regenerate, history, provider switching, model discovery, Compare, attachments, projects, import/export, Patch Review, Extensions sync, MCP discovery, OAuth, tool approval, and replay rejection.
-5. Verify logs, analytics, backups, data regions, provider retention, and secret redaction.
+5. Verify Cloud Sync account isolation, upload/restore, sign-out/account switching, conflict handling, deletion, logs, backups, data regions, provider retention, and secret redaction.
 6. Replace every privacy-policy placeholder and obtain qualified Indonesian privacy/legal review before allowing other people to use the service.
 7. Confirm rights-holder provenance for the mascot, banner, fonts, copied/adapted code, and third-party components. Choose a root license only after confirming authority to license all included material.
 8. Review keyboard navigation, screen-reader labels, reduced motion, responsive layouts, browser compatibility, and dependency advisories.
@@ -59,7 +59,7 @@ Passing CI is not equivalent to live browser, OAuth, provider, MCP, or penetrati
 
 ## Known product limitations
 
-- Chat history, projects, and project files are browser-local and do not sync across devices.
+- Chat history, Projects, and project files remain local unless the user opts in to Cloud Sync. Sync is snapshot-based, has a 3.5 MiB client limit, and pauses on revision conflicts.
 - API keys pass through the deployment backend to reach the selected provider.
 - Image/PDF attachment binaries are not recoverable from saved chat history after reload or regeneration.
 - Patch validation is a limited structural check, not a full compiler, linter, or runtime security test.
