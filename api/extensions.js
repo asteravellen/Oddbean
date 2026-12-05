@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateManifest } from "../lib/extensions.js";
-import { requireSupabaseUser, writeExtensionAudit } from "../lib/supabase.js";
+import { decryptSecret, encryptSecret, requireSupabaseUser, supabaseTable, writeExtensionAudit } from "../lib/supabase.js";
 
 const HEADERS = { "Accept": "application/vnd.github+json" };
 const MAX_BODY = 64 * 1024;
@@ -120,9 +120,10 @@ async function readMcpResult(response) {
   catch { throw new Error("MCP mengembalikan JSON yang tidak valid."); }
 }
 
-async function mcpPost(url, body, sessionId = "") {
+async function mcpPost(url, body, sessionId = "", accessToken = "") {
   const headers = { "Content-Type": "application/json", "Accept": "application/json, text/event-stream", "MCP-Protocol-Version": "2025-11-25" };
   if (sessionId) headers["MCP-Session-Id"] = sessionId;
+  if (accessToken) headers.Authorization = "Bearer " + accessToken;
   const response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), redirect: "error", signal: AbortSignal.timeout(10000) });
   if (response.status === 401 || response.status === 403) { const error = new Error("Server ini memerlukan OAuth/login. Koneksi berautentikasi belum diaktifkan pada build ini."); error.status = 424; throw error; }
   if (response.status === 202) return { result: null, sessionId: response.headers.get("MCP-Session-Id") || sessionId };
@@ -130,42 +131,49 @@ async function mcpPost(url, body, sessionId = "") {
   return { result: await readMcpResult(response), sessionId: response.headers.get("MCP-Session-Id") || sessionId };
 }
 
-async function discoverMcp(rawUrl) {
+async function discoverMcp(rawUrl, accessToken = "") {
   const url = validateMcpUrl(rawUrl);
-  const init = await mcpPost(url, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "Oddbean", version: "1.0.0" } } });
+  let init;
+  try {
+    init = await mcpPost(url, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "Oddbean", version: "1.0.0" } } }, "", accessToken);
+  } catch (error) {
+    if (error.status === 424) return { server:{ url, name:new URL(url).hostname, version:"", protocolVersion:"" }, tools:[], requiresOAuth:true };
+    throw error;
+  }
   if (init.result?.error || init.result?.jsonrpc !== "2.0" || init.result?.id !== 1 || !init.result?.result?.protocolVersion) {
     throw new Error("MCP initialize mengembalikan respons yang tidak valid.");
   }
   const sessionId = init.sessionId;
-  await mcpPost(url, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId);
-  const listed = await mcpPost(url, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, sessionId);
+  await mcpPost(url, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId, accessToken);
+  const listed = await mcpPost(url, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, sessionId, accessToken);
   const tools = listed.result?.result?.tools;
   if (listed.result?.jsonrpc !== "2.0" || listed.result?.id !== 2 || !Array.isArray(tools)) {
     throw new Error("MCP server tidak mengembalikan daftar tools yang valid.");
   }
   return {
     server: { url, name: String(init.result?.result?.serverInfo?.name || "MCP server").slice(0, 100), version: String(init.result?.result?.serverInfo?.version || "").slice(0, 40), protocolVersion: String(init.result?.result?.protocolVersion || "") },
-    tools: tools.slice(0, 50).map(tool => ({ name: String(tool.name || "").slice(0, 100), description: String(tool.description || "").slice(0, 500), inputSchema: tool.inputSchema && typeof tool.inputSchema === "object" ? tool.inputSchema : {} }))
+    tools: tools.slice(0, 50).map(tool => ({ name: String(tool.name || "").slice(0, 100), description: String(tool.description || "").slice(0, 500), inputSchema: tool.inputSchema && typeof tool.inputSchema === "object" ? tool.inputSchema : {} })),
+    requiresOAuth:false
   };
 }
 
 
-async function invokeMcp(rawUrl, toolName, args) {
+async function invokeMcp(rawUrl, toolName, args, accessToken = "") {
   const url = validateMcpUrl(rawUrl);
   if (typeof toolName !== "string" || !/^[A-Za-z0-9_.-]{1,100}$/.test(toolName)) throw new Error("Nama MCP tool tidak valid.");
   if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Arguments harus berupa object JSON.");
   if (Buffer.byteLength(JSON.stringify(args)) > 32 * 1024) throw new Error("Arguments melebihi batas 32 KB.");
 
-  const init = await mcpPost(url, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "Oddbean", version: "1.0.0" } } });
+  const init = await mcpPost(url, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "Oddbean", version: "1.0.0" } } }, "", accessToken);
   if (init.result?.error || init.result?.jsonrpc !== "2.0" || init.result?.id !== 1 || !init.result?.result?.protocolVersion) throw new Error("MCP initialize mengembalikan respons yang tidak valid.");
   const sessionId = init.sessionId;
-  await mcpPost(url, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId);
-  const listed = await mcpPost(url, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, sessionId);
+  await mcpPost(url, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId, accessToken);
+  const listed = await mcpPost(url, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, sessionId, accessToken);
   const tools = listed.result?.result?.tools;
   if (listed.result?.jsonrpc !== "2.0" || listed.result?.id !== 2 || !Array.isArray(tools)) throw new Error("MCP server tidak mengembalikan daftar tools yang valid.");
   if (!tools.some(tool => tool && tool.name === toolName)) throw new Error("Tool tidak ditemukan pada MCP server. Muat ulang daftar tools.");
 
-  const called = await mcpPost(url, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: toolName, arguments: args } }, sessionId);
+  const called = await mcpPost(url, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: toolName, arguments: args } }, sessionId, accessToken);
   if (called.result?.jsonrpc !== "2.0" || called.result?.id !== 3 || !called.result?.result || typeof called.result.result !== "object") throw new Error("MCP server mengembalikan hasil tool yang tidak valid.");
   const result = called.result.result;
   return {
@@ -178,6 +186,29 @@ async function invokeMcp(rawUrl, toolName, args) {
     })) : [],
     structuredContent: result.structuredContent && typeof result.structuredContent === "object" ? result.structuredContent : undefined
   };
+}
+
+async function getMcpAccessToken(userId, extensionId) {
+  if (typeof extensionId !== "string" || !/^[a-z0-9][a-z0-9._-]{1,79}$/.test(extensionId)) return "";
+  const rows = await supabaseTable("mcp_connections","select=id,encrypted_tokens,token_expires_at,status&user_id=eq."+encodeURIComponent(userId)+"&extension_id=eq."+encodeURIComponent(extensionId)+"&limit=1");
+  const connection = rows?.[0];
+  if (!connection || connection.status !== "connected" || !connection.encrypted_tokens) return "";
+  const tokens = decryptSecret(connection.encrypted_tokens);
+  if (Number(tokens.expires_at || 0) > Date.now() + 60000) return tokens.access_token;
+  if (!tokens.refresh_token || !tokens.token_endpoint || !tokens.client_id) throw Object.assign(new Error("MCP OAuth token kedaluwarsa. Hubungkan ulang akun MCP."), { status:424 });
+  const response = await fetch(tokens.token_endpoint,{
+    method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},
+    body:new URLSearchParams({grant_type:"refresh_token",refresh_token:tokens.refresh_token,client_id:tokens.client_id,resource:tokens.resource_url || ""}),
+    redirect:"error",signal:AbortSignal.timeout(10000)
+  });
+  const refreshed = await response.json().catch(()=>({}));
+  if (!response.ok || typeof refreshed.access_token !== "string") {
+    await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(connection.id),{method:"PATCH",body:{status:"error"}});
+    throw Object.assign(new Error("MCP OAuth refresh gagal. Hubungkan ulang akun MCP."),{status:424});
+  }
+  const next = { ...tokens, access_token:refreshed.access_token, refresh_token:refreshed.refresh_token || tokens.refresh_token, token_type:refreshed.token_type || tokens.token_type, expires_at:Date.now()+Math.max(0,Number(refreshed.expires_in || 3600))*1000, scope:refreshed.scope || tokens.scope };
+  await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(connection.id),{method:"PATCH",body:{encrypted_tokens:encryptSecret(next),token_expires_at:new Date(next.expires_at).toISOString(),status:"connected"}});
+  return next.access_token;
 }
 
 export default async function handler(req, res) {
@@ -193,12 +224,13 @@ export default async function handler(req, res) {
     if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl, body.ref));
     if (body.action === "mcp-discover" || body.action === "mcp-call") {
       const user = await requireSupabaseUser(req);
+      const accessToken = await getMcpAccessToken(user.id, body.extensionId);
       if (body.action === "mcp-discover") {
-        const result = await discoverMcp(body.url);
-        await writeExtensionAudit(user.id, "mcp.discovered", null, { server: result.server.name, host: new URL(result.server.url).hostname });
+        const result = await discoverMcp(body.url, accessToken);
+        await writeExtensionAudit(user.id, "mcp.discovered", body.extensionId || null, { server: result.server.name, host: new URL(result.server.url).hostname, requiresOAuth:result.requiresOAuth });
         return res.status(200).json(result);
       }
-      const result = await invokeMcp(body.url, body.toolName, body.arguments);
+      const result = await invokeMcp(body.url, body.toolName, body.arguments, accessToken);
       await writeExtensionAudit(user.id, "mcp.tool_called", null, { tool: String(body.toolName).slice(0, 100), host: new URL(body.url).hostname, isError: result.isError });
       return res.status(200).json(result);
     }
