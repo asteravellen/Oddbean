@@ -237,7 +237,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 .suggestions button{font-size:10px;padding:8px 10px}
 .conversation{width:calc(100% - 30px);margin-bottom:190px;padding-top:20px}.message{max-width:94%;font-size:13px}
 .composer-wrap{left:0;padding:25px 10px 8px}.composer{padding:11px;border-radius:16px}
-.composer textarea{font-size:13px}.tool{padding:7px 8px}.mode-select{max-width:85px}
+.composer textarea{font-size:13px}.tool{padding:7px 8px}
 .send{min-width:36px;min-height:36px}.disclaimer{font-size:8px}
 .modal{width:min(560px,95vw);max-height:90vh;padding:15px}
 .project-files-layout{grid-template-columns:1fr;min-height:0}
@@ -438,7 +438,7 @@ body{min-height:100vh;min-height:100dvh}
   .composer{padding:10px;border-radius:15px}
   .composer textarea{max-height:112px}
   .composer-tools{display:flex;gap:5px;flex-wrap:wrap}
-  .tool,.mode-select{min-height:34px}
+  .tool{min-height:34px}
   .send{min-width:36px;min-height:36px}
   .disclaimer{margin:6px 0 0}
   .workspace-select,.compare-launch,.share{display:none!important}
@@ -457,7 +457,6 @@ body{min-height:100vh;min-height:100dvh}
   .welcome h1{font-size:clamp(32px,9vw,38px)}
   .tool span{display:none}
   .composer-tools{gap:4px}
-  .mode-select{max-width:78px}
 }
 @media(max-height:700px) and (max-width:760px){
   .welcome{padding-top:12px;padding-bottom:calc(135px + env(safe-area-inset-bottom))}
@@ -529,14 +528,12 @@ button,input,textarea,select{font-synthesis:none}
   .composer-wrap{left:0;right:0;width:100%;padding-inline:8px}
   .composer{min-width:0;padding:10px;border-radius:15px}
   .composer-tools{min-width:0;gap:5px}
-  .mode-select{min-width:0;max-width:86px}
   .send{flex:0 0 42px}
 }
 @media(max-width:360px){
   .workspace-select{max-width:72px}
   .model-pill small{display:none}
   .composer-tools{gap:4px}
-  .mode-select{max-width:70px}
 }
 
 .project-file-status{margin:10px 0 0;color:#b7df8e;font-size:11px}.project-file-disclaimer{margin:3px 0 0;color:#718073;font-size:10px}
