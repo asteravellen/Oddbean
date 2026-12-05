@@ -87,7 +87,7 @@ test("MCP OAuth callback consumes state once and stores encrypted bearer tokens"
     if(url.pathname==="/rest/v1/extension_oauth_transactions" && (!options.method || options.method==="GET")) return json([tx]);
     if(url.pathname==="/rest/v1/extension_oauth_transactions" && options.method==="PATCH") return json([{id:"tx-1"}]);
     if(url.pathname==="/token") return json({access_token:"access-secret",refresh_token:"refresh-secret",token_type:"Bearer",expires_in:3600});
-    if(url.pathname==="/rest/v1/mcp_connections" && options.method==="PATCH") return new Response(null,{status:204});
+    if(url.pathname==="/rest/v1/mcp_connections" && options.method==="PATCH") return json([{id:"connection-1",user_id:"user-1"}]);
     if(url.pathname==="/rest/v1/extension_audit_logs") return new Response(null,{status:201});
     if(url.pathname==="/rest/v1/extension_oauth_transactions" && options.method==="DELETE") return new Response(null,{status:204});
     return json({error:"unexpected request"},404);
@@ -102,6 +102,7 @@ test("MCP OAuth callback consumes state once and stores encrypted bearer tokens"
     assert.match(String(tokenCall.body),/code_verifier=pkce-verifier/);
     const connectionUpdate=calls.find(call=>call.url.includes("/rest/v1/mcp_connections"));
     assert.ok(connectionUpdate);
+    assert.match(connectionUpdate.url,/user_id=eq\.user-1/);
     assert.match(String(connectionUpdate.body),/encrypted_tokens/);
     assert.doesNotMatch(String(connectionUpdate.body),/access-secret|refresh-secret/);
   } finally { globalThis.fetch=originalFetch; restore(); }
