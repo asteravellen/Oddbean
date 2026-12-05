@@ -22,7 +22,7 @@ AI provider selected by the owner
 
 The key is held in page memory by the UI and sent to the deployment backend for forwarding. It passes through the operator's backend and hosting environment and is also sent to the selected provider. The app does not intentionally save keys in browser storage or provider profiles. Do not describe keys as visible only to the provider.
 
-Chats, projects, project files, and preferences are browser-local in the current implementation. Browser-local storage is not encrypted by Oddbean and may be accessible to someone who can access that browser profile or device.
+Chats, projects, project files, and preferences are browser-local by default. Users may explicitly enable Cloud Sync in Settings; nothing is uploaded until they enable it and choose an initial upload or restore. Cloud Sync stores a per-account JSON snapshot in Supabase, protected by owner-scoped RLS and optimistic revision checks. Cloud data is not end-to-end encrypted: deployment operators with database access can access it. Browser-local storage is also not encrypted by Oddbean.
 
 ## Provider destination validation
 
@@ -71,7 +71,7 @@ MCP OAuth uses PKCE state transactions and encrypted token storage. OAuth tokens
 
 The live Supabase database has a hardening migration that revokes public/browser table grants, limits the rate-limit and OAuth transaction tables to server access, restricts execution of internal trigger functions, and scopes user-readable RLS policies to `auth.uid()`. The repository records this migration in `supabase/migrations/20261205062337_extensions_database_hardening.sql`.
 
-Remaining limitations: Chat, projects, and project files remain browser-local; OAuth/provider and MCP behavior still needs end-to-end testing against real configured providers; and the deployment must remain access-protected until live smoke tests and a full security review are complete.
+Remaining limitations: Cloud Sync has not yet completed live browser/account testing; it is a snapshot-based sync with conflict pauses, not real-time collaborative editing. OAuth/provider and MCP behavior still needs end-to-end testing against real configured providers; and the deployment must remain access-protected until live smoke tests and a full security review are complete.
  
 ## Operator hardening checklist
 
