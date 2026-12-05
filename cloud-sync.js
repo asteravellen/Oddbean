@@ -10,6 +10,7 @@
   let saveTimer = null;
   let saving = false;
   let pendingSave = false;
+  let checkingRemote = false;
   let identityCheck = 0;
 
   function readState() {
@@ -224,7 +225,8 @@
     saveTimer = setTimeout(autoUpload, 1100);
   }
   async function checkRemoteRevision() {
-    if (!state.enabled || !state.ready || !currentUser?.id || state.userId !== currentUser.id) return;
+    if (checkingRemote || !state.enabled || !state.ready || !currentUser?.id || state.userId !== currentUser.id) return;
+    checkingRemote = true;
     try {
       const context = await authContext();
       assertContextUser(context);
@@ -232,9 +234,10 @@
       assertContextUser(context);
       if (!remote || Number(remote.revision) !== Number(state.revision)) {
         state.ready = false; writeState();
-        status("Salinan cloud berubah atau tidak ditemukan. Pilih Restore atau Upload untuk menyelesaikan sinkronisasi.", true);
+        status("Salinan cloud berubah atau tidak ditemukan. Sync dijeda agar data lokal tidak tertimpa. Pilih Restore atau Upload setelah memeriksa data.", true);
       } else status("Sinkronisasi aktif · " + new Date(remote.updated_at).toLocaleString());
     } catch (error) { status("Cloud Sync belum dapat memeriksa data: " + error.message, true); }
+    finally { checkingRemote = false; }
   }
   async function handleIdentity() {
     const check = ++identityCheck;
@@ -325,6 +328,11 @@
     finally { saving = false; render(); }
   });
   window.addEventListener("oddbean:local-data-changed", queueSave);
+  window.addEventListener("focus", checkRemoteRevision);
+  window.addEventListener("online", checkRemoteRevision);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkRemoteRevision();
+  });
   window.OddbeanCloudSync = { refresh:handleIdentity, upload:() => uploadLocal(false), restore:restoreRemote };
   window.OddbeanAuth?.onChange?.(handleAuthSession);
   handleIdentity();
