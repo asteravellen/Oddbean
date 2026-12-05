@@ -31,9 +31,9 @@
 
 ## Overview
 
-AI work tends to spread out: one tab for a conversation, another for a second opinion, somewhere else for project notes, and yet another for quick experiments.
+AI work tends to spread out: one tab for a conversation, another for a second opinion, and somewhere else for project notes.
 
-**Oddbean brings those parts into one workspace.** It gives you a place to talk with supported AI models, compare responses, keep related project material together, and try small front-end ideas.
+**Oddbean brings those parts into one workspace.** It gives you a place to talk with supported AI models, compare responses, and keep related project material together.
 
 Oddbean is an independent, self-hostable project. You bring your own provider access and operate your own deployment.
 
