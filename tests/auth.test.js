@@ -29,7 +29,7 @@ test("concurrent requests share one refresh-token rotation", async () => {
     }
     throw new Error("Unexpected fetch: " + url);
   };
-  const window = { location:{ search:"", href:"https://oddbean.example/" } };
+  const window = { location:{ search:"", href:"https://oddbean.example/" }, addEventListener:()=>{} };
   vm.runInNewContext(source, {
     window, localStorage, sessionStorage, fetch, URL, URLSearchParams,
     Date, JSON, Math, Promise, Uint8Array, TextEncoder,
