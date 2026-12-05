@@ -42,3 +42,15 @@ test("MCP OAuth refresh bounds responses, coalesces local refreshes, and uses ow
   assert.match(source, /encrypted_tokens=eq\."\+encodeURIComponent\(connection\.encrypted_tokens\)/);
   assert.match(source, /user_id=eq\."\+encodeURIComponent\(userId\)/);
 });
+
+test("MCP rejected credentials transition to recoverable reauthentication state", async () => {
+  const fs = await import("node:fs/promises");
+  const api = await fs.readFile(new URL("../api/extensions.js", import.meta.url), "utf8");
+  const ui = await fs.readFile(new URL("../extensions.js", import.meta.url), "utf8");
+  assert.match(api, /async function markMcpReauthRequired\(userId, extensionId\)/);
+  assert.match(api, /status:"reauth_required",encrypted_tokens:null,token_expires_at:null,granted_scopes:\[\]/);
+  assert.match(api, /if \(accessToken && result\.requiresOAuth\)/);
+  assert.match(api, /if \(accessToken && error\.status === 424\)/);
+  assert.match(ui, /reauthentication required — reconnect to continue/);
+  assert.match(ui, /connection\?\.status === "reauth_required"/);
+});
