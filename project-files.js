@@ -136,10 +136,13 @@
             if (existing) {
               if (!window.confirm("Timpa " + item.name + " dari backup?")) continue;
               existing.content = item.content; existing.updatedAt = item.updatedAt;
-            } else next.push(item);
+            } else {
+              if (next.some(file => file.id === item.id)) item.id = crypto.randomUUID();
+              next.push(item);
+            }
           }
           files = next;
-          activeFileId = imported[0]?.id || activeFileId;
+          activeFileId = next.find(file => file.name.toLowerCase() === imported[0]?.name.toLowerCase())?.id || activeFileId;
           if (write()) { render(); setStatus("Backup project berhasil diimpor."); }
           else { files = previous; activeFileId = previousActive; render(); setStatus("Impor dibatalkan karena penyimpanan browser penuh."); }
           event.target.value = "";
