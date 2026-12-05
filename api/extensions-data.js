@@ -41,7 +41,7 @@ function validateStoredExtension(item) {
   boundedString(m.description, 500, "Deskripsi extension", true);
   boundedString(m.developer ?? "Unknown developer", 80, "Developer");
   boundedString(m.category ?? "Other", 32, "Kategori");
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$/.test(m.version)) {
+  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(m.version)) {
     throw new Error("Versi extension harus mengikuti format semver.");
   }
   if (!Array.isArray(m.permissions) || m.permissions.length > 8 ||
