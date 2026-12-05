@@ -75,6 +75,7 @@ MCP uses Streamable HTTP. Operators must add exact trusted hostnames to:
 
 ~~~text
 ODDBEAN_ALLOWED_MCP_HOSTS=mcp.example.com
+ODDBEAN_ALLOWED_OAUTH_HOSTS=auth.example.com
 ~~~
 
 Only HTTPS endpoints using the root path or /mcp are accepted. Wildcards are not supported. OAuth discovery follows the server's Protected Resource Metadata and Authorization Server Metadata, then uses Dynamic Client Registration and Authorization Code + PKCE with S256. Servers that do not publish the required metadata, do not support Dynamic Client Registration, or require unsupported token authentication methods cannot currently connect.
@@ -97,7 +98,7 @@ See Supabase backend setup (EXTENSIONS_SUPABASE.md) for the migration, Auth conf
 - User extension records are scoped to Supabase identities and protected by Row Level Security.
 - OAuth tokens and PKCE verifiers are encrypted with AES-256-GCM using a server-side key.
 - Durable audit events are user-scoped and written by trusted server routes.
-- Production rate limiting, live third-party MCP interoperability coverage, and browser/mobile end-to-end QA are still required before a public production release.
+- Per-user server-side API rate limits are enforced through a Supabase Postgres RPC. Hosting-level WAF/edge limits, live third-party MCP interoperability coverage, and browser/mobile end-to-end QA are still required before a public production release.
 - Automatic background extension updates are not enabled; users can check and apply updates from the manager.
 
 This is a self-hostable project. Configure Supabase and Vercel secrets before using account-backed Extensions. Do not consider the feature production-ready until the live OAuth providers and MCP servers used by the deployment have been tested.
