@@ -21,8 +21,8 @@ A quick index for operators, contributors, and people evaluating the project.
 
 - Oddbean is designed for one owner per self-hosted deployment, not a shared API-key proxy.
 - Provider API keys pass through the owner's backend before being forwarded to the selected provider.
-- Chat history, projects, and project files are browser-local and do not automatically sync across devices.
-- Supabase-backed account features sync Extensions data, not the complete chat/project workspace.
+- Chat history, Projects, and project files remain local by default. Signed-in users can explicitly enable the optional Supabase Cloud Sync, then choose whether to upload the current device data or restore the existing cloud copy.
+- Cloud Sync stores one versioned workspace snapshot per account, uses owner-scoped RLS and revision checks, and pauses on cross-device conflicts rather than silently overwriting newer data.
 - MCP tools require an enabled extension, the mcp-tools permission grant, and explicit confirmation for each invocation.
 - The privacy template is a draft and must be completed and reviewed before publication.
 - No project-wide open-source license is currently declared.
