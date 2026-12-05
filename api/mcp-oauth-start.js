@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
-import { requireSupabaseUser, supabaseTable, encryptSecret, writeExtensionAudit } from "../lib/supabase.js";
+import { requireSupabaseUser, supabaseTable, encryptSecret, enforceExtensionRateLimit, writeExtensionAudit } from "../lib/supabase.js";
 import { validateMcpUrl } from "./extensions.js";
 
 function assertOrigin(req) {
@@ -58,6 +58,7 @@ export default async function handler(req, res) {
   try {
     assertOrigin(req);
     const user = await requireSupabaseUser(req);
+    await enforceExtensionRateLimit(user.id, "mcp-oauth-start", 5, 60);
     const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
     const extensionId = body.extensionId;
     if (typeof extensionId !== "string" || !/^[a-z0-9][a-z0-9._-]{1,79}$/.test(extensionId)) return res.status(400).json({ error:"Extension ID tidak valid." });
