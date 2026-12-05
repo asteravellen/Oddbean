@@ -24,7 +24,7 @@ function setSidebarOpen(open){
  const sidebar=$("#sidebar"),overlay=$("#overlay"),trigger=$("#openSide");
  if(!sidebar||!overlay)return;
  sidebar.classList.toggle("open",open);
- overlay.classList.toggle("show",open||$$$(".modal").some(m=>m.classList.contains("show")));
+ overlay.classList.toggle("show",open||$$(".modal").some(m=>m.classList.contains("show")));
  trigger?.setAttribute("aria-expanded",String(open));
  sidebar.setAttribute("aria-hidden",String(!open&&window.matchMedia("(max-width: 760px)").matches));
  if(open)$("#closeSide")?.focus();
@@ -183,7 +183,7 @@ $("#deleteProfileBtn").onclick=()=>{if(!activeProfileId){notify("Pilih profile y
 $("#saveConfigBtn").onclick=()=>{const c={apiKey:$("#apiKeyInput").value.trim(),baseUrl:$("#baseUrlInput").value.trim().replace(/\/+$/,""),model:$("#modelIdInput").value.trim(),protocol:$("#protocolInput").value};if(!c.apiKey||!c.baseUrl){$("#configStatus").textContent="API Key dan Base URL wajib diisi.";return}try{const u=new URL(c.baseUrl);if(u.protocol!=="https:"||u.username||u.password)throw Error();}catch{$("#configStatus").textContent="Gunakan Base URL HTTPS yang valid tanpa username/password.";return}const providerChanged=c.baseUrl!==providerConfig.baseUrl||c.protocol!==providerConfig.protocol;providerConfig=c;if(providerChanged){$("#modelList").replaceChildren();$("#modelSearch").value=""}if(activeProfileId){const profile=providerProfiles.find(p=>p.id===activeProfileId);if(profile){profile.config={baseUrl:c.baseUrl,model:c.model,protocol:c.protocol};sessionStorage.setItem(PROFILE_STORE,JSON.stringify(providerProfiles))}}persistProvider();updateModelLabel();$("#configStatus").textContent="Pengaturan aktif di memori halaman. API Key tidak disimpan setelah reload.";notify("Provider settings aktif.")};
 $("#testConfigBtn").onclick=async()=>{const c={apiKey:$("#apiKeyInput").value.trim(),baseUrl:$("#baseUrlInput").value.trim().replace(/\/+$/,""),model:$("#modelIdInput").value.trim(),protocol:$("#protocolInput").value};if(!c.apiKey||!c.baseUrl){$("#configStatus").textContent="Isi API Key dan Base URL dulu.";return}try{const u=new URL(c.baseUrl);if(u.protocol!=="https:"||u.username||u.password)throw Error("Base URL harus HTTPS publik tanpa username/password.");}catch(e){$("#configStatus").textContent=e.message||"Base URL tidak valid.";return}providerConfig=c;persistProvider();$("#modelList").replaceChildren();$("#modelSearch").value="";await loadModels();updateModelLabel()};
 $("#settingsBtn").onclick=$("#settingsTop").onclick=openSettings;$("#modelBtn").onclick=()=>{openModal("#modelModal");if(providerConfig.apiKey&& !$("#modelList").children.length)loadModels()};
-$("#overlay").onclick=closeModals;$("[data-close]").forEach(b=>b.onclick=closeModals);
+$("#overlay").onclick=closeModals;$$("[data-close]").forEach(b=>b.onclick=closeModals);
 $("#newChatBtn").onclick=newChat;$("#openSide").onclick=()=>setSidebarOpen(true);$("#closeSide").onclick=()=>setSidebarOpen(false);document.addEventListener("keydown",event=>{if(event.key==="Escape"&&($("#sidebar")?.classList.contains("open")||$$(".modal").some(modal=>modal.classList.contains("show"))))closeModals()});
 $("#searchChats").oninput=e=>renderRecents(e.target.value);
 function getShareText(){
