@@ -20,7 +20,7 @@
     } catch { return []; }
   };
   const write = () => {
-    try { localStorage.setItem(keyFor(activeProject()?.id), JSON.stringify(files)); return true; }
+    try { localStorage.setItem(keyFor(activeProject()?.id), JSON.stringify(files)); window.dispatchEvent(new Event("oddbean:local-data-changed")); return true; }
     catch { status.textContent = "Penyimpanan browser penuh. Perubahan belum tersimpan."; return false; }
   };
   const current = () => files.find(file => file.id === activeFileId) || null;
@@ -343,7 +343,50 @@
       const selected = saved.filter(file => file && file.inAiContext !== false).slice(0, 12);
       return selected.map(file => "\n\n[Project file: " + file.name + "]\n" + String(file.content || "").slice(0, 12000)).join("");
     },
-    getFiles(projectId) { try { const saved = JSON.parse(localStorage.getItem(keyFor(projectId)) || "[]"); return Array.isArray(saved) ? saved : []; } catch { return []; } }
+    getFiles(projectId) { try { const saved = JSON.parse(localStorage.getItem(keyFor(projectId)) || "[]"); return Array.isArray(saved) ? saved : []; } catch { return []; } },
+    getAll() {
+      const result = {};
+      const prefix = "oddbean_project_files_v1:";
+      for (let index=0; index<localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (!key || !key.startsWith(prefix)) continue;
+        const id = key.slice(prefix.length);
+        try {
+          const value = JSON.parse(localStorage.getItem(key) || "[]");
+          if (Array.isArray(value)) result[id] = value.filter(file => file && typeof file.id === "string" && typeof file.name === "string" && typeof file.content === "string");
+        } catch {}
+      }
+      if (!Object.prototype.hasOwnProperty.call(result, "personal")) result.personal = [];
+      return result;
+    },
+    replaceAll(next) {
+      if (!next || typeof next !== "object" || Array.isArray(next) || Object.keys(next).length > 1001) return false;
+      const prefix = "oddbean_project_files_v1:";
+      const cleaned = {};
+      for (const [id, value] of Object.entries(next)) {
+        if (!/^(personal|[A-Za-z0-9_-]{1,100})$/.test(id) || !Array.isArray(value) || value.length > 500) return false;
+        cleaned[id] = value.filter(file => file && typeof file.id === "string" && typeof file.name === "string" && typeof file.content === "string")
+          .map(file => ({...file, name:safeName(file.name), content:file.content.slice(0,MAX_FILE_CHARS)}));
+      }
+      const previous = {};
+      const oldKeys = [];
+      for (let index=0; index<localStorage.length; index++) {
+        const key=localStorage.key(index);
+        if (key?.startsWith(prefix)) { oldKeys.push(key); previous[key]=localStorage.getItem(key); }
+      }
+      try {
+        oldKeys.forEach(key => localStorage.removeItem(key));
+        for (const [id,value] of Object.entries(cleaned)) localStorage.setItem(prefix+id,JSON.stringify(value));
+        loadProject();
+        window.dispatchEvent(new Event("oddbean:local-data-changed"));
+        return true;
+      } catch {
+        Object.keys(localStorage).filter(key => key.startsWith(prefix)).forEach(key => localStorage.removeItem(key));
+        for (const [key,value] of Object.entries(previous)) localStorage.setItem(key,value);
+        loadProject();
+        return false;
+      }
+    }
   };
   loadProject();
 })();
