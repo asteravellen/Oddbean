@@ -29,8 +29,9 @@ test("client cloud sync stays opt-in and requires an explicit initial choice", (
   assert.match(source, /enabled:false/);
   assert.match(source, /Upload local data/);
   assert.match(source, /Restore from cloud/);
-  assert.match(source, /nothing is uploaded/i);
+  const html = read("index.html");
+  assert.match(html, /Nothing is uploaded until you enable it/i);
   assert.match(source, /MAX_BYTES = 3\.5 \* 1024 \* 1024/);
   assert.match(source, /oddbean:local-data-changed/);
-  assert.match(source, /not end-to-end encrypted/i);
+  assert.match(html, /not end-to-end encrypted/i);
 });
