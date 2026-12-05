@@ -90,6 +90,8 @@
   }
   function render() {
     root.replaceChildren();
+    const detailPanel = $("#extensionDetails");
+    if (detailPanel) { detailPanel.hidden = true; detailPanel.replaceChildren(); }
     const tabs = document.createElement("div"); tabs.className = "extension-tabs";
     [["directory","Discover"],["installed","Installed"],["create","Create"]].forEach(([id,label]) => { const b = document.createElement("button"); b.type = "button"; b.className = activeTab === id ? "active" : ""; b.textContent = label; b.addEventListener("click", () => { activeTab = id; render(); }); tabs.append(b); });
     root.append(tabs);
