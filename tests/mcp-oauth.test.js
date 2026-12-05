@@ -40,6 +40,7 @@ test("starts MCP OAuth with metadata discovery, DCR, state, and PKCE S256", asyn
   globalThis.fetch=async(input,options={})=>{
     const url=new URL(input); calls.push({url:url.toString(),method:options.method||"GET",body:options.body});
     if(url.pathname==="/auth/v1/user") return json({id:"user-1",email:"user@example.com"});
+    if(url.pathname==="/rest/v1/rpc/consume_extension_rate_limit") return json(true);
     if(url.pathname==="/rest/v1/extension_installs" && url.searchParams.get("select")==="extension_id,manifest,source") return json([{extension_id:"my-mcp",manifest:{type:"mcp",name:"My MCP"},source:{url:"https://mcp.example.com/mcp"}}]);
     if(url.pathname==="/rest/v1/extension_installs" && url.searchParams.get("select")==="enabled,granted_permissions") return json([{enabled:true,granted_permissions:["mcp-tools"]}]);
     if(url.pathname==="/.well-known/oauth-protected-resource/mcp") return json({},404);
