@@ -141,6 +141,13 @@
     if (!response.ok) { write(null); return null; }
     return response.json();
   }
+  window.addEventListener("storage", event => {
+    if (event.key !== KEY) return;
+    identityVersion++;
+    sessionVersion++;
+    session = read();
+    listeners.forEach(listener => { try { listener(session); } catch {} });
+  });
   function onChange(listener) { listeners.add(listener); return () => listeners.delete(listener); }
   window.addEventListener?.("storage", event => {
     if (event.key !== KEY) return;
