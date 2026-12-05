@@ -54,3 +54,13 @@ test("MCP rejected credentials transition to recoverable reauthentication state"
   assert.match(ui, /reauthentication required — reconnect to continue/);
   assert.match(ui, /connection\?\.status === "reauth_required"/);
 });
+
+test("uninstall removes MCP credentials, pending OAuth transactions, and approvals", async () => {
+  const fs = await import("node:fs/promises");
+  const api = await fs.readFile(new URL("../api/extensions-data.js", import.meta.url), "utf8");
+  const ui = await fs.readFile(new URL("../extensions.js", import.meta.url), "utf8");
+  assert.match(api, /supabaseTable\("mcp_connections", ownerFilter, \{ method:"DELETE" \}\)/);
+  assert.match(api, /supabaseTable\("extension_oauth_transactions", ownerFilter, \{ method:"DELETE" \}\)/);
+  assert.match(api, /supabaseTable\("mcp_tool_approvals", ownerFilter, \{ method:"DELETE" \}\)/);
+  assert.match(ui, /if \(!response\.ok\) throw new Error\("Gagal menghapus data extension dari cloud/);
+});
