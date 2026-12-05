@@ -165,3 +165,21 @@ test("a sign-in response started before a later sign-out cannot restore the sess
   assert.equal(await pendingSignIn,null);
   assert.equal(store.has("oddbean.supabase.session.v1"),false);
 });
+
+
+test("auth session changes in another browser tab update the active session", async () => {
+  const source = fs.readFileSync(new URL("../auth.js", import.meta.url), "utf8");
+  const store = new Map([["oddbean.supabase.session.v1", JSON.stringify({access_token:"first-access",refresh_token:"first-refresh",expires_at:Math.floor(Date.now()/1000)+3600})]]);
+  const localStorage = {getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,String(value)),removeItem:key=>store.delete(key)};
+  let storageListener;
+  const window={location:{search:"",href:"https://oddbean.example/"},addEventListener:(name,listener)=>{if(name==="storage")storageListener=listener;}};
+  const fetch=async url=>{
+    if(String(url)==="/api/auth-config") return {ok:true,json:async()=>({url:"https://project.supabase.co",anonKey:"public-test-key"})};
+    throw new Error("Unexpected fetch: "+url);
+  };
+  vm.runInNewContext(source,{window,localStorage,sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},fetch,URL,URLSearchParams,Date,JSON,Math,Promise,Uint8Array,TextEncoder,btoa:value=>Buffer.from(value,"binary").toString("base64")});
+  store.set("oddbean.supabase.session.v1",JSON.stringify({access_token:"second-access",refresh_token:"second-refresh",expires_at:Math.floor(Date.now()/1000)+3600,user:{id:"user-2"}}));
+  storageListener({key:"oddbean.supabase.session.v1"});
+  assert.equal(await window.OddbeanAuth.getAccessToken(),"second-access");
+  assert.equal(await window.OddbeanAuth.getUser(),null);
+});
