@@ -62,8 +62,9 @@ export default async function handler(req, res) {
     const extensionId = body.extensionId;
     if (typeof extensionId !== "string" || !/^[a-z0-9][a-z0-9._-]{1,79}$/.test(extensionId)) return res.status(400).json({ error:"Extension ID tidak valid." });
     const serverUrl = validateMcpUrl(body.url);
-    const installed = await supabaseTable("extension_installs", "select=extension_id,manifest&user_id=eq." + encodeURIComponent(user.id) + "&extension_id=eq." + encodeURIComponent(extensionId));
+    const installed = await supabaseTable("extension_installs", "select=extension_id,manifest,source&user_id=eq." + encodeURIComponent(user.id) + "&extension_id=eq." + encodeURIComponent(extensionId));
     if (!installed?.length || installed[0].manifest?.type !== "mcp") return res.status(404).json({ error:"Pasang extension MCP ini terlebih dahulu." });
+    if (validateMcpUrl(installed[0].source?.url) !== serverUrl) return res.status(403).json({ error:"URL MCP tidak cocok dengan source extension yang terpasang." });
     const grants = await supabaseTable("extension_installs","select=enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(extensionId));
     if (grants?.[0]?.enabled !== true || !(grants[0].granted_permissions || []).includes("mcp-tools")) return res.status(403).json({ error:"Aktifkan extension dan setujui izin mcp-tools sebelum menghubungkan akun." });
     const appUrl = process.env.ODDBEAN_APP_URL;
