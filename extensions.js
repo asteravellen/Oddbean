@@ -244,8 +244,8 @@
     if (item.manifest.type === "mcp" && item.source?.url) {
       const connection = mcpConnections.find(entry => entry.extension_id === item.manifest.id);
       const status = document.createElement("p"); status.className = "extension-note";
-      status.textContent = "OAuth connection: " + (connection?.status === "reauth_required" ? "reauthentication required — reconnect to continue" : connection?.status || "not connected");
-      const connect = document.createElement("button"); connect.type = "button"; connect.className = "primary"; connect.textContent = connection?.status === "connected" || connection?.status === "reauth_required" ? "Reconnect OAuth" : "Connect with OAuth";
+      status.textContent = "OAuth connection: " + (["reauth_required","error"].includes(connection?.status) ? "reauthentication required — reconnect to continue" : connection?.status || "not connected");
+      const connect = document.createElement("button"); connect.type = "button"; connect.className = "primary"; connect.textContent = connection?.status === "connected" || ["reauth_required","error"].includes(connection?.status) ? "Reconnect OAuth" : "Connect with OAuth";
       connect.addEventListener("click", async () => {
         connect.disabled = true; connect.textContent = "Preparing secure connection…";
         try {
