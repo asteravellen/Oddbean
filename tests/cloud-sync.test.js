@@ -104,3 +104,18 @@ test("project-file restore guards rollback when browser storage remains unavaila
   assert.match(source, /catch \\{\\s*try \\{/);
   assert.match(source, /for \\(const \\[key,value\\] of Object\\.entries\\(previous\\)\\) localStorage\\.setItem\\(key,value\\);/);
 });
+
+test("project file export bundles can be validated and restored through the import control", () => {
+  const source = read("project-files.js");
+  assert.match(source, /format === "oddbean-project-files-v1"/);
+  assert.match(source, /payload\.files\.length > 500/);
+  assert.match(source, /item\.content\.length > MAX_FILE_CHARS/);
+  assert.match(source, /Backup project berhasil diimpor/);
+  assert.match(source, /if \(next\.some\(file => file\.id === item\.id\)\) item\.id = crypto\.randomUUID\(\)/);
+});
+
+test("project file download keeps the object URL alive briefly for mobile browsers", () => {
+  const source = read("project-files.js");
+  assert.match(source, /window\.setTimeout\(\(\) => URL\.revokeObjectURL\(url\), 1000\)/);
+  assert.doesNotMatch(source, /anchor\.remove\(\); URL\.revokeObjectURL\(url\);/);
+});
