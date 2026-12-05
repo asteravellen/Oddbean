@@ -19,7 +19,7 @@ Do not put service-role keys, encryption keys, OAuth tokens, or provider client 
 ## Database
 
 1. Create a Supabase project.
-2. Apply `supabase/migrations/202612050001_extensions_backend.sql` using the Supabase CLI or SQL editor.
+2. Apply the migrations in `supabase/migrations/` in timestamp order, including the Extensions backend, database hardening, MCP approval, `workspace_cloud_sync`, and `workspace_sync_revision_guard` migrations.
 3. Enable the sign-in methods you intend to offer under Authentication → Providers.
 4. Add the production and preview callback URLs to Authentication → URL Configuration.
 5. Configure the Vercel environment variables above and redeploy after the implementation is complete.
@@ -33,7 +33,9 @@ Do not put service-role keys, encryption keys, OAuth tokens, or provider client 
 - MCP OAuth access/refresh tokens and PKCE verifiers are encrypted server-side with AES-256-GCM before persistence.
 - OAuth state is random, hashed at rest, short-lived, and single-use.
 - Audit events are written by server routes; users can read only their own events.
-- The database migration intentionally does not grant browser access to OAuth transactions or encrypted credentials.
+- The database migrations intentionally do not grant browser access to OAuth transactions or encrypted credentials.
+- Optional Cloud Sync uses a separate `workspace_sync` table with per-user RLS. Authenticated clients can read/delete only their own row; a narrowly scoped `SECURITY DEFINER` RPC validates the signed-in user, payload shape, size, and expected revision before writing. No service-role key is exposed to the browser.
+- Cloud Sync is off by default and requires an explicit initial Upload or Restore choice. Workspace snapshots are not end-to-end encrypted; operators with database access can read them.
 
 ## Current rollout status
 
