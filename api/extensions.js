@@ -148,6 +148,37 @@ async function discoverMcp(rawUrl) {
   };
 }
 
+
+async function invokeMcp(rawUrl, toolName, args) {
+  const url = validateMcpUrl(rawUrl);
+  if (typeof toolName !== "string" || !/^[A-Za-z0-9_.-]{1,100}$/.test(toolName)) throw new Error("Nama MCP tool tidak valid.");
+  if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Arguments harus berupa object JSON.");
+  if (Buffer.byteLength(JSON.stringify(args)) > 32 * 1024) throw new Error("Arguments melebihi batas 32 KB.");
+
+  const init = await mcpPost(url, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "Oddbean", version: "1.0.0" } } });
+  if (init.result?.error || init.result?.jsonrpc !== "2.0" || init.result?.id !== 1 || !init.result?.result?.protocolVersion) throw new Error("MCP initialize mengembalikan respons yang tidak valid.");
+  const sessionId = init.sessionId;
+  await mcpPost(url, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId);
+  const listed = await mcpPost(url, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, sessionId);
+  const tools = listed.result?.result?.tools;
+  if (listed.result?.jsonrpc !== "2.0" || listed.result?.id !== 2 || !Array.isArray(tools)) throw new Error("MCP server tidak mengembalikan daftar tools yang valid.");
+  if (!tools.some(tool => tool && tool.name === toolName)) throw new Error("Tool tidak ditemukan pada MCP server. Muat ulang daftar tools.");
+
+  const called = await mcpPost(url, { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: toolName, arguments: args } }, sessionId);
+  if (called.result?.jsonrpc !== "2.0" || called.result?.id !== 3 || !called.result?.result || typeof called.result.result !== "object") throw new Error("MCP server mengembalikan hasil tool yang tidak valid.");
+  const result = called.result.result;
+  return {
+    isError: Boolean(result.isError),
+    content: Array.isArray(result.content) ? result.content.slice(0, 30).map(item => ({
+      type: String(item?.type || "text").slice(0, 20),
+      text: typeof item?.text === "string" ? item.text.slice(0, 12000) : undefined,
+      mimeType: typeof item?.mimeType === "string" ? item.mimeType.slice(0, 100) : undefined,
+      data: typeof item?.data === "string" ? "[binary content omitted]" : undefined
+    })) : [],
+    structuredContent: result.structuredContent && typeof result.structuredContent === "object" ? result.structuredContent : undefined
+  };
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -160,6 +191,7 @@ export default async function handler(req, res) {
     if (Buffer.byteLength(JSON.stringify(body)) > MAX_BODY) return res.status(413).json({ error: "Request terlalu besar." });
     if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl, body.ref));
     if (body.action === "mcp-discover") return res.status(200).json(await discoverMcp(body.url));
+    if (body.action === "mcp-call") return res.status(200).json(await invokeMcp(body.url, body.toolName, body.arguments));
     return res.status(400).json({ error: "Action extension tidak dikenal." });
   } catch (error) {
     const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 400;
