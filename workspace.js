@@ -8,7 +8,7 @@
     catch { return fallback; }
   };
   const safeWrite = (key, value) => {
-    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    try { localStorage.setItem(key, JSON.stringify(value)); if (key === PROJECTS_KEY) window.dispatchEvent(new Event("oddbean:local-data-changed")); return true; }
     catch { return false; }
   };
   let projects = safeRead(PROJECTS_KEY, []);
@@ -131,7 +131,23 @@
     $("#projectInstructions").value = "";
     setActive(project.id);
   });
-  window.OddbeanWorkspace = { getActiveProject, getProjectById: id => projects.find(project => project.id === id) || null, getProjects: () => [...projects], setActiveProject: setActive, renderProjects };
+  function replaceAll(nextProjects, nextActiveId = "") {
+    if (!Array.isArray(nextProjects) || nextProjects.length > 1000) return false;
+    const cleaned = nextProjects.filter(project => project && typeof project.id === "string")
+      .map(project => ({ id:project.id, name:String(project.name || "Untitled project").slice(0,60),
+        description:String(project.description || "").slice(0,180),
+        instructions:String(project.instructions || "").slice(0,5000),
+        createdAt:Number(project.createdAt) || Date.now() }));
+    const previousProjects = projects, previousActive = activeId;
+    projects = cleaned;
+    activeId = projects.some(project => project.id === nextActiveId) ? nextActiveId : "";
+    if (!safeWrite(PROJECTS_KEY, projects)) { projects=previousProjects; activeId=previousActive; return false; }
+    try { localStorage.setItem(ACTIVE_KEY, activeId); } catch {}
+    renderProjectSelect(); renderProjects();
+    window.dispatchEvent(new CustomEvent("oddbean:project-change", { detail:getActiveProject() }));
+    return true;
+  }
+  window.OddbeanWorkspace = { getActiveProject, getProjectById: id => projects.find(project => project.id === id) || null, getProjects: () => [...projects], setActiveProject: setActive, renderProjects, replaceAll };
   renderProjectSelect();
   renderProjects();
 })();
