@@ -2,11 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateManifest } from "../lib/extensions.js";
 
-const base = { id: "sample-extension", name: "Sample Extension", version: "1.2.3", description: "A sample extension.", type: "skill", developer: "Oddbean", category: "Writing", permissions: [], skills: ["skills/sample/SKILL.md"], commands: [{ id: "draft", description: "Draft text", prompt: "Help draft a clear text." }] };
+const base = { schemaVersion: 1, id: "sample-extension", name: "Sample Extension", version: "1.2.3", description: "A sample extension.", type: "skill", developer: "Oddbean", category: "Writing", permissions: [], skills: ["skills/sample/SKILL.md"], commands: [{ id: "draft", description: "Draft text", prompt: "Help draft a clear text." }] };
 
 test("validates a minimal Oddbean extension manifest", () => {
   assert.equal(validateManifest(base).id, "sample-extension");
   assert.equal(validateManifest(base).commands[0].id, "draft");
+});
+
+test("rejects unsupported manifest schema versions", () => {
+  assert.throws(() => validateManifest({ ...base, schemaVersion: 2 }));
+  assert.throws(() => validateManifest({ ...base, schemaVersion: undefined }));
 });
 
 test("rejects invalid manifest IDs, versions, permissions, paths, and duplicate commands", () => {
