@@ -25,6 +25,7 @@
     const payload = {
       format:FORMAT,
       schemaVersion:VERSION,
+      appVersion:"1.0.0",
       exportedAt:new Date().toISOString(),
       data:{
         chats:window.OddbeanChatStore.getAll(),
@@ -39,7 +40,11 @@
   }
   function validate(payload) {
     if (!payload || payload.format !== FORMAT || payload.schemaVersion !== VERSION || !payload.data || typeof payload.data !== "object")
-      throw new Error("Format backup Oddbean tidak dikenali atau versinya tidak didukung.");
+      throw new Error("Format backup Oddbean tidak dikenali atau versi skemanya tidak didukung.");
+    if (payload.appVersion != null && (typeof payload.appVersion !== "string" || !/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(payload.appVersion)))
+      throw new Error("Metadata versi aplikasi dalam backup tidak valid.");
+    if (payload.exportedAt != null && (typeof payload.exportedAt !== "string" || !Number.isFinite(Date.parse(payload.exportedAt))))
+      throw new Error("Tanggal pembuatan backup tidak valid.");
     const { chats, projects, activeProjectId, projectFiles } = payload.data;
     if (!Array.isArray(chats) || chats.length > MAX_CHATS) throw new Error("Daftar chat dalam backup tidak valid.");
     if (!Array.isArray(projects) || projects.length > MAX_PROJECTS) throw new Error("Daftar Projects dalam backup tidak valid.");
@@ -76,7 +81,8 @@
       for (const file of files) {
         if (!file || typeof file.id !== "string" || !file.id || fileIds.has(file.id) ||
             typeof file.name !== "string" || !file.name.trim() || file.name.length > 100 ||
-            typeof file.content !== "string" || file.content.length > MAX_FILE_CHARS)
+            typeof file.content !== "string" || file.content.length > MAX_FILE_CHARS ||
+            /[\\\\/:*?"<>|]/.test(file.name) || file.name !== file.name.trim())
           throw new Error("Ada file project yang tidak valid.");
         fileIds.add(file.id); totalFiles++;
       }
