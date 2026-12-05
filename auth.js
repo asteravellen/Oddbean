@@ -37,6 +37,7 @@
   }
   let refreshPromise = null;
   let sessionVersion = 0;
+  let identityVersion = 0;
   async function getAccessToken() {
     if (!session) session = read();
     if (!session?.access_token) return "";
@@ -61,16 +62,19 @@
     return session?.access_token || "";
   }
   async function signIn(email, password) {
+    identityVersion++;
     const next = await authRequest("token?grant_type=password", { email, password });
     write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
     return next.user || null;
   }
   async function signUp(email, password) {
+    identityVersion++;
     const next = await authRequest("signup", { email, password });
     if (next.access_token) write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
     return next;
   }
   async function signInWithOAuth(provider) {
+    identityVersion++;
     if (!["google", "discord", "github"].includes(provider)) throw new Error("Provider login tidak didukung.");
     const cfg = await config();
     if (!window.crypto?.subtle || !window.crypto?.getRandomValues) throw new Error("Browser ini belum mendukung login OAuth yang aman.");
@@ -99,6 +103,7 @@
       if (!code || !verifier) throw new Error(params.get("error_description") || params.get("error") || "OAuth callback tidak lengkap. Coba login lagi.");
       const next = await authRequest("token?grant_type=pkce", { auth_code:code, code_verifier:verifier });
       if (!next.access_token) throw new Error("Provider tidak mengembalikan sesi login.");
+      identityVersion++;
       write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
       const clean = new URL(window.location.href);
       clean.searchParams.delete("oddbean_auth");
@@ -116,10 +121,12 @@
     return true;
   }
   async function signOut() {
+    const operation = ++identityVersion;
     const token = await getAccessToken();
+    if (operation !== identityVersion) return;
     const version = sessionVersion;
     if (token) { try { await authRequest("logout", {}, token); } catch {} }
-    if (sessionVersion === version && session?.access_token === token) write(null);
+    if (operation === identityVersion && sessionVersion === version && session?.access_token === token) write(null);
   }
   async function getUser() {
     const token = await getAccessToken();
