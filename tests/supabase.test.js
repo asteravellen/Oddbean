@@ -35,11 +35,13 @@ test("rejects missing or malformed encryption keys", () => {
 test("enforces atomic server-side rate limit decisions", async () => {
   const previous = {
     url:process.env.SUPABASE_URL,
-    service:process.env.SUPABASE_SERVICE_ROLE_KEY
+    service:process.env.SUPABASE_SERVICE_ROLE_KEY,
+    anon:process.env.SUPABASE_ANON_KEY
   };
   const originalFetch = globalThis.fetch;
   process.env.SUPABASE_URL = "https://project.supabase.co";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-key";
+  process.env.SUPABASE_ANON_KEY = "public-anon-key";
   let decision = true;
   globalThis.fetch = async (url, options) => {
     assert.match(String(url), /\/rest\/v1\/rpc\/consume_extension_rate_limit$/);
@@ -56,5 +58,6 @@ test("enforces atomic server-side rate limit decisions", async () => {
     globalThis.fetch = originalFetch;
     if (previous.url === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = previous.url;
     if (previous.service === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = previous.service;
+    if (previous.anon === undefined) delete process.env.SUPABASE_ANON_KEY; else process.env.SUPABASE_ANON_KEY = previous.anon;
   }
 });
