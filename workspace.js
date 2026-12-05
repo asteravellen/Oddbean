@@ -26,6 +26,7 @@
   const setActive = (id) => {
     activeId = projects.some(project => project.id === id) ? id : "";
     try { localStorage.setItem(ACTIVE_KEY, activeId); } catch {}
+    window.dispatchEvent(new Event("oddbean:local-data-changed"));
     renderProjectSelect();
     renderProjects();
     window.dispatchEvent(new CustomEvent("oddbean:project-change", { detail: getActiveProject() }));
