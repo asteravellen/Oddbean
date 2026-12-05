@@ -158,7 +158,7 @@
     setActive(project.id);
   });
   const openPromptLibrary = () => { renderPrompts(); $("#overlay")?.classList.add("show"); $("#agentsModal")?.classList.add("show"); };
-  $("#promptLibraryBtn")?.addEventListener("click", openPromptLibrary);
+
   $("#promptLibraryComposerBtn")?.addEventListener("click", openPromptLibrary);
   $("#savePromptPresetBtn")?.addEventListener("click", () => {
     const name = ($("#promptPresetName")?.value || "").trim();
