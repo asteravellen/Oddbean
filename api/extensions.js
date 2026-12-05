@@ -92,7 +92,7 @@ async function importGitHub(repositoryUrl, selectedRef = "") {
   };
 }
 
-export function validateMcpUrl(value) {
+function validateMcpUrl(value) {
   let url;
   try { url = new URL(String(value || "")); } catch { throw new Error("MCP server URL tidak valid."); }
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
