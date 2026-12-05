@@ -5,7 +5,7 @@ function attachCodeLabResponse(body,content){
  const button=document.createElement("button");button.type="button";button.className="codelab-response-action";button.textContent="Open in Code Lab";
  button.onclick=()=>{
   if(!window.OddbeanCodeLab?.stageAiResponse(content)){notify("Belum menemukan minimal dua code block HTML/CSS/JS berlabel.");return}
-  $("#overlay")?.classList.add("show");$("#codeLabModal")?.classList.add("show");
+  openModal("#codeLabModal");
  };
  actions.prepend(button);
 }
@@ -24,7 +24,7 @@ function setSidebarOpen(open){
  const sidebar=$("#sidebar"),overlay=$("#overlay"),trigger=$("#openSide");
  if(!sidebar||!overlay)return;
  sidebar.classList.toggle("open",open);
- overlay.classList.toggle("show",open||$(".modal").some(m=>m.classList.contains("show")));
+ overlay.classList.toggle("show",open||$$(".modal").some(m=>m.classList.contains("show")));
  trigger?.setAttribute("aria-expanded",String(open));
  sidebar.setAttribute("aria-hidden",String(!open&&window.matchMedia("(max-width: 760px)").matches));
  if(open)$("#closeSide")?.focus();
@@ -32,7 +32,7 @@ function setSidebarOpen(open){
 }
 function openModal(id){setSidebarOpen(false);$("#overlay").classList.add("show");$(id).classList.add("show")}
 function closeModals(){
- $(".modal").forEach(m=>m.classList.remove("show"));
+ $$(".modal").forEach(m=>m.classList.remove("show"));
  setSidebarOpen(false);
  $("#overlay").classList.remove("show");
 }
@@ -79,8 +79,8 @@ function renderSafeMarkdown(target,source){
  closeList();target.innerHTML=out.join(""); 
 }
 function addMessage(role,text,scroll=true){const d=document.createElement("article");d.className="message "+role;const who=document.createElement("div");who.className="who";who.textContent=role==="user"?"You":"Oddbean";const body=document.createElement("div");body.className="message-body";const content=typeof text==="string"?text:JSON.stringify(text);if(role==="assistant")renderSafeMarkdown(body,content);else body.textContent=content;d.append(who,body);if(role==="assistant"){const actions=document.createElement("div");actions.className="message-actions";const copy=document.createElement("button");copy.type="button";copy.textContent="Copy";copy.onclick=async()=>{try{await navigator.clipboard.writeText(body.textContent);notify("Jawaban disalin.")}catch{notify("Clipboard tidak tersedia.")}};const retry=document.createElement("button");retry.type="button";retry.textContent="Regenerate";retry.onclick=regenerateLast;actions.append(copy,retry);d.append(actions);attachPatchReview(body,content,getCurrent()?.projectId||"");attachCodeLabResponse(body,content)}conversation.append(d);if(scroll)d.scrollIntoView({block:"end",behavior:"smooth"});return body}
-function newChat(){if(activeRequestController)activeRequestController.abort();activeChat=null;conversation.innerHTML="";welcome.style.display="block";prompt.value="";attachments=[];renderAttachments();renderRecents($("#searchChats").value);$("#sidebar").classList.remove("open");$("#overlay").classList.remove("show");prompt.focus()}
-function loadChat(id){activeChat=id;renderMessages();renderRecents($("#searchChats").value);$("#sidebar").classList.remove("open");$("#overlay").classList.remove("show")}
+function newChat(){if(activeRequestController)activeRequestController.abort();activeChat=null;conversation.innerHTML="";welcome.style.display="block";prompt.value="";attachments=[];renderAttachments();renderRecents($("#searchChats").value);setSidebarOpen(false);prompt.focus()}
+function loadChat(id){activeChat=id;renderMessages();renderRecents($("#searchChats").value);setSidebarOpen(false)}
 function ensureChat(){if(getCurrent())return getCurrent();const project=window.OddbeanWorkspace?.getActiveProject?.();const chat={id:crypto.randomUUID(),title:"New chat",messages:[],updated:Date.now(),projectId:project?.id||""};chats.push(chat);activeChat=chat.id;return chat}
 function renderAttachments(){const root=$("#attachmentList");root.innerHTML="";attachments.forEach((f,i)=>{const b=document.createElement("button");b.className="attachment-chip";b.textContent="📎 "+f.name+(f.dataUrl?" · "+(f.kind==="image"?"image":"PDF"):"")+" ×";b.title="Remove "+f.name;b.onclick=()=>{attachments.splice(i,1);renderAttachments()};root.append(b)})}
 function showFiles(){const root=$("#filesList");root.innerHTML="";if(!attachments.length){root.innerHTML='<p class="empty-history">No files attached to this draft.</p>';return}attachments.forEach(f=>{const p=document.createElement("p");p.className="file-row";p.textContent=f.name+" · "+(f.text?f.text.length+" characters":f.kind==="image"?"Image · vision input":f.kind==="file"?"PDF · document input":"no extracted text");root.append(p)})}
@@ -184,7 +184,7 @@ $("#saveConfigBtn").onclick=()=>{const c={apiKey:$("#apiKeyInput").value.trim(),
 $("#testConfigBtn").onclick=async()=>{const c={apiKey:$("#apiKeyInput").value.trim(),baseUrl:$("#baseUrlInput").value.trim().replace(/\/+$/,""),model:$("#modelIdInput").value.trim(),protocol:$("#protocolInput").value};if(!c.apiKey||!c.baseUrl){$("#configStatus").textContent="Isi API Key dan Base URL dulu.";return}try{const u=new URL(c.baseUrl);if(u.protocol!=="https:"||u.username||u.password)throw Error("Base URL harus HTTPS publik tanpa username/password.");}catch(e){$("#configStatus").textContent=e.message||"Base URL tidak valid.";return}providerConfig=c;persistProvider();$("#modelList").replaceChildren();$("#modelSearch").value="";await loadModels();updateModelLabel()};
 $("#settingsBtn").onclick=$("#settingsTop").onclick=openSettings;$("#modelBtn").onclick=()=>{openModal("#modelModal");if(providerConfig.apiKey&& !$("#modelList").children.length)loadModels()};
 $("#overlay").onclick=closeModals;$$("[data-close]").forEach(b=>b.onclick=closeModals);
-$("#newChatBtn").onclick=newChat;$("#openSide").onclick=()=>setSidebarOpen(true);$("#closeSide").onclick=()=>setSidebarOpen(false);document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("#sidebar")?.classList.contains("open"))setSidebarOpen(false)});
+$("#newChatBtn").onclick=newChat;$("#openSide").onclick=()=>setSidebarOpen(true);$("#closeSide").onclick=()=>setSidebarOpen(false);const syncSidebarAccessibility=()=>{const sidebar=$("#sidebar");if(sidebar&&!sidebar.classList.contains("open"))sidebar.setAttribute("aria-hidden",String(window.matchMedia("(max-width: 760px)").matches))};syncSidebarAccessibility();window.addEventListener("resize",syncSidebarAccessibility);document.addEventListener("keydown",event=>{if(event.key==="Escape"&&($("#sidebar")?.classList.contains("open")||$$(".modal").some(modal=>modal.classList.contains("show"))))closeModals()});
 $("#searchChats").oninput=e=>renderRecents(e.target.value);
 function getShareText(){
  const chat=getCurrent();
@@ -205,13 +205,13 @@ $("#shareBtn").onclick=async()=>{
   else notify("Fitur berbagi tidak tersedia di browser ini.");
  }catch(error){if(error?.name!=="AbortError")notify("Gagal membagikan percakapan.");}
 };
-$("#modelHubBtn").onclick=()=>{$("#modelBtn").click();$("#sidebar").classList.remove("open")};
+$("#modelHubBtn").onclick=()=>{$("#modelBtn").click();setSidebarOpen(false)};
 $("#projectsBtn").onclick=()=>{window.OddbeanWorkspace?.renderProjects?.();openModal("#projectsModal")};
-$("#codeLabBtn").onclick=()=>{openModal("#codeLabModal");$("#sidebar").classList.remove("open")};
-$("#filesBtn").onclick=()=>{showFiles();openModal("#filesModal")};
+$("#codeLabBtn").onclick=()=>openModal("#codeLabModal");
+
 $("#usageBtn").onclick=()=>{renderUsage();openModal("#usageModal")};
-$("#archivedChatsBtn").onclick=()=>{showArchived=!showArchived;$("#archivedChatsBtn").classList.toggle("active",showArchived);$("#newChatBtn").classList.toggle("active",!showArchived);renderRecents($("#searchChats").value)};
-$("#exportChatsBtn").onclick=()=>{const blob=new Blob([JSON.stringify(chats,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="oddbean-chats.json";a.click();URL.revokeObjectURL(url);notify("Chat history diekspor.")};
+$("#archivedChatsBtn").onclick=()=>{showArchived=!showArchived;$("#archivedChatsBtn").classList.toggle("active",showArchived);$("#newChatBtn").classList.toggle("active",!showArchived);renderRecents($("#searchChats").value);setSidebarOpen(false)};
+$("#exportChatsBtn").onclick=()=>{const blob=new Blob([JSON.stringify(chats,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="oddbean-chats.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Chat history diekspor.");setSidebarOpen(false)};
 
 function recordUsage(status,startedAt,promptChars,responseChars,error=""){let host="Unknown provider";try{host=new URL(providerConfig.baseUrl).host}catch{}usageLogs.unshift({time:Date.now(),provider:host,model:providerConfig.model||"Unknown model",status,promptChars,responseChars,duration:Date.now()-startedAt,error:String(error||"").slice(0,240)});usageLogs=usageLogs.slice(0,100);try{localStorage.setItem(USAGE_STORE,JSON.stringify(usageLogs))}catch{notify("Usage log tidak dapat disimpan: penyimpanan browser penuh.")}}
 function renderUsage(){const summary=$("#usageSummary"),logs=$("#usageLogs");const total=usageLogs.length,success=usageLogs.filter(x=>x.status==="success").length,failed=usageLogs.filter(x=>x.status==="error").length,chars=usageLogs.reduce((n,x)=>n+(x.promptChars||0)+(x.responseChars||0),0);summary.innerHTML="";[["Requests",total],["Success",success],["Errors",failed],["Estimated tokens",Math.ceil(chars/4)]].forEach(([label,value])=>{const card=document.createElement("div");card.className="usage-stat";const strong=document.createElement("b");strong.textContent=String(value);const small=document.createElement("small");small.textContent=label;card.append(strong,small);summary.append(card)});logs.innerHTML="";const status=document.createElement("p");status.className="usage-provider-status";status.textContent=providerConfig.apiKey&&providerConfig.baseUrl?"Provider configured · "+providerConfig.model:"Provider not configured";logs.append(status);if(!usageLogs.length){const empty=document.createElement("p");empty.className="empty-history";empty.textContent="Belum ada request tercatat.";logs.append(empty);return}usageLogs.slice(0,20).forEach(item=>{const row=document.createElement("div");row.className="usage-log";const main=document.createElement("div");const title=document.createElement("b");title.textContent=item.model+" · "+item.provider;const detail=document.createElement("small");detail.textContent=new Date(item.time).toLocaleString()+" · "+item.status+" · "+Math.round(item.duration/1000)+"s · ~"+Math.ceil(((item.promptChars||0)+(item.responseChars||0))/4)+" tokens";main.append(title,detail);row.append(main);if(item.error){const error=document.createElement("small");error.className="usage-error";error.textContent=item.error;row.append(error)}logs.append(row)})}
