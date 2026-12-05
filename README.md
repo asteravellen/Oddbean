@@ -21,7 +21,7 @@
 
 <a href="https://github.com/asteravellen/Oddbean/stargazers"><img src="https://img.shields.io/github/stars/asteravellen/Oddbean?style=for-the-badge&logo=github&label=STARS&color=9dce38" alt="GitHub stars" /></a>
 <a href="https://github.com/asteravellen/Oddbean/network/members"><img src="https://img.shields.io/github/forks/asteravellen/Oddbean?style=for-the-badge&label=FORKS&color=38583b" alt="GitHub forks" /></a>
-<a href="https://img.shields.io/github/last-commit/asteravellen/Oddbean"><img src="https://img.shields.io/github/last-commit/asteravellen/Oddbean?style=for-the-badge&color=38583b&label=LAST%20UPDATE" alt="Last commit" /></a>
+<a href="https://github.com/asteravellen/Oddbean/commits/main"><img src="https://img.shields.io/github/last-commit/asteravellen/Oddbean?style=for-the-badge&color=38583b&label=LAST%20UPDATE" alt="Last commit" /></a>
 
 <br />
 
@@ -101,6 +101,32 @@ Keep reusable prompts close and ready for your next task.
 </td>
 </tr>
 </table>
+
+### ✧ A simple flow, from idea to experiment
+
+<div align="center">
+
+**01 · EXPLORE**  
+<sub>Start with a conversation in AI Chat.</sub>
+
+<br />↓<br />
+
+**02 · COMPARE**  
+<sub>Check different model responses side by side.</sub>
+
+<br />↓<br />
+
+**03 · ORGANIZE**  
+<sub>Keep related conversations and files in Projects.</sub>
+
+<br />↓<br />
+
+**04 · EXPERIMENT**  
+<sub>Try front-end ideas in Code Lab and review proposed changes.</sub>
+
+</div>
+
+The pieces are designed to sit close together, so you can move from asking a question to testing an idea without losing the surrounding project context.
 
 ## ⇄ Bring the models you work with
 
