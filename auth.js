@@ -142,6 +142,13 @@
     return response.json();
   }
   function onChange(listener) { listeners.add(listener); return () => listeners.delete(listener); }
+  window.addEventListener?.("storage", event => {
+    if (event.key !== KEY) return;
+    sessionVersion++;
+    identityVersion++;
+    session = read();
+    listeners.forEach(listener => { try { listener(session); } catch {} });
+  });
   const callbackPromise = handleOAuthCallback().catch(() => false);
   window.OddbeanAuth = { config, getAccessToken, getUser, signIn, signUp, signInWithOAuth, signOut, onChange, ready:() => callbackPromise, isSignedIn:() => Boolean(session || read()) };
 })();
