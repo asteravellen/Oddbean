@@ -215,6 +215,18 @@
         finally { refresh.disabled = false; }
       });
       details.append(status, connect, refresh);
+      if (connection?.status === "connected") {
+        const disconnect = document.createElement("button"); disconnect.type = "button"; disconnect.className = "danger-quiet"; disconnect.textContent = "Disconnect OAuth";
+        disconnect.addEventListener("click", async () => {
+          if (!confirm("Cabut koneksi OAuth untuk " + item.manifest.name + "?")) return;
+          const token = await window.OddbeanAuth.getAccessToken();
+          const response = await fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"disconnect", extensionId:item.manifest.id }) });
+          if (!response.ok) { notify("Gagal mencabut koneksi OAuth."); return; }
+          mcpConnections = mcpConnections.map(entry => entry.extension_id === item.manifest.id ? { ...entry, status:"revoked" } : entry);
+          showDetails(item); notify("Koneksi OAuth dicabut.");
+        });
+        details.append(disconnect);
+      }
     }
     (item.skills || []).forEach(skill => { const label = document.createElement("b"); label.textContent = "Skill · " + skill.name; const body = document.createElement("pre"); body.textContent = escapeText(skill.instructions); details.append(label, body); });
     (item.mcpTools || []).forEach(tool => {
