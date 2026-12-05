@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     const tokenText = await tokenResponse.text();
     if (Buffer.byteLength(tokenText)>64*1024) return fail("token_response_too_large");
     const tokens = JSON.parse(tokenText || "{}");
-    if (!tokenResponse.ok || typeof tokens.access_token!=="string") return fail("token_exchange_failed");
+    if (!tokenResponse.ok || typeof tokens.access_token!=="string" || (tokens.token_type && String(tokens.token_type).toLowerCase() !== "bearer")) return fail("token_exchange_failed");
     const expiresAt = Date.now() + Math.max(0,Number(tokens.expires_in || 3600))*1000;
     const stored = {
       access_token:tokens.access_token,
