@@ -368,10 +368,17 @@
     $("#overlay")?.classList.remove("show");
     $("#extensionManager")?.classList.remove("show");
   }
-  function open() {
-    activeTab = "directory"; render();
+  async function open() {
+    activeTab = "directory";
     $("#overlay")?.classList.add("show");
     $("#extensionManager")?.classList.add("show");
+    if (window.OddbeanAuth?.isSignedIn()) {
+      try { await loadCloud(); } catch (error) { notify(error.message); }
+    }
+    render();
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("mcp_oauth") === "connected") notify("MCP OAuth connected. Refresh tools to load available actions.");
+    if (query.has("mcp_oauth")) { query.delete("mcp_oauth"); query.delete("reason"); history.replaceState({}, "", window.location.pathname + (query.toString() ? "?" + query : "")); }
     checkUpdates();
   }
   function getInstructions() {
@@ -381,6 +388,6 @@
   }
   $("#extensionsBtn")?.addEventListener("click", open);
   $("#extensionClose")?.addEventListener("click", close);
-  window.OddbeanExtensions = { getInstructions, open, getInstalled:() => installed.map(item => ({ ...item })) };
+  window.OddbeanExtensions = { getInstructions, open, getInstalled:() => installed.map(item => ({ ...item })), getMcpTools:() => installed.filter(item => item.enabled && item.manifest.type === "mcp" && (item.grantedPermissions || []).includes("mcp-tools")).map(item => ({ extensionId:item.manifest.id, name:item.manifest.name, url:item.source?.url, tools:item.mcpTools || [] })) };
   persist();
 })();
