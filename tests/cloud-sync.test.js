@@ -38,7 +38,7 @@ test("client cloud sync stays opt-in and requires an explicit initial choice", (
 });
 
 test("workspace cloud sync rejects missing JSON sections", () => {
-  const migration = read("supabase/migrations/20261205082910_workspace_sync_payload_validation.sql");
+  const migration = read("supabase/migrations/20261205083109_workspace_sync_payload_validation.sql");
   assert.match(migration, /is distinct from 'object'/i);
   assert.match(migration, /is distinct from 'array'/i);
 });
