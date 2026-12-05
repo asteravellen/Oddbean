@@ -188,11 +188,12 @@ async function invokeMcp(rawUrl, toolName, args, accessToken = "") {
   };
 }
 
-async function getMcpAccessToken(userId, extensionId) {
+async function getMcpAccessToken(userId, extensionId, expectedUrl) {
   if (typeof extensionId !== "string" || !/^[a-z0-9][a-z0-9._-]{1,79}$/.test(extensionId)) return "";
-  const rows = await supabaseTable("mcp_connections","select=id,encrypted_tokens,token_expires_at,status&user_id=eq."+encodeURIComponent(userId)+"&extension_id=eq."+encodeURIComponent(extensionId)+"&limit=1");
+  const rows = await supabaseTable("mcp_connections","select=id,server_url,encrypted_tokens,token_expires_at,status&user_id=eq."+encodeURIComponent(userId)+"&extension_id=eq."+encodeURIComponent(extensionId)+"&limit=1");
   const connection = rows?.[0];
   if (!connection || connection.status !== "connected" || !connection.encrypted_tokens) return "";
+  if (connection.server_url !== expectedUrl) throw Object.assign(new Error("URL MCP berubah. Hubungkan ulang OAuth untuk server yang benar."), { status:424 });
   const tokens = decryptSecret(connection.encrypted_tokens);
   if (Number(tokens.expires_at || 0) > Date.now() + 60000) return tokens.access_token;
   if (!tokens.refresh_token || !tokens.token_endpoint || !tokens.client_id) throw Object.assign(new Error("MCP OAuth token kedaluwarsa. Hubungkan ulang akun MCP."), { status:424 });
@@ -203,7 +204,7 @@ async function getMcpAccessToken(userId, extensionId) {
   });
   const refreshed = await response.json().catch(()=>({}));
   if (!response.ok || typeof refreshed.access_token !== "string") {
-    await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(connection.id),{method:"PATCH",body:{status:"error"}});
+    await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(connection.id),{method:"PATCH",body:{status:"error",encrypted_tokens:null,token_expires_at:null}});
     throw Object.assign(new Error("MCP OAuth refresh gagal. Hubungkan ulang akun MCP."),{status:424});
   }
   const next = { ...tokens, access_token:refreshed.access_token, refresh_token:refreshed.refresh_token || tokens.refresh_token, token_type:refreshed.token_type || tokens.token_type, expires_at:Date.now()+Math.max(0,Number(refreshed.expires_in || 3600))*1000, scope:refreshed.scope || tokens.scope };
@@ -224,20 +225,22 @@ export default async function handler(req, res) {
     if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl, body.ref));
     if (body.action === "mcp-discover" || body.action === "mcp-call") {
       const user = await requireSupabaseUser(req);
-      const installs = await supabaseTable("extension_installs","select=manifest,enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(body.extensionId || ""));
+      const installs = await supabaseTable("extension_installs","select=manifest,source,enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(body.extensionId || ""));
       const install = installs?.[0];
       if (!install || install.manifest?.type !== "mcp") return res.status(404).json({ error:"Extension MCP tidak ditemukan pada akun ini." });
       if (body.action === "mcp-call" && (install.enabled !== true || !(install.granted_permissions || []).includes("mcp-tools"))) {
         return res.status(403).json({ error:"Extension harus aktif dan izin mcp-tools harus disetujui sebelum menjalankan tool." });
       }
-      const accessToken = await getMcpAccessToken(user.id, body.extensionId);
+      const serverUrl = validateMcpUrl(install.source?.url);
+      if (validateMcpUrl(body.url) !== serverUrl) return res.status(403).json({ error:"URL server tidak cocok dengan source extension yang terpasang." });
+      const accessToken = await getMcpAccessToken(user.id, body.extensionId, serverUrl);
       if (body.action === "mcp-discover") {
-        const result = await discoverMcp(body.url, accessToken);
+        const result = await discoverMcp(serverUrl, accessToken);
         await writeExtensionAudit(user.id, "mcp.discovered", body.extensionId || null, { server: result.server.name, host: new URL(result.server.url).hostname, requiresOAuth:result.requiresOAuth });
         return res.status(200).json(result);
       }
-      const result = await invokeMcp(body.url, body.toolName, body.arguments, accessToken);
-      await writeExtensionAudit(user.id, "mcp.tool_called", null, { tool: String(body.toolName).slice(0, 100), host: new URL(body.url).hostname, isError: result.isError });
+      const result = await invokeMcp(serverUrl, body.toolName, body.arguments, accessToken);
+      await writeExtensionAudit(user.id, "mcp.tool_called", null, { tool: String(body.toolName).slice(0, 100), host: new URL(serverUrl).hostname, isError: result.isError });
       return res.status(200).json(result);
     }
     return res.status(400).json({ error: "Action extension tidak dikenal." });
