@@ -156,7 +156,7 @@ Treat generated code as a draft and review important changes before using them.
 
 ## Security & privacy
 
-Security is ongoing work, not a claim that the project is production-ready. The source includes backend input and attachment validation, request limits, provider-host checks, and a restricted Code Lab preview. Additional operational protections and browser testing are still required before public release.
+Security is ongoing work, not a claim that the project is production-ready. The source includes backend input and attachment validation, request limits, provider-host checks, and a restricted file-patch review flow. Additional operational protections and browser testing are still required before public release.
 
 **For now, keep deployments private or access-protected.** Do not use this project as a public multi-user API service.
 
