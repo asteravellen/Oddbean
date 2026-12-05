@@ -5,6 +5,29 @@ const HEADERS = { "Accept": "application/vnd.github+json" };
 const MAX_BODY = 64 * 1024;
 const MAX_GITHUB_FILE = 64 * 1024;
 const MAX_GITHUB_RESPONSE = 128 * 1024;
+const MAX_MCP_RESPONSE = 256 * 1024;
+
+async function readBoundedText(response, maxBytes) {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        throw new Error("Respons eksternal melebihi batas ukuran.");
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, size).toString("utf8");
+}
 
 function assertSameOrigin(req) {
   const origin = req.headers?.origin;
@@ -25,7 +48,9 @@ async function githubGet(url) {
   }
   const length = Number(response.headers.get("content-length") || 0);
   if (length > MAX_GITHUB_RESPONSE) throw new Error("Respons GitHub melebihi batas ukuran.");
-  return response.json();
+  const text = await readBoundedText(response, MAX_GITHUB_RESPONSE);
+  try { return JSON.parse(text); }
+  catch { throw new Error("GitHub mengembalikan JSON yang tidak valid."); }
 }
 
 async function githubFile(owner, repo, path, ref) {
@@ -79,15 +104,19 @@ function validateMcpUrl(value) {
 }
 
 async function readMcpResult(response) {
-  const text = await response.text();
-  if (text.length > 256 * 1024) throw new Error("Respons MCP terlalu besar.");
+  const text = await readBoundedText(response, MAX_MCP_RESPONSE);
   if (!text.trim()) return null;
   if (response.headers.get("content-type")?.includes("text/event-stream")) {
-    const data = text.split(/\r?\n/).filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).filter(Boolean).at(-1);
-    if (!data) return null;
-    return JSON.parse(data);
+    const messages = [];
+    for (const event of text.split(/\r?\n\r?\n/)) {
+      const data = event.split(/\r?\n/).filter(line => line.startsWith("data:")).map(line => line.slice(5).replace(/^ /, "")).join("\n");
+      if (!data.trim()) continue;
+      try { messages.push(JSON.parse(data)); } catch { throw new Error("MCP mengirim event JSON yang tidak valid."); }
+    }
+    return messages.at(-1) || null;
   }
-  return JSON.parse(text);
+  try { return JSON.parse(text); }
+  catch { throw new Error("MCP mengembalikan JSON yang tidak valid."); }
 }
 
 async function mcpPost(url, body, sessionId = "") {
@@ -103,12 +132,16 @@ async function mcpPost(url, body, sessionId = "") {
 async function discoverMcp(rawUrl) {
   const url = validateMcpUrl(rawUrl);
   const init = await mcpPost(url, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "Oddbean", version: "1.0.0" } } });
-  if (init.result?.error) throw new Error("MCP initialize gagal.");
+  if (init.result?.error || init.result?.jsonrpc !== "2.0" || init.result?.id !== 1 || !init.result?.result?.protocolVersion) {
+    throw new Error("MCP initialize mengembalikan respons yang tidak valid.");
+  }
   const sessionId = init.sessionId;
   await mcpPost(url, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId);
   const listed = await mcpPost(url, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, sessionId);
   const tools = listed.result?.result?.tools;
-  if (!Array.isArray(tools)) throw new Error("MCP server tidak mengembalikan daftar tools yang valid.");
+  if (listed.result?.jsonrpc !== "2.0" || listed.result?.id !== 2 || !Array.isArray(tools)) {
+    throw new Error("MCP server tidak mengembalikan daftar tools yang valid.");
+  }
   return {
     server: { url, name: String(init.result?.result?.serverInfo?.name || "MCP server").slice(0, 100), version: String(init.result?.result?.serverInfo?.version || "").slice(0, 40), protocolVersion: String(init.result?.result?.protocolVersion || "") },
     tools: tools.slice(0, 50).map(tool => ({ name: String(tool.name || "").slice(0, 100), description: String(tool.description || "").slice(0, 500), inputSchema: tool.inputSchema && typeof tool.inputSchema === "object" ? tool.inputSchema : {} }))
