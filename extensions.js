@@ -11,6 +11,7 @@
     } catch { return []; }
   };
   let installed = safeRead();
+  let mcpConnections = [];
   let activeTab = "directory";
   let selectedCategory = "All";
   let searchText = "";
@@ -53,6 +54,9 @@
     } else if (installed.length) {
       await syncInstalled();
     }
+    const connectionResponse = await fetch("/api/extensions-data", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ action:"connections" }) });
+    const connectionData = await connectionResponse.json().catch(() => ({}));
+    if (connectionResponse.ok) mcpConnections = Array.isArray(connectionData.connections) ? connectionData.connections : [];
   }
   function renderAuthGate() {
     root.replaceChildren();
@@ -185,6 +189,33 @@
     grants.append(saveGrants);
     const source = document.createElement("p"); source.textContent = item.source?.url ? "Source: " + item.source.url + " · ref " + item.source.ref : "Source: Custom / local directory";
     details.append(title, desc, permissions, grants, source);
+    if (item.manifest.type === "mcp" && item.source?.url) {
+      const connection = mcpConnections.find(entry => entry.extension_id === item.manifest.id);
+      const status = document.createElement("p"); status.className = "extension-note";
+      status.textContent = "OAuth connection: " + (connection?.status || "not connected");
+      const connect = document.createElement("button"); connect.type = "button"; connect.className = "primary"; connect.textContent = connection?.status === "connected" ? "Reconnect OAuth" : "Connect with OAuth";
+      connect.addEventListener("click", async () => {
+        connect.disabled = true; connect.textContent = "Preparing secure connection…";
+        try {
+          const token = await window.OddbeanAuth.getAccessToken();
+          const response = await fetch("/api/mcp-oauth-start", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer " + token }, body:JSON.stringify({ extensionId:item.manifest.id, url:item.source.url }) });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.authorizationUrl) throw new Error(data.error || "OAuth could not be started.");
+          window.location.assign(data.authorizationUrl);
+        } catch (error) { notify(error.message); connect.disabled = false; connect.textContent = "Connect with OAuth"; }
+      });
+      const refresh = document.createElement("button"); refresh.type = "button"; refresh.className = "secondary"; refresh.textContent = "Refresh MCP tools";
+      refresh.addEventListener("click", async () => {
+        refresh.disabled = true;
+        try {
+          const result = await post({ action:"mcp-discover", url:item.source.url, extensionId:item.manifest.id });
+          item.mcpTools = result.tools || []; item.mcpOAuthRequired = Boolean(result.requiresOAuth); persist(); showDetails(item);
+          notify("MCP tools diperbarui.");
+        } catch (error) { notify(error.message); }
+        finally { refresh.disabled = false; }
+      });
+      details.append(status, connect, refresh);
+    }
     (item.skills || []).forEach(skill => { const label = document.createElement("b"); label.textContent = "Skill · " + skill.name; const body = document.createElement("pre"); body.textContent = escapeText(skill.instructions); details.append(label, body); });
     (item.mcpTools || []).forEach(tool => {
       const section = document.createElement("section"); section.className = "extension-tool";
@@ -205,7 +236,7 @@
           if (!confirm("Jalankan MCP tool " + tool.name + " pada " + item.manifest.name + "?\n\nArguments: " + preview.slice(0, 1200) + "\n\nTool dapat mengubah data atau melakukan aksi pada layanan eksternal.")) return;
           run.disabled = true; run.textContent = "Running…";
           try {
-            const result = await post({ action:"mcp-call", url:item.source.url, toolName:tool.name, arguments:args });
+            const result = await post({ action:"mcp-call", url:item.source.url, extensionId:item.manifest.id, toolName:tool.name, arguments:args });
             output.hidden = false; output.textContent = JSON.stringify(result, null, 2).slice(0, 12000);
             notify(result.isError ? "MCP tool mengembalikan error." : "MCP tool selesai.");
           } catch (error) { output.hidden = false; output.textContent = error.message; notify("MCP tool gagal."); }
@@ -313,7 +344,7 @@
       const id = slug(result.server.name) || "mcp-server";
       const existing = installed.find(item => item.manifest.id === id);
       if (existing && !confirm("MCP server sudah ada. Perbarui metadata tools?")) return;
-      const item = { manifest:{ schemaVersion:1,id,name:result.server.name,version:result.server.version || "0.0.0",description:"MCP server · " + result.server.url,type:"mcp",developer:"Remote MCP server",category:"Integrations",permissions:["mcp-tools"],skills:[],commands:[] },skills:[],mcpTools:result.tools,source:{type:"mcp",url:result.server.url,protocolVersion:result.server.protocolVersion} };
+      const item = { manifest:{ schemaVersion:1,id,name:result.server.name,version:result.server.version || "0.0.0",description:"MCP server · " + result.server.url,type:"mcp",developer:"Remote MCP server",category:"Integrations",permissions:["mcp-tools"],skills:[],commands:[] },skills:[],mcpTools:result.tools,mcpOAuthRequired:Boolean(result.requiresOAuth),source:{type:"mcp",url:result.server.url,protocolVersion:result.server.protocolVersion} };
       requestInstall(item, result.tools.length + " MCP tools ditemukan. Server dipasang dalam keadaan nonaktif.");
     } catch (error) { notify(error.message); }
     finally { button.disabled = false; button.textContent = "Discover tools"; }
