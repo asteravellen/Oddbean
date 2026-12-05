@@ -69,6 +69,20 @@ Connect compatible MCP tools, review requested permissions, and confirm tool cal
 
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+
+### ☁️ Optional Cloud Sync
+Keep chats, Projects, and project files available across devices with an explicit opt-in Supabase sync.
+
+</td>
+<td width="50%" valign="top">
+
+### 🌿 Your data, your choice
+Cloud Sync starts off. Choose whether to upload local data or restore a cloud copy; pause or delete the cloud copy any time.
+
+</td>
+</tr>
 </table>
 
 ## 🌿 Bring your preferred models
@@ -105,7 +119,7 @@ Useful setup references:
 Oddbean is actively developed. Some integrations and workflows still need broader real-world testing, and the hosted version may not always run the latest commit. Check the project documentation for current setup notes and known limitations before deploying it for other people.
 
 A few current boundaries:
-- Chat history, projects, and project files are stored in the current browser profile; they do not automatically sync across devices.
+- Chat history, Projects, and project files stay local by default. Optional Supabase Cloud Sync is available after sign-in and explicit opt-in; it is snapshot-based and not end-to-end encrypted.
 - Provider access, model availability, and rate limits depend on your own provider configuration.
 - MCP compatibility depends on each server's transport and authentication support.
 - A feature being present in the source does not by itself mean every deployment is production-ready.
