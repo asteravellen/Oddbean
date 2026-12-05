@@ -118,6 +118,8 @@ Oddbean is an independent project, and thoughtful contributions make it better.
 - **Found a bug?** [Open an issue](https://github.com/asteravellen/Oddbean/issues) with steps to reproduce it.
 - **Have an idea?** Share the problem you'd like Oddbean to solve.
 - **Want to contribute?** Fork the repo and open a focused pull request.
+- **Contributor guide:** read [CONTRIBUTING.md](CONTRIBUTING.md) before sending code or documentation.
+- **Community standards:** see the [Code of Conduct](CODE_OF_CONDUCT.md).
 - **Follow the journey:** [Watch the repository](https://github.com/asteravellen/Oddbean).
 
 Please don't include API keys, access tokens, private conversations, or other sensitive information in public issues.
