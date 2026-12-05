@@ -80,7 +80,7 @@ test("extension endpoint rejects cross-origin browser requests", () => {
 test("imports a GitHub extension manifest and Agent Skill from the selected ref", async () => {
   const originalFetch = globalThis.fetch;
   const manifest = {
-    id: "remote-skill", name: "Remote Skill", version: "1.0.0",
+    schemaVersion: 1, id: "remote-skill", name: "Remote Skill", version: "1.0.0",
     description: "A test skill.", type: "skill", developer: "Test",
     category: "Testing", permissions: [], skills: ["skills/remote-skill/SKILL.md"], commands: []
   };
