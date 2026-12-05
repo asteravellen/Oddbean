@@ -34,16 +34,27 @@
     if (!response.ok) throw new Error(data.msg || data.message || data.error_description || data.error || "Supabase Auth request gagal.");
     return data;
   }
+  let refreshPromise = null;
   async function getAccessToken() {
     if (!session) session = read();
     if (!session?.access_token) return "";
     const expiresAt = Number(session.expires_at || 0);
     if (expiresAt && expiresAt * 1000 < Date.now() + 60000) {
       if (!session.refresh_token) { write(null); return ""; }
-      try {
-        const next = await authRequest("token?grant_type=refresh_token", { refresh_token:session.refresh_token });
-        write({ ...next, expires_at:Math.floor(Date.now()/1000) + Number(next.expires_in || 3600) });
-      } catch { write(null); return ""; }
+      if (!refreshPromise) {
+        const refreshToken = session.refresh_token;
+        refreshPromise = (async () => {
+          try {
+            const data = await authRequest("token?grant_type=refresh_token", { refresh_token:refreshToken });
+            if (session?.refresh_token !== refreshToken) return session?.access_token || "";
+            write({ ...data, expires_at:Math.floor(Date.now()/1000) + Number(data.expires_in || 3600) });
+          } catch {
+            if (session?.refresh_token === refreshToken) write(null);
+          }
+          return session?.access_token || "";
+        })().finally(() => { refreshPromise = null; });
+      }
+      return refreshPromise;
     }
     return session?.access_token || "";
   }
