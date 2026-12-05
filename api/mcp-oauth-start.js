@@ -10,15 +10,16 @@ function assertOrigin(req) {
   try { parsed = new URL(origin); } catch { const error = new Error("Origin tidak valid."); error.status = 403; throw error; }
   if (parsed.origin === "null" || parsed.host.toLowerCase() !== String(req.headers?.host || "").toLowerCase()) { const error = new Error("Request lintas-origin ditolak."); error.status = 403; throw error; }
 }
-function safeHttps(value) {
+function safeHttps(value, allowMcpHost = false) {
   let url;
   try { url = new URL(value); } catch { throw new Error("OAuth metadata URL tidak valid."); }
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
-  if (url.protocol !== "https:" || url.username || url.password || url.hash || url.search || (url.port && url.port !== "443") || !host || isIP(host) || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) throw new Error("OAuth endpoint harus memakai HTTPS dan hostname publik.");
+  const allowlist = (process.env[allowMcpHost ? "ODDBEAN_ALLOWED_MCP_HOSTS" : "ODDBEAN_ALLOWED_OAUTH_HOSTS"] || "").split(",").map(item => item.trim().toLowerCase()).filter(Boolean);
+  if (url.protocol !== "https:" || url.username || url.password || url.hash || url.search || (url.port && url.port !== "443") || !host || isIP(host) || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || !allowlist.includes(host)) throw new Error(allowMcpHost ? "MCP metadata host tidak diizinkan." : "OAuth hostname belum diizinkan operator. Tambahkan hostname tepat ke ODDBEAN_ALLOWED_OAUTH_HOSTS.");
   return url.toString();
 }
-async function jsonGet(url) {
-  const response = await fetch(safeHttps(url), { headers:{ Accept:"application/json" }, redirect:"error", signal:AbortSignal.timeout(8000) });
+async function jsonGet(url, allowMcpHost = false) {
+  const response = await fetch(safeHttps(url, allowMcpHost), { headers:{ Accept:"application/json" }, redirect:"error", signal:AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error("OAuth metadata tidak dapat dibaca.");
   const text = await response.text();
   if (Buffer.byteLength(text) > 128 * 1024) throw new Error("OAuth metadata terlalu besar.");
@@ -46,7 +47,7 @@ async function protectedResourceMetadata(serverUrl) {
     resource.origin + "/.well-known/oauth-protected-resource"
   ];
   for (const candidate of [...new Set(candidates)]) {
-    try { return await jsonGet(candidate); } catch {}
+    try { return await jsonGet(candidate, true); } catch {}
   }
   throw new Error("MCP server tidak menyediakan Protected Resource Metadata OAuth.");
 }
