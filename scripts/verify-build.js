@@ -31,10 +31,12 @@ for (const match of html.matchAll(/<script\s+src="([^"]+)"/g)) {
 }
 const checked = ["app.js", "extensions.js", "workspace.js", "project-files.js"];
 const selectors = new Set();
+const dynamicIds = new Set();
 for (const file of checked) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
   for (const match of source.matchAll(/\$\(["']#([A-Za-z][A-Za-z0-9_-]*)["']\)/g)) selectors.add(match[1]);
+  for (const match of source.matchAll(/\.id\s*=\s*["']([A-Za-z][A-Za-z0-9_-]*)["']/g)) dynamicIds.add(match[1]);
 }
-const missing = [...selectors].filter(id => !ids.includes(id));
+const missing = [...selectors].filter(id => !ids.includes(id) && !dynamicIds.has(id));
 if (missing.length) throw new Error("JavaScript selectors missing from HTML: " + missing.join(", "));
 console.log("Oddbean build verification passed: required files, Supabase migration, API routes, scripts, unique IDs, and static selectors.");
