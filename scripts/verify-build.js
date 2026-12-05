@@ -21,7 +21,7 @@ for (const match of html.matchAll(/<script\s+src="([^"]+)"/g)) {
 }
 const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
 for (const route of ["/api/extensions", "/api/extensions-data", "/api/auth-config", "/api/mcp-oauth-start", "/api/mcp-oauth-callback", "/api/chat"]) {
-  const name = route.replace(/^\\/api\\//, "api/") + ".js";
+  const name = "api/" + route.slice("/api/".length) + ".js";
   if (!vercel.builds.some(build => build.src === name && build.use === "@vercel/node")) throw new Error("Missing Vercel function build for " + route);
   if (!vercel.routes.some(item => item.src === route && item.dest === name)) throw new Error("Missing Vercel route for " + route);
 }
