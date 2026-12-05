@@ -80,3 +80,14 @@ test("cloud sync pauses on sign-out and resets local sync state on account switc
   assert.match(source, /onChange\?\.\(handleAuthSession\)/);
   assert.match(source, /async function checkRemoteRevision\(\)[\s\S]*?assertContextUser\(context\);[\s\S]*?assertContextUser\(context\);/);
 });
+
+
+test("cloud sync checks remote revisions when a tab becomes active or connectivity returns", () => {
+  const source = read("cloud-sync.js");
+  assert.match(source, /let checkingRemote = false/);
+  assert.match(source, /if \(checkingRemote \|\| !state\.enabled \|\| !state\.ready/);
+  assert.match(source, /window\.addEventListener\("focus", checkRemoteRevision\)/);
+  assert.match(source, /window\.addEventListener\("online", checkRemoteRevision\)/);
+  assert.match(source, /document\.addEventListener\("visibilitychange", \(\) => \{\s*if \(document\.visibilityState === "visible"\) checkRemoteRevision\(\)/);
+  assert.match(source, /Sync dijeda agar data lokal tidak tertimpa/);
+});
