@@ -88,3 +88,26 @@ test("workspace backup validator enforces the serialized 20 MiB ceiling", () => 
   payload.data.chats[0].messages[0].content = "x".repeat(20 * 1024 * 1024);
   assert.throws(() => validator()(payload), /20 MiB/);
 });
+
+test("workspace backup remains compatible with schema v1 files that predate app-version metadata", () => {
+  const payload = backup();
+  assert.equal(validator()(payload), true);
+  payload.appVersion = "1.0.0";
+  assert.equal(validator()(payload), true);
+});
+
+test("workspace backup rejects malformed app-version and export-date metadata", () => {
+  const validate = validator();
+  const badVersion = backup();
+  badVersion.appVersion = "not-a-version";
+  assert.throws(() => validate(badVersion), /Metadata versi/);
+  const badDate = backup();
+  badDate.exportedAt = "not-a-date";
+  assert.throws(() => validate(badDate), /Tanggal pembuatan/);
+});
+
+test("workspace backup rejects file names that would be rewritten during import", () => {
+  const payload = backup();
+  payload.data.projectFiles["project-1"][0].name = "../notes.txt";
+  assert.throws(() => validator()(payload), /file project yang tidak valid/);
+});
