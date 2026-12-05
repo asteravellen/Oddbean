@@ -7,7 +7,7 @@ try{const savedProfiles=JSON.parse(sessionStorage.getItem(PROFILE_STORE)||"[]");
 
 try{const savedChats=JSON.parse(localStorage.getItem(STORE)||"[]");chats=Array.isArray(savedChats)?savedChats.filter(chat=>chat&&typeof chat.id==="string"&&Array.isArray(chat.messages)).map(chat=>({...chat,title:String(chat.title||"New chat"),updated:Number(chat.updated)||0,messages:chat.messages.filter(message=>message&&["user","assistant","system"].includes(message.role)&&(typeof message.content==="string"||Array.isArray(message.content)))})):[]}catch{chats=[]}
 function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove("show"),2600)}
-function persistChats(){try{localStorage.setItem(STORE,JSON.stringify(chats));return true}catch(error){notify("Penyimpanan chat browser penuh atau tidak tersedia. Ekspor chat untuk membuat cadangan.");return false}}
+function persistChats(){try{localStorage.setItem(STORE,JSON.stringify(chats));window.dispatchEvent(new Event("oddbean:local-data-changed"));return true}catch(error){notify("Penyimpanan chat browser penuh atau tidak tersedia. Ekspor chat untuk membuat cadangan.");return false}}
 function persistProvider(){/* API keys remain in memory only; never persist secrets in browser storage. */}
 function setSidebarOpen(open){
  const sidebar=$("#sidebar"),overlay=$("#overlay"),trigger=$("#openSide");
@@ -274,3 +274,22 @@ function stopGeneration(){if(activeRequestController)activeRequestController.abo
 $("#sendBtn").onclick=()=>busy?stopGeneration():send();
 updateModelLabel();renderRecents();
 if(chats.length){const last=[...chats].sort((a,b)=>b.updated-a.updated)[0];loadChat(last.id)}
+
+window.OddbeanChatStore = {
+  getAll:() => chats.map(chat => ({...chat, messages:chat.messages.map(message => ({...message}))})),
+  replaceAll(next) {
+    if (!Array.isArray(next) || next.length > 5000) return false;
+    const valid = next.filter(chat => chat && typeof chat.id === "string" && Array.isArray(chat.messages))
+      .map(chat => ({...chat, title:String(chat.title || "New chat").slice(0,160), updated:Number(chat.updated)||Date.now(),
+        messages:chat.messages.filter(message => message && ["user","assistant","system"].includes(message.role) &&
+          (typeof message.content === "string" || Array.isArray(message.content))).map(message => ({role:message.role,content:message.content}))}));
+    const previous = chats;
+    chats = valid;
+    if (!persistChats()) { chats = previous; return false; }
+    activeChat = null;
+    const last = [...chats].sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
+    if (last) loadChat(last.id); else { conversation.replaceChildren(); welcome.style.display="block"; }
+    renderRecents($("#searchChats")?.value || "");
+    return true;
+  }
+};
