@@ -70,6 +70,7 @@ function validateMcpUrl(value) {
   let url;
   try { url = new URL(String(value || "")); } catch { throw new Error("MCP server URL tidak valid."); }
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (url.hostname.endsWith(".")) throw new Error("MCP hostname tidak boleh memakai trailing dot.");
   const allowed = (process.env.ODDBEAN_ALLOWED_MCP_HOSTS || "").split(",").map(item => item.trim().toLowerCase()).filter(Boolean);
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || (url.port && url.port !== "443") || !host || isIP(host) || (url.pathname !== "/" && url.pathname !== "/mcp") || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || !allowed.includes(host)) {
     throw new Error("MCP host belum diizinkan operator. Gunakan HTTPS pada path /mcp dan tambahkan hostname tepat ke ODDBEAN_ALLOWED_MCP_HOSTS.");
