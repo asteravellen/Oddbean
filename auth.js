@@ -9,6 +9,7 @@
     catch { return null; }
   };
   const write = value => {
+    sessionVersion++;
     session = value;
     try { if (value) localStorage.setItem(KEY, JSON.stringify(value)); else localStorage.removeItem(KEY); } catch {}
     listeners.forEach(listener => { try { listener(value); } catch {} });
@@ -35,6 +36,7 @@
     return data;
   }
   let refreshPromise = null;
+  let sessionVersion = 0;
   async function getAccessToken() {
     if (!session) session = read();
     if (!session?.access_token) return "";
@@ -115,14 +117,17 @@
   }
   async function signOut() {
     const token = await getAccessToken();
+    const version = sessionVersion;
     if (token) { try { await authRequest("logout", {}, token); } catch {} }
-    write(null);
+    if (sessionVersion === version && session?.access_token === token) write(null);
   }
   async function getUser() {
     const token = await getAccessToken();
     if (!token) return null;
+    const version = sessionVersion;
     const cfg = await config();
     const response = await fetch(cfg.url + "/auth/v1/user", { headers:{ apikey:cfg.anonKey, Authorization:"Bearer " + token }, cache:"no-store" });
+    if (sessionVersion !== version || session?.access_token !== token) return null;
     if (!response.ok) { write(null); return null; }
     return response.json();
   }
