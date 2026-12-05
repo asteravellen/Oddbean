@@ -54,7 +54,7 @@ The importer currently supports the required frontmatter fields and Markdown ins
 
 | Field | Requirement |
 |---|---|
-| `schemaVersion` | Currently 1 |
+| `schemaVersion` | Required; currently 1 |
 | `id` | Unique lowercase kebab-case identifier |
 | `name` | Required, up to 80 characters |
 | `version` | Semantic version, such as 1.0.0 |
