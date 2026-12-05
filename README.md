@@ -61,18 +61,18 @@ Put responses from 2–3 models side by side.
 Keep project instructions, conversations, and browser-local files together.
 
 </td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### AI Patch Review
-Inspect, validate, approve, and undo proposed file changes.
-
-</td>
 <td width="50%" valign="top">
 
 ### Prompt Library
 Save reusable prompts so they're easy to find again.
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### AI Patch Review
+Inspect, validate, approve, and undo proposed file changes.
 
 </td>
 </tr>
