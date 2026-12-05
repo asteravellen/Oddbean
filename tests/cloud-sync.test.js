@@ -69,3 +69,14 @@ test("cloud sync rechecks account identity before applying or recording remote r
   assert.match(source, /await saveRemote\(context, payload, Number\(state\.revision \|\| 0\)\);\s*assertContextUser\(context\);/);
   assert.match(source, /method:"DELETE" \}\);\s*if \(context\.user\.id !== currentUser\?\.id\) throw new Error\("Akun berubah\. Status lokal tidak diubah\."/);
 });
+
+
+test("cloud sync pauses on sign-out and resets local sync state on account switch", () => {
+  const source = read("cloud-sync.js");
+  assert.match(source, /function handleAuthSession\(session\)/);
+  assert.match(source, /else if \(!nextUser && previousUserId\)[\s\S]*?state\.ready = false/);
+  assert.match(source, /state = \{ \.\.\.DEFAULT \};/);
+  assert.match(source, /Cloud Sync dijeda\. Pilih Restore atau Upload untuk melanjutkan dengan aman/);
+  assert.match(source, /onChange\?\.\(handleAuthSession\)/);
+  assert.match(source, /async function checkRemoteRevision\(\)[\s\S]*?assertContextUser\(context\);[\s\S]*?assertContextUser\(context\);/);
+});
