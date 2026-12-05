@@ -50,3 +50,14 @@ test("project files UI accurately describes optional cloud sync", () => {
   assert.match(html, /File ikut Cloud Sync hanya jika fitur tersebut diaktifkan dan kamu memilih Upload/);
   assert.doesNotMatch(html, /File belum disinkronkan ke cloud/);
 });
+
+
+test("cloud sync binds upload, restore, auto-sync, and delete to the active account", () => {
+  const source = read("cloud-sync.js");
+  assert.match(source, /function assertContextUser\(context\)/);
+  assert.match(source, /context\.user\.id !== currentUser\?\.id \|\| context\.user\.id !== state\.userId/);
+  assert.match(source, /const context = await authContext\(\);\s*assertContextUser\(context\);\s*const payload = collectLocal\(\);/);
+  assert.match(source, /const context = await authContext\(\);\s*assertContextUser\(context\);\s*const remote = await fetchRemote\(context\);/);
+  assert.match(source, /Akun berubah\. Penghapusan dibatalkan\./);
+  assert.match(source, /state = \{ \.\.\.DEFAULT \};\s*writeState\(\);\s*status\("Salinan cloud dihapus\. Data lokal tetap tersimpan\."/);
+});
