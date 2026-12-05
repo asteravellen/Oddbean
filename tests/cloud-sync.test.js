@@ -61,3 +61,11 @@ test("cloud sync binds upload, restore, auto-sync, and delete to the active acco
   assert.match(source, /Akun berubah\. Penghapusan dibatalkan\./);
   assert.match(source, /state = \{ \.\.\.DEFAULT \};\s*writeState\(\);\s*status\("Salinan cloud dihapus\. Data lokal tetap tersimpan\."/);
 });
+
+test("cloud sync rechecks account identity before applying or recording remote results", () => {
+  const source = read("cloud-sync.js");
+  assert.match(source, /await saveRemote\(context, payload, revision\);\s*assertContextUser\(context\);/);
+  assert.match(source, /if \(!confirm\([\s\S]*?\) return;\s*assertContextUser\(context\);\s*status\("Memulihkan workspace dari cloud/);
+  assert.match(source, /await saveRemote\(context, payload, Number\(state\.revision \|\| 0\)\);\s*assertContextUser\(context\);/);
+  assert.match(source, /method:"DELETE" \}\);\s*if \(context\.user\.id !== currentUser\?\.id\) throw new Error\("Akun berubah\. Status lokal tidak diubah\."/);
+});
