@@ -388,6 +388,11 @@
   }
   $("#extensionsBtn")?.addEventListener("click", open);
   $("#extensionClose")?.addEventListener("click", close);
-  window.OddbeanExtensions = { getInstructions, open, getInstalled:() => installed.map(item => ({ ...item })), getMcpTools:() => installed.filter(item => item.enabled && item.manifest.type === "mcp" && (item.grantedPermissions || []).includes("mcp-tools")).map(item => ({ extensionId:item.manifest.id, name:item.manifest.name, url:item.source?.url, tools:item.mcpTools || [] })) };
+  async function callTool(extensionId, toolName, args) {
+    const item = installed.find(entry => entry.manifest.id === extensionId && entry.enabled && entry.manifest.type === "mcp" && (entry.grantedPermissions || []).includes("mcp-tools"));
+    if (!item || !item.source?.url || !item.mcpTools?.some(tool => tool.name === toolName)) throw new Error("MCP tool tidak tersedia atau izinnya belum diberikan.");
+    return post({ action:"mcp-call", url:item.source.url, extensionId, toolName, arguments:args });
+  }
+  window.OddbeanExtensions = { getInstructions, open, getInstalled:() => installed.map(item => ({ ...item })), getMcpTools:() => installed.filter(item => item.enabled && item.manifest.type === "mcp" && (item.grantedPermissions || []).includes("mcp-tools")).map(item => ({ extensionId:item.manifest.id, name:item.manifest.name, url:item.source?.url, tools:item.mcpTools || [] })), callTool };
   persist();
 })();
