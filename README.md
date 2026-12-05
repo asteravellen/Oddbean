@@ -55,13 +55,10 @@ Put responses from 2–3 models side by side.
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top">
+<td colspan="2" valign="top">
 
 ### Projects & Files
 Keep project instructions, conversations, and browser-local files together.
-
-</td>
-<td width="50%" valign="top">
 
 </td>
 </tr>
