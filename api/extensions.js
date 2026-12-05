@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateManifest } from "../lib/extensions.js";
-import { decryptSecret, encryptSecret, requireSupabaseUser, supabaseTable, validateOAuthEndpoint, writeExtensionAudit } from "../lib/supabase.js";
+import { decryptSecret, encryptSecret, enforceExtensionRateLimit, requireSupabaseUser, supabaseTable, validateOAuthEndpoint, writeExtensionAudit } from "../lib/supabase.js";
 
 const HEADERS = { "Accept": "application/vnd.github+json" };
 const MAX_BODY = 64 * 1024;
@@ -225,6 +225,7 @@ export default async function handler(req, res) {
     if (body.action === "github-import") return res.status(200).json(await importGitHub(body.repositoryUrl, body.ref));
     if (body.action === "mcp-discover" || body.action === "mcp-call") {
       const user = await requireSupabaseUser(req);
+      await enforceExtensionRateLimit(user.id, body.action === "mcp-call" ? "mcp-call" : "mcp-discover", body.action === "mcp-call" ? 30 : 60, 60);
       const installs = await supabaseTable("extension_installs","select=manifest,source,enabled,granted_permissions&user_id=eq."+encodeURIComponent(user.id)+"&extension_id=eq."+encodeURIComponent(body.extensionId || ""));
       const install = installs?.[0];
       if (!install || install.manifest?.type !== "mcp") return res.status(404).json({ error:"Extension MCP tidak ditemukan pada akun ini." });
@@ -240,7 +241,7 @@ export default async function handler(req, res) {
         return res.status(200).json(result);
       }
       const result = await invokeMcp(serverUrl, body.toolName, body.arguments, accessToken);
-      await writeExtensionAudit(user.id, "mcp.tool_called", null, { tool: String(body.toolName).slice(0, 100), host: new URL(serverUrl).hostname, isError: result.isError });
+      await writeExtensionAudit(user.id, "mcp.tool_called", body.extensionId, { tool: String(body.toolName).slice(0, 100), host: new URL(serverUrl).hostname, isError: result.isError });
       return res.status(200).json(result);
     }
     return res.status(400).json({ error: "Action extension tidak dikenal." });
