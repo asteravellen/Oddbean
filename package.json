@@ -7,7 +7,7 @@
     "dev": "vercel dev",
     "start": "vercel dev",
     "test": "node --test",
-    "lint": "node --check app.js && node --check auth.js && node --check extensions.js && node --check workspace.js && node --check project-files.js && node --check api/chat.js && node --check api/extensions.js && node --check api/extensions-data.js && node --check api/auth-config.js && node --check lib/extensions.js && node --check lib/supabase.js",
+    "lint": "node --check app.js && node --check auth.js && node --check extensions.js && node --check workspace.js && node --check project-files.js && node --check api/chat.js && node --check api/extensions.js && node --check api/extensions-data.js && node --check api/auth-config.js && node --check api/mcp-oauth-start.js && node --check api/mcp-oauth-callback.js && node --check lib/extensions.js && node --check lib/supabase.js",
     "build": "node scripts/verify-build.js"
   },
   "dependencies": {},
