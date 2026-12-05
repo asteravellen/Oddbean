@@ -45,7 +45,7 @@ Supabase Auth provides the account identity used by Extensions. The supported si
 
 Follow [Supabase backend setup](EXTENSIONS_SUPABASE.md) for the required migrations, redirect URLs, and environment variables. Keep the service-role key and encryption key server-only. Do not expose them through a public framework variable or commit them to Git.
 
-Signing in currently syncs account-backed Extensions data, including installs and permission grants. It does **not** sync chat history, projects, or project files; those remain in the current browser profile.
+Signing in supports account-backed Extensions data. Chat history, Projects, and project files remain local by default. Users can opt in under Settings → Cloud Sync, then explicitly choose **Upload local data** or **Restore from cloud**. Once initialized, local changes are uploaded automatically while the account and sync setting remain active. Conflicts pause sync until the user chooses how to resolve them. Cloud data is not end-to-end encrypted.
 
 ## 5. Protect the instance
 
@@ -65,7 +65,7 @@ The browser holds the selected AI provider API key in page memory and sends it, 
 
 This means the key and request content pass through your backend and hosting environment. The app does not intentionally persist provider API keys in browser storage or saved provider profiles, but this does not mean the key is visible only to the provider. Hosting logs and provider retention depend on their configuration and terms.
 
-Chats, projects, and project files are stored in the current browser. Supabase stores account-backed Extensions records; it does not currently provide cross-device chat or project sync.
+Chats, Projects, and project files stay in the current browser unless the user opts in to Cloud Sync. The opt-in snapshot is stored in Supabase per authenticated account with owner-scoped RLS and revision conflict checks.
 
 ## 7. Provider terms
 
@@ -85,9 +85,9 @@ Back up any browser-local data you need before changing devices or browser profi
 ## 9. Current limitations
 
 - The checked-in deployment configuration targets Vercel; a provider-neutral Docker deployment is not currently documented.
-- Account authentication is used for Extensions features; it does not currently turn chat history or projects into cloud-synced data.
+- Cloud Sync is opt-in, snapshot-based, limited to 3.5 MiB per workspace, and pauses on revision conflicts; it is not real-time collaboration or end-to-end encrypted.
 - There is no built-in distributed IP-level rate limiter. Configure one at the hosting or edge layer.
-- Browser-local data does not automatically sync between devices.
+- Without enabling Cloud Sync, browser-local data does not sync between devices.
 - Project files are browser-local and are not a hosted development environment; there is no terminal or package installation.
 - MCP interoperability and OAuth behavior depend on external servers and providers and require live testing in your deployment.
 
