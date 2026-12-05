@@ -63,12 +63,16 @@ Passing unit tests does not establish that a deployed environment is secure. Rev
 
 ## Extension security model
 
-The extension manager stores skill instructions and metadata in browser-local storage. Imported repository code is never evaluated or executed. A skill is injected into the model's system context only after the user enables it. Extension permissions are declarative; no arbitrary filesystem, shell, browser, or network capability is granted to a skill.
+The extension manager persists per-user installation metadata through authenticated backend routes. The backend validates stored manifests and bounds request and metadata sizes before writing. Imported repository code is never evaluated or executed. Skill instructions are model context, not executable code.
 
-GitHub import fetches only files from `api.github.com`, follows no redirects, validates a bounded JSON manifest and `SKILL.md` files, rejects unsafe paths, and limits file sizes. It does not clone or run repository code.
+MCP discovery is a limited Streamable HTTP handshake. The operator must configure exact hostnames in `ODDBEAN_ALLOWED_MCP_HOSTS`; only HTTPS `/mcp` endpoints are accepted. The server re-discovers the live tool list before each invocation and verifies that the signed-in user owns the installation, the extension is enabled, and the `mcp-tools` permission is granted. The UI asks for confirmation before each tool call; this confirmation is a user-interface safeguard, not cryptographic proof of a human gesture against a fully compromised client.
 
-MCP discovery is a limited read-only handshake using Streamable HTTP. The operator must configure exact hostnames in `ODDBEAN_ALLOWED_MCP_HOSTS`; only HTTPS `/mcp` endpoints are accepted. No Authorization header or token is stored, and remote tools are listed but not invoked. OAuth authorization, encrypted credential vaults, per-user permission grants, persistent audit logs, and tool execution are not included yet. Do not expose this prototype as a shared multi-user service.
+MCP OAuth uses PKCE state transactions and encrypted token storage. OAuth tokens, connection lifecycle, audit events, and rate-limit counters are written through trusted server routes. Browser roles have no direct table privileges for the Extensions backend tables; the Vercel backend uses the Supabase service role. Never expose the service-role key in client code or public environment variables.
 
+The live Supabase database has a hardening migration that revokes public/browser table grants, limits the rate-limit and OAuth transaction tables to server access, restricts execution of internal trigger functions, and scopes user-readable RLS policies to `auth.uid()`. The repository records this migration in `supabase/migrations/202612050002_extensions_database_hardening.sql`.
+
+Remaining limitations: Chat, projects, and project files remain browser-local; OAuth/provider and MCP behavior still needs end-to-end testing against real configured providers; and the deployment must remain access-protected until live smoke tests and a full security review are complete.
+ 
 ## Operator hardening checklist
 
 - [ ] Deploy a reviewed revision to an account you control.
