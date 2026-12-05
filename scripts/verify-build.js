@@ -3,7 +3,7 @@ import path from "node:path";
 
 const root = process.cwd();
 const required = [
-  "index.html", "app.js", "extensions.js", "workspace.js", "project-files.js",
+  "index.html", "app.js", "auth.js", "extensions.js", "workspace.js", "project-files.js",
   "style.css", "api/chat.js", "api/extensions.js", "api/extensions-data.js",
   "api/auth-config.js", "lib/extensions.js", "lib/supabase.js",
   "supabase/migrations/202612050001_extensions_backend.sql"
