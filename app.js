@@ -211,6 +211,17 @@ $("#shareBtn").onclick=async()=>{
 };
 $("#modelHubBtn").onclick=()=>{$("#modelBtn").click();setSidebarOpen(false)};
 $("#projectsBtn").onclick=()=>{window.OddbeanWorkspace?.renderProjects?.();openModal("#projectsModal")};
+$("#compareNavBtn")?.addEventListener("click",()=>{$("#compareOpenBtn")?.click();setSidebarOpen(false)});
+$("#skillsBtn")?.addEventListener("click",()=>{$("#extensionsBtn")?.click();setSidebarOpen(false)});
+$("#cloudSyncCta")?.addEventListener("click",()=>$("#settingsBtn")?.click());
+$("#welcomeCompare")?.addEventListener("click",()=>$("#compareOpenBtn")?.click());
+$("#welcomeReview")?.addEventListener("click",()=>{notify("Pilih project dan file untuk meninjau perubahan.");$("#projectsBtn")?.click()});
+$("#welcomeProject")?.addEventListener("click",()=>$("#projectsBtn")?.click());
+$("#welcomeConnect")?.addEventListener("click",()=>$("#extensionsBtn")?.click());
+$("#mobileChatBtn")?.addEventListener("click",()=>{newChat();document.querySelectorAll(".mobile-nav button").forEach(b=>b.classList.toggle("active",b.id==="mobileChatBtn"))});
+$("#mobileCompareBtn")?.addEventListener("click",()=>{$("#compareOpenBtn")?.click();document.querySelectorAll(".mobile-nav button").forEach(b=>b.classList.toggle("active",b.id==="mobileCompareBtn"))});
+$("#mobileProjectsBtn")?.addEventListener("click",()=>{$("#projectsBtn")?.click();document.querySelectorAll(".mobile-nav button").forEach(b=>b.classList.toggle("active",b.id==="mobileProjectsBtn"))});
+$("#mobileExtensionsBtn")?.addEventListener("click",()=>{$("#extensionsBtn")?.click();document.querySelectorAll(".mobile-nav button").forEach(b=>b.classList.toggle("active",b.id==="mobileExtensionsBtn"))});
 $("#projectFilesBtn").onclick=()=>{closeModals();openModal("#projectFilesModal")};
 
 
