@@ -12,6 +12,6 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "vercel": "^39.2.0"
+    "vercel": "^68.2.0"
   }
 }
