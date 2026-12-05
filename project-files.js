@@ -98,7 +98,8 @@
   function download(name, content, type = "text/plain;charset=utf-8") {
     const url = URL.createObjectURL(new Blob([content], { type }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = name;
-    document.body.append(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+    document.body.append(anchor); anchor.click(); anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function exportFile() { const file = current(); if (!file || !saveCurrent(false)) return; download(file.name, file.content); setStatus("File diekspor."); }
   function exportProject() {
@@ -109,6 +110,47 @@
   }
   async function importFiles(event) {
     const incoming = [...(event.target.files || [])];
+    if (incoming.length === 1 && /\\.json$/i.test(incoming[0].name)) {
+      try {
+        const raw = await incoming[0].text();
+        const payload = JSON.parse(raw);
+        if (payload?.format === "oddbean-project-files-v1") {
+          if (!Array.isArray(payload.files) || payload.files.length > 500) throw new Error("Daftar file backup tidak valid.");
+          const seen = new Set();
+          const imported = payload.files.map(item => {
+            const name = safeName(item?.name);
+            if (!name || name !== String(item?.name || "").trim() || name.includes("..") ||
+                typeof item?.content !== "string" || item.content.length > MAX_FILE_CHARS)
+              throw new Error("Ada file backup dengan nama atau konten tidak valid.");
+            const key = name.toLowerCase();
+            if (seen.has(key)) throw new Error("Backup berisi nama file duplikat: " + name);
+            seen.add(key);
+            return { id:typeof item.id === "string" ? item.id : crypto.randomUUID(), name,
+              content:item.content, createdAt:Number(item.createdAt)||Date.now(), updatedAt:Number(item.updatedAt)||Date.now() };
+          });
+          const previous = files.map(file => ({...file}));
+          const previousActive = activeFileId;
+          const next = previous.map(file => ({...file}));
+          for (const item of imported) {
+            const existing = next.find(file => file.name.toLowerCase() === item.name.toLowerCase());
+            if (existing) {
+              if (!window.confirm("Timpa " + item.name + " dari backup?")) continue;
+              existing.content = item.content; existing.updatedAt = item.updatedAt;
+            } else next.push(item);
+          }
+          files = next;
+          activeFileId = imported[0]?.id || activeFileId;
+          if (write()) { render(); setStatus("Backup project berhasil diimpor."); }
+          else { files = previous; activeFileId = previousActive; render(); setStatus("Impor dibatalkan karena penyimpanan browser penuh."); }
+          event.target.value = "";
+          return;
+        }
+      } catch (error) {
+        setStatus("Backup JSON tidak valid: " + error.message);
+        event.target.value = "";
+        return;
+      }
+    }
     const previous = files.map(file => ({ ...file }));
     const previousActive = activeFileId;
     for (const file of incoming) {
