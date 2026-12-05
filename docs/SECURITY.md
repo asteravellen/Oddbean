@@ -22,7 +22,7 @@ AI provider selected by the owner
 
 The key is held in page memory by the UI and sent to the deployment backend for forwarding. It passes through the operator's backend and hosting environment and is also sent to the selected provider. The app does not intentionally save keys in browser storage or provider profiles. Do not describe keys as visible only to the provider.
 
-Chats, projects, project files, preferences, and usage estimates are browser-local in the current implementation. Browser-local storage is not encrypted by Oddbean and may be accessible to someone who can access that browser profile or device.
+Chats, projects, project files, and preferences are browser-local in the current implementation. Browser-local storage is not encrypted by Oddbean and may be accessible to someone who can access that browser profile or device.
 
 ## Provider destination validation
 
