@@ -21,7 +21,6 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 | Compare models | Source reviewed | Parallel comparison uses provider credentials from the browser session; test mixed provider failures and abort behavior manually. |
 | Workspace and project files | Hardened in source | Local-only storage; write failures now roll back in-memory mutations in the reviewed paths. |
 | Patch review | Source reviewed | User confirmation required; validation is limited and is not a complete compiler, linter, or runtime test. |
-| Code Lab | Hardened in source | Sandboxed iframe; preview CSP blocks outbound connections and external resources. It is still not a terminal or full IDE. |
 | Usage dashboard | Source reviewed | Token counts are estimates from text size, not provider billing records. |
 | Backend security | Partially hardened | HTTPS/host validation, exact allowlist, redirect rejection, request caps, timeout, same-origin check when Origin exists, and sanitized errors. |
 | Hosting / SSRF | Operational work required | DNS rebinding and private-address resolution need hosting-level egress/DNS controls. |
@@ -36,7 +35,6 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 - Added aggregate message-text and content-part limits, plus a maximum of five attachments per message.
 - Expanded backend regression tests for malformed base64, MIME spoofing, attachment counts, signatures, and payload limits.
 - Made workspace/project-file persistence paths safer when browser storage is full or unavailable.
-- Added restrictive Content Security Policy to the Code Lab preview iframe to block network access and external resource loading.
 - Clarified in the UI that image/PDF binary attachments are not restored from chat history after reload or regeneration.
 - Updated privacy documentation to describe attachment handling accurately.
 
@@ -57,7 +55,6 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 - Chat, projects, project files, and usage estimates are stored locally in the browser; they do not sync across devices.
 - API keys pass through the deployment backend to reach the selected provider.
 - Image/PDF attachment binaries are not recoverable from the stored chat after a reload.
-- Code Lab does not provide a terminal, package installation, server runtime, Git integration, or autonomous file writes.
 - Patch validation is a limited structural check, not a full compiler or security review.
 - Usage estimates are approximate and are not billing data.
 - A public repository does not automatically grant reuse rights; no root project license is currently declared.
