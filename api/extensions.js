@@ -225,7 +225,8 @@ async function getMcpAccessToken(userId, extensionId, expectedUrl) {
     const refreshed = JSON.parse(refreshedText || "{}");
     const ownerAndVersion = "id=eq."+encodeURIComponent(connection.id)+"&user_id=eq."+encodeURIComponent(userId)+"&encrypted_tokens=eq."+encodeURIComponent(connection.encrypted_tokens);
     if (!response.ok || typeof refreshed.access_token !== "string" || !refreshed.access_token) {
-      await supabaseTable("mcp_connections",ownerAndVersion,{method:"PATCH",body:{status:"error",encrypted_tokens:null,token_expires_at:null}});
+      await supabaseTable("mcp_connections",ownerAndVersion,{method:"PATCH",body:{status:"reauth_required",encrypted_tokens:null,token_expires_at:null,granted_scopes:[]}});
+      await writeExtensionAudit(userId,"mcp.oauth_reauth_required",extensionId,{ reason:"refresh_rejected" });
       throw Object.assign(new Error("MCP OAuth refresh gagal. Hubungkan ulang akun MCP."),{status:424});
     }
     const next = { ...tokens, access_token:refreshed.access_token, refresh_token:typeof refreshed.refresh_token==="string" && refreshed.refresh_token ? refreshed.refresh_token : tokens.refresh_token, token_type:refreshed.token_type || tokens.token_type, expires_at:Date.now()+Math.max(0,Number(refreshed.expires_in || 3600))*1000, scope:refreshed.scope || tokens.scope };
