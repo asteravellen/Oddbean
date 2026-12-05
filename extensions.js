@@ -30,14 +30,28 @@
   }
   function escapeText(value) { return String(value || "").slice(0, 12000); }
   function slug(value) { return String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 63); }
-  function install(item) {
+  function install(item, grantedPermissions = []) {
     const existing = installed.findIndex(entry => entry.manifest.id === item.manifest.id);
     const previous = existing >= 0 ? installed[existing] : null;
-    const record = { ...item, enabled: item.manifest.type === "mcp" ? false : item.enabled !== false, grantedPermissions: [], installedAt: Date.now(), updatedAt: Date.now() };
+    const requested = Array.isArray(item.manifest.permissions) ? item.manifest.permissions : [];
+    const grants = [...new Set(grantedPermissions)].filter(permission => requested.includes(permission));
+    const record = { ...item, enabled: item.manifest.type === "mcp" ? false : item.enabled !== false, grantedPermissions: grants, installedAt: previous?.installedAt || Date.now(), updatedAt: Date.now() };
     if (existing >= 0) installed[existing] = record; else installed.push(record);
     if (!persist()) { if (existing >= 0) installed[existing] = previous; else installed.pop(); return false; }
     render();
     return true;
+  }
+  function requestInstall(item, successMessage) {
+    const requested = Array.isArray(item.manifest.permissions) ? item.manifest.permissions : [];
+    const explanation = requested.length
+      ? "Extension: " + item.manifest.name + "\\n\\nIzin yang diminta:\\n• " + requested.join("\\n• ") + "\\n\\nPilih OK untuk menyetujui seluruh izin yang diminta, atau Cancel untuk memasang tanpa izin tersebut. Izin dapat diubah lagi dari Details."
+      : "Extension ini tidak meminta izin tambahan. Lanjutkan pemasangan?";
+    const approved = confirm(explanation);
+    if (install(item, approved ? requested : [])) {
+      notify(successMessage || (approved ? "Extension dipasang dan izin disetujui." : "Extension dipasang tanpa izin tambahan."));
+      activeTab = "installed";
+      render();
+    }
   }
   function card(item, isInstalled, updateAvailable = false) {
     const article = document.createElement("article");
@@ -54,7 +68,7 @@
     [item.manifest.category, ...(item.manifest.permissions || []).map(value => "Permission: " + value)].forEach(label => { const tag = document.createElement("span"); tag.textContent = label; tags.append(tag); });
     const actions = document.createElement("div"); actions.className = "extension-actions";
     const button = (label, className, handler) => { const b = document.createElement("button"); b.type = "button"; b.className = className; b.textContent = label; b.addEventListener("click", handler); actions.append(b); return b; };
-    if (!isInstalled) button("Install", "primary", () => { if (install(item)) notify(item.manifest.name + " berhasil diinstal."); });
+    if (!isInstalled) button("Install", "primary", () => requestInstall(item, item.manifest.name + " berhasil diinstal."));
     else {
       button(item.enabled ? "Disable" : "Enable", "secondary", () => { item.enabled = !item.enabled; persist(); render(); notify(item.enabled ? "Extension diaktifkan." : "Extension dinonaktifkan."); });
       button("Details", "secondary", () => showDetails(item));
@@ -80,7 +94,30 @@
     const title = document.createElement("h3"); title.textContent = item.manifest.name + " · " + item.manifest.version;
     const desc = document.createElement("p"); desc.textContent = item.manifest.description;
     const permissions = document.createElement("p"); permissions.textContent = "Requested permissions: " + ((item.manifest.permissions || []).join(", ") || "None");
-    const grants = document.createElement("p"); grants.textContent = "Granted permissions: none · this release does not enable extension runtime access.";
+    const grants = document.createElement("div"); grants.className = "extension-permission-manager";
+    const grantTitle = document.createElement("b"); grantTitle.textContent = "Permission manager";
+    const grantHint = document.createElement("p"); grantHint.textContent = "Persetujuan pemasangan terpisah dari izin akun OAuth. Izin MCP tools hanya mengizinkan permintaan tool; setiap tindakan tetap meminta konfirmasi.";
+    grants.append(grantTitle, grantHint);
+    const requested = Array.isArray(item.manifest.permissions) ? item.manifest.permissions : [];
+    const currentGrants = new Set(Array.isArray(item.grantedPermissions) ? item.grantedPermissions : []);
+    if (!requested.length) { const none = document.createElement("p"); none.textContent = "Extension ini tidak meminta permission tambahan."; grants.append(none); }
+    requested.forEach(permission => {
+      const label = document.createElement("label"); label.className = "extension-permission-row";
+      const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = currentGrants.has(permission);
+      checkbox.addEventListener("change", () => {
+        const next = new Set(Array.isArray(item.grantedPermissions) ? item.grantedPermissions : []);
+        if (checkbox.checked) next.add(permission); else next.delete(permission);
+        item.grantedPermissions = [...next];
+      });
+      const text = document.createElement("span"); text.textContent = permission;
+      label.append(checkbox, text); grants.append(label);
+    });
+    const saveGrants = document.createElement("button"); saveGrants.type = "button"; saveGrants.className = "secondary"; saveGrants.textContent = "Save permissions";
+    saveGrants.addEventListener("click", () => {
+      item.grantedPermissions = [...grants.querySelectorAll("input[type=checkbox]")].filter(input => input.checked).map(input => input.parentElement.querySelector("span").textContent);
+      if (persist()) { notify("Permission berhasil diperbarui."); showDetails(item); }
+    });
+    grants.append(saveGrants);
     const source = document.createElement("p"); source.textContent = item.source?.url ? "Source: " + item.source.url + " · ref " + item.source.ref : "Source: Custom / local directory";
     details.append(title, desc, permissions, grants, source);
     (item.skills || []).forEach(skill => { const label = document.createElement("b"); label.textContent = "Skill · " + skill.name; const body = document.createElement("pre"); body.textContent = escapeText(skill.instructions); details.append(label, body); });
@@ -90,7 +127,7 @@
       const body = document.createElement("p"); body.textContent = tool.description || "No description";
       const schema = document.createElement("pre"); schema.textContent = "Input schema: " + JSON.stringify(tool.inputSchema || {}, null, 2).slice(0, 5000);
       section.append(label, body, schema);
-      if (item.enabled && item.source?.type === "mcp") {
+      if (item.enabled && item.source?.type === "mcp" && (item.grantedPermissions || []).includes("mcp-tools")) {
         const run = document.createElement("button"); run.type = "button"; run.className = "secondary"; run.textContent = "Run tool";
         const output = document.createElement("pre"); output.hidden = true;
         run.addEventListener("click", async () => {
@@ -112,6 +149,8 @@
         section.append(run, output);
       } else if (!item.enabled) {
         const note = document.createElement("small"); note.textContent = "Aktifkan extension untuk menjalankan tool."; section.append(note);
+      } else if (item.source?.type === "mcp") {
+        const note = document.createElement("small"); note.textContent = "Izin mcp-tools belum diberikan. Buka Permission manager untuk menyetujuinya."; section.append(note);
       }
       details.append(section);
     });
@@ -178,7 +217,7 @@
       const commands = commandName.value.trim() && commandPrompt.value.trim() ? [{ id: commandId, description: commandName.value.trim().slice(0, 100), prompt: commandPrompt.value.trim().slice(0, 4000) }] : [];
       if (commandName.value.trim() && (!commandId || !commandPrompt.value.trim())) { notify("Lengkapi nama dan template command."); return; }
       const item = { manifest: { schemaVersion:1,id,name:title.slice(0,80),version:"1.0.0",description:summary.slice(0,500),type:"skill",developer:"You",category:"Custom",permissions:[],skills:[],commands }, skills:[{ name:id,description:summary,instructions:body }], source:{type:"custom"} };
-      if (install(item)) { notify("Custom skill berhasil dibuat."); activeTab = "installed"; render(); }
+      requestInstall(item, "Custom skill berhasil dibuat.");
     });
     box.append(heading, name, description, instructions, commandName, commandPrompt, save);
     root.append(box);
@@ -194,8 +233,7 @@
     button.disabled = true; button.textContent = "Inspecting…";
     try {
       const item = await post({ action:"github-import", repositoryUrl:repositoryUrl.trim(), ref:selectedRef.trim() });
-      if (item.manifest.permissions?.length && !confirm("Extension ini meminta permission: " + item.manifest.permissions.join(", ") + ". Permission runtime tidak diberikan oleh versi ini. Tetap import metadata dan skill?")) return;
-      if (install(item)) { notify(item.manifest.name + " berhasil diimpor dan diinstal."); activeTab = "installed"; render(); }
+      requestInstall(item, item.manifest.name + " berhasil diimpor dan diinstal.");
     } catch (error) { notify(error.message); }
     finally { button.disabled = false; button.textContent = "Inspect & import"; }
   }
@@ -208,7 +246,7 @@
       const existing = installed.find(item => item.manifest.id === id);
       if (existing && !confirm("MCP server sudah ada. Perbarui metadata tools?")) return;
       const item = { manifest:{ schemaVersion:1,id,name:result.server.name,version:result.server.version || "0.0.0",description:"MCP server · " + result.server.url,type:"mcp",developer:"Remote MCP server",category:"Integrations",permissions:["mcp-tools"],skills:[],commands:[] },skills:[],mcpTools:result.tools,source:{type:"mcp",url:result.server.url,protocolVersion:result.server.protocolVersion} };
-      if (install(item)) { notify(result.tools.length + " MCP tools ditemukan. Tool execution belum diaktifkan."); activeTab = "installed"; render(); }
+      requestInstall(item, result.tools.length + " MCP tools ditemukan. Server dipasang dalam keadaan nonaktif.");
     } catch (error) { notify(error.message); }
     finally { button.disabled = false; button.textContent = "Discover tools"; }
   }
