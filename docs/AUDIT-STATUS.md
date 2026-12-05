@@ -21,7 +21,7 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 | Compare models | Source reviewed | Parallel comparison uses provider credentials from the browser session; test mixed provider failures and abort behavior manually. |
 | Workspace and project files | Hardened in source | Local-only storage; write failures now roll back in-memory mutations in the reviewed paths. |
 | Patch review | Source reviewed | User confirmation required; validation is limited and is not a complete compiler, linter, or runtime test. |
-| Usage dashboard | Source reviewed | Token counts are estimates from text size, not provider billing records. |
+| Usage dashboard | Removed from the simplified interface | Previous token counts were estimates, not provider billing records. |
 | Backend security | Partially hardened | HTTPS/host validation, exact allowlist, redirect rejection, request caps, timeout, same-origin check when Origin exists, and sanitized errors. |
 | Hosting / SSRF | Operational work required | DNS rebinding and private-address resolution need hosting-level egress/DNS controls. |
 | Abuse / rate limiting | Not implemented as reliable per-user control | Configure Vercel/edge WAF rate limits. Serverless in-memory counters are not a reliable substitute. |
@@ -56,7 +56,7 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 - API keys pass through the deployment backend to reach the selected provider.
 - Image/PDF attachment binaries are not recoverable from the stored chat after a reload.
 - Patch validation is a limited structural check, not a full compiler or security review.
-- Usage estimates are approximate and are not billing data.
+- Usage estimates were removed from the simplified interface because they were not provider billing data.
 - A public repository does not automatically grant reuse rights; no root project license is currently declared.
 
 ## Release posture
