@@ -5,7 +5,7 @@ const root = process.cwd();
 const required = [
   "index.html", "app.js", "auth.js", "extensions.js", "workspace.js", "project-files.js",
   "style.css", "api/chat.js", "api/extensions.js", "api/extensions-data.js",
-  "api/auth-config.js", "lib/extensions.js", "lib/supabase.js",
+  "api/auth-config.js", "api/mcp-oauth-start.js", "api/mcp-oauth-callback.js", "lib/extensions.js", "lib/supabase.js",
   "supabase/migrations/202612050001_extensions_backend.sql"
 ];
 for (const file of required) {
@@ -20,7 +20,7 @@ for (const match of html.matchAll(/<script\s+src="([^"]+)"/g)) {
   if (!fs.existsSync(path.join(root, source))) throw new Error("Missing script referenced by index.html: " + source);
 }
 const vercel = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
-for (const route of ["/api/extensions", "/api/extensions-data", "/api/auth-config", "/api/chat"]) {
+for (const route of ["/api/extensions", "/api/extensions-data", "/api/auth-config", "/api/mcp-oauth-start", "/api/mcp-oauth-callback", "/api/chat"]) {
   const name = route.slice(1) + ".js";
   if (!vercel.builds.some(build => build.src === "api/" + name && build.use === "@vercel/node")) throw new Error("Missing Vercel function build for " + route);
   if (!vercel.routes.some(item => item.src === route && item.dest === "api/" + name)) throw new Error("Missing Vercel route for " + route);
