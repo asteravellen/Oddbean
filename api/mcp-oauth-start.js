@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
 import { requireSupabaseUser, supabaseTable, encryptSecret, enforceExtensionRateLimit, writeExtensionAudit } from "../lib/supabase.js";
 import { validateMcpUrl } from "./extensions.js";
+import { readBoundedResponseText } from "../lib/http.js";
 
 function assertOrigin(req) {
   const origin = req.headers?.origin;
@@ -21,16 +22,14 @@ function safeHttps(value, allowMcpHost = false) {
 async function jsonGet(url, allowMcpHost = false) {
   const response = await fetch(safeHttps(url, allowMcpHost), { headers:{ Accept:"application/json" }, redirect:"error", signal:AbortSignal.timeout(8000) });
   if (!response.ok) throw new Error("OAuth metadata tidak dapat dibaca.");
-  const text = await response.text();
-  if (Buffer.byteLength(text) > 128 * 1024) throw new Error("OAuth metadata terlalu besar.");
+  const text = await readBoundedResponseText(response, 128 * 1024, "OAuth metadata terlalu besar.");
   const value = JSON.parse(text);
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("OAuth metadata tidak valid.");
   return value;
 }
 async function formPost(url, fields) {
   const response = await fetch(safeHttps(url), { method:"POST", headers:{ "Content-Type":"application/x-www-form-urlencoded", Accept:"application/json" }, body:new URLSearchParams(fields), redirect:"error", signal:AbortSignal.timeout(10000) });
-  const text = await response.text();
-  if (Buffer.byteLength(text) > 64 * 1024) throw new Error("Respons OAuth terlalu besar.");
+  const text = await readBoundedResponseText(response, 64 * 1024, "Respons OAuth terlalu besar.");
   const data = JSON.parse(text || "{}");
   if (!response.ok) throw new Error("OAuth provider menolak permintaan token.");
   return data;
@@ -88,8 +87,7 @@ export default async function handler(req, res) {
       body:JSON.stringify({ client_name:"Oddbean", redirect_uris:[redirectUri], grant_types:["authorization_code","refresh_token"], response_types:["code"], token_endpoint_auth_method:"none" }),
       redirect:"error", signal:AbortSignal.timeout(10000)
     });
-    const registrationText = await registration.text();
-    if (Buffer.byteLength(registrationText) > 32 * 1024) throw new Error("Respons registrasi OAuth terlalu besar.");
+    const registrationText = await readBoundedResponseText(registration, 32 * 1024, "Respons registrasi OAuth terlalu besar.");
     const client = JSON.parse(registrationText || "{}");
     if (!registration.ok || typeof client.client_id !== "string" || !client.client_id) throw new Error("OAuth Dynamic Client Registration gagal atau tidak didukung.");
     const connectionRows = await supabaseTable("mcp_connections", "on_conflict=user_id,extension_id", {
