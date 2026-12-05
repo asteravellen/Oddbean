@@ -207,7 +207,7 @@ $("#shareBtn").onclick=async()=>{
 };
 $("#modelHubBtn").onclick=()=>{$("#modelBtn").click();setSidebarOpen(false)};
 $("#projectsBtn").onclick=()=>{window.OddbeanWorkspace?.renderProjects?.();openModal("#projectsModal")};
-$("#codeLabBtn").onclick=()=>{openModal("#codeLabModal");$("#sidebar").classList.remove("open")};
+$("#codeLabBtn").onclick=()=>openModal("#codeLabModal");
 
 $("#usageBtn").onclick=()=>{renderUsage();openModal("#usageModal")};
 $("#archivedChatsBtn").onclick=()=>{showArchived=!showArchived;$("#archivedChatsBtn").classList.toggle("active",showArchived);$("#newChatBtn").classList.toggle("active",!showArchived);renderRecents($("#searchChats").value);setSidebarOpen(false)};
