@@ -182,3 +182,36 @@ test("auth session changes in another browser tab update the active session", as
   storageListener({key:"oddbean.supabase.session.v1"});
   assert.equal(await window.OddbeanAuth.getAccessToken(),"second-access");
 });
+
+
+test("auth session changes in another tab update listeners and invalidate stale identity work", async () => {
+  const source = fs.readFileSync(new URL("../auth.js", import.meta.url), "utf8");
+  const store = new Map([["oddbean.supabase.session.v1", JSON.stringify({
+    access_token:"tab-one-access", refresh_token:"tab-one-refresh", expires_at:Math.floor(Date.now()/1000)+3600
+  })]]);
+  const localStorage = {
+    getItem:key => store.get(key) ?? null,
+    setItem:(key,value) => store.set(key,String(value)),
+    removeItem:key => store.delete(key)
+  };
+  let storageListener;
+  const listeners = [];
+  const window = {
+    location:{search:"",href:"https://oddbean.example/"},
+    addEventListener:(name,callback)=>{ if(name==="storage") storageListener=callback; }
+  };
+  const fetch = async url => {
+    if (String(url)==="/api/auth-config") return {ok:true,json:async()=>({url:"https://project.supabase.co",anonKey:"public-test-key"})};
+    if (String(url).includes("/auth/v1/user")) return {ok:true,json:async()=>({id:"old-user"})};
+    throw new Error("Unexpected fetch: "+url);
+  };
+  vm.runInNewContext(source,{window,localStorage,sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},fetch,URL,URLSearchParams,Date,JSON,Math,Promise,Uint8Array,TextEncoder});
+  window.OddbeanAuth.onChange(value=>listeners.push(value));
+  const pendingUser = window.OddbeanAuth.getUser();
+  store.set("oddbean.supabase.session.v1",JSON.stringify({access_token:"tab-two-access",refresh_token:"tab-two-refresh",expires_at:Math.floor(Date.now()/1000)+3600}));
+  storageListener({key:"oddbean.supabase.session.v1"});
+  assert.equal(listeners.length,1);
+  assert.equal(listeners[0].access_token,"tab-two-access");
+  assert.equal(await pendingUser,null);
+  assert.equal(await window.OddbeanAuth.getAccessToken(),"tab-two-access");
+});
