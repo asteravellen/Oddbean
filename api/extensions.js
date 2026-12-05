@@ -2,6 +2,9 @@ import { isIP } from "node:net";
 import { createHash, randomBytes } from "node:crypto";
 import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateManifest } from "../lib/extensions.js";
 import { decryptSecret, encryptSecret, enforceExtensionRateLimit, requireSupabaseUser, supabaseTable, validateOAuthEndpoint, writeExtensionAudit } from "../lib/supabase.js";
+import { readBoundedResponseText } from "../lib/http.js";
+
+const mcpRefreshPromises = new Map();
 
 const HEADERS = { "Accept": "application/vnd.github+json" };
 const MAX_BODY = 64 * 1024;
@@ -201,19 +204,42 @@ async function getMcpAccessToken(userId, extensionId, expectedUrl) {
   const tokens = decryptSecret(connection.encrypted_tokens);
   if (Number(tokens.expires_at || 0) > Date.now() + 60000) return tokens.access_token;
   if (!tokens.refresh_token || !tokens.token_endpoint || !tokens.client_id) throw Object.assign(new Error("MCP OAuth token kedaluwarsa. Hubungkan ulang akun MCP."), { status:424 });
-  const response = await fetch(validateOAuthEndpoint(tokens.token_endpoint),{
-    method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},
-    body:new URLSearchParams({grant_type:"refresh_token",refresh_token:tokens.refresh_token,client_id:tokens.client_id,resource:tokens.resource_url || ""}),
-    redirect:"error",signal:AbortSignal.timeout(10000)
-  });
-  const refreshed = await response.json().catch(()=>({}));
-  if (!response.ok || typeof refreshed.access_token !== "string") {
-    await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(connection.id),{method:"PATCH",body:{status:"error",encrypted_tokens:null,token_expires_at:null}});
-    throw Object.assign(new Error("MCP OAuth refresh gagal. Hubungkan ulang akun MCP."),{status:424});
+
+  const existing = mcpRefreshPromises.get(connection.id);
+  if (existing) return existing;
+  const refreshPromise = (async () => {
+    const response = await fetch(validateOAuthEndpoint(tokens.token_endpoint),{
+      method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",Accept:"application/json"},
+      body:new URLSearchParams({grant_type:"refresh_token",refresh_token:tokens.refresh_token,client_id:tokens.client_id,resource:tokens.resource_url || ""}),
+      redirect:"error",signal:AbortSignal.timeout(10000)
+    });
+    const refreshedText = await readBoundedResponseText(response, 64 * 1024, "MCP OAuth refresh response too large.");
+    const refreshed = JSON.parse(refreshedText || "{}");
+    const ownerAndVersion = "id=eq."+encodeURIComponent(connection.id)+"&user_id=eq."+encodeURIComponent(userId)+"&encrypted_tokens=eq."+encodeURIComponent(connection.encrypted_tokens);
+    if (!response.ok || typeof refreshed.access_token !== "string" || !refreshed.access_token) {
+      await supabaseTable("mcp_connections",ownerAndVersion,{method:"PATCH",body:{status:"error",encrypted_tokens:null,token_expires_at:null}});
+      throw Object.assign(new Error("MCP OAuth refresh gagal. Hubungkan ulang akun MCP."),{status:424});
+    }
+    const next = { ...tokens, access_token:refreshed.access_token, refresh_token:typeof refreshed.refresh_token==="string" && refreshed.refresh_token ? refreshed.refresh_token : tokens.refresh_token, token_type:refreshed.token_type || tokens.token_type, expires_at:Date.now()+Math.max(0,Number(refreshed.expires_in || 3600))*1000, scope:refreshed.scope || tokens.scope };
+    const saved = await supabaseTable("mcp_connections",ownerAndVersion,{
+      method:"PATCH",returning:true,
+      body:{encrypted_tokens:encryptSecret(next),token_expires_at:new Date(next.expires_at).toISOString(),status:"connected"}
+    });
+    if (saved?.length) return next.access_token;
+    const latest = await supabaseTable("mcp_connections","select=encrypted_tokens,status&user_id=eq."+encodeURIComponent(userId)+"&id=eq."+encodeURIComponent(connection.id)+"&limit=1");
+    const current = latest?.[0];
+    if (current?.status === "connected" && current.encrypted_tokens) {
+      const currentTokens = decryptSecret(current.encrypted_tokens);
+      if (Number(currentTokens.expires_at || 0) > Date.now()) return currentTokens.access_token;
+    }
+    throw Object.assign(new Error("MCP OAuth token berubah saat refresh. Coba lagi."),{status:409});
+  })();
+  mcpRefreshPromises.set(connection.id, refreshPromise);
+  try {
+    return await refreshPromise;
+  } finally {
+    if (mcpRefreshPromises.get(connection.id) === refreshPromise) mcpRefreshPromises.delete(connection.id);
   }
-  const next = { ...tokens, access_token:refreshed.access_token, refresh_token:refreshed.refresh_token || tokens.refresh_token, token_type:refreshed.token_type || tokens.token_type, expires_at:Date.now()+Math.max(0,Number(refreshed.expires_in || 3600))*1000, scope:refreshed.scope || tokens.scope };
-  await supabaseTable("mcp_connections","id=eq."+encodeURIComponent(connection.id),{method:"PATCH",body:{encrypted_tokens:encryptSecret(next),token_expires_at:new Date(next.expires_at).toISOString(),status:"connected"}});
-  return next.access_token;
 }
 
 export default async function handler(req, res) {
