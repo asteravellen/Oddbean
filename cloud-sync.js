@@ -67,7 +67,7 @@
     }
     return data;
   }
-  function collectLocal() {
+  function collectLocal(checkSize = true) {
     const chats = window.OddbeanChatStore?.getAll?.();
     const projects = window.OddbeanWorkspace?.getProjects?.();
     const projectFiles = window.OddbeanProjectFiles?.getAll?.();
@@ -82,7 +82,7 @@
       projectFiles
     };
     const bytes = new TextEncoder().encode(JSON.stringify(payload)).length;
-    if (bytes > MAX_BYTES) throw new Error("Data workspace melebihi batas Cloud Sync 3,5 MiB. Ekspor file besar terlebih dahulu.");
+    if (checkSize && bytes > MAX_BYTES) throw new Error("Data workspace melebihi batas Cloud Sync 3,5 MiB. Ekspor file besar terlebih dahulu.");
     return payload;
   }
   async function fetchRemote(context) {
@@ -141,7 +141,7 @@
     if (!payload || payload.schemaVersion !== 1 || !Array.isArray(payload.chats) ||
         !Array.isArray(payload.projects) || !payload.projectFiles || typeof payload.projectFiles !== "object" ||
         Array.isArray(payload.projectFiles)) throw new Error("Format data cloud tidak dikenali.");
-    const before = collectLocal();
+    const before = collectLocal(false);
     applyingRemote = true;
     try {
       if (!window.OddbeanChatStore.replaceAll(payload.chats)) throw new Error("Gagal memulihkan chat.");
