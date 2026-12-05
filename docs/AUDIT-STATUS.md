@@ -24,7 +24,7 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 | Usage dashboard | Removed from the simplified interface | Previous token counts were estimates, not provider billing records. |
 | Backend security | Partially hardened | HTTPS/host validation, exact allowlist, redirect rejection, request caps, timeout, same-origin check when Origin exists, and sanitized errors. |
 | Hosting / SSRF | Operational work required | DNS rebinding and private-address resolution need hosting-level egress/DNS controls. |
-| Abuse / rate limiting | Not implemented as reliable per-user control | Configure Vercel/edge WAF rate limits. Serverless in-memory counters are not a reliable substitute. |
+| Abuse / rate limiting | Per-user Extensions API limits implemented in Supabase | Configure additional Vercel/edge WAF limits for IP-level abuse, sign-up abuse, and traffic before public launch. |
 | Privacy / UU PDP | Not ready to publish | Privacy policy remains a placeholder template; actual hosting/provider retention and legal basis must be verified. |
 | Licensing / assets | Not cleared | No project-wide license; mascot and branding asset provenance need confirmation. |
 | Deployment | Verify before release | GitHub main may be ahead of the currently deployed production commit. Confirm deployment commit and smoke-test the deployed URL. |
@@ -47,7 +47,7 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 1. **Passed:** GitHub Actions run [47436588486](https://github.com/asteravellen/Oddbean/actions/runs/47436588486) completed successfully on code commit `b1f32a4` (backend security regression tests and JavaScript syntax checks). Subsequent commits in this audit only update documentation.
 2. Deploy the reviewed code commit `b1f32a4` and verify the production deployment SHA; do not assume a GitHub push is already live. At the time of this audit, the latest Vercel production deployment is READY but still points to older commit `e66e994`.
 3. Perform mobile and desktop browser smoke tests: first launch, create/send chat, regenerate, history reload, provider switching, model discovery, Compare, attachment flows, project switching, import/export, patch preview/validate/apply/undo, and modal/sidebar navigation.
-4. Configure edge/WAF rate limits and request abuse controls at the hosting layer.
+4. Configure edge/WAF rate limits and request abuse controls at the hosting layer; Supabase per-user Extensions API limits are implemented, but do not replace edge controls.
 5. Configure outbound network restrictions and DNS protections; test IPv4/IPv6 and private-address resolution.
 6. Verify hosting logs, analytics, backups, provider retention, data regions, and secret redaction.
 7. Replace every privacy-policy placeholder and obtain qualified Indonesian privacy/legal review before allowing other people to use the service.
