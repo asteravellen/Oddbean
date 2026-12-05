@@ -943,3 +943,12 @@ kbd{
 .cloud-sync-status[data-state="error"]{color:#a34e3e}
 .text-button{justify-self:start;border:0;background:transparent;color:var(--muted,#647363);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px}
 @media(max-width:560px){.cloud-sync-panel{padding:13px}.cloud-sync-actions{flex-direction:column}.cloud-sync-actions button{width:100%}}
+
+
+/* Mobile drawer interaction fix: keep the drawer above its dimming backdrop. */
+@media(max-width:760px){
+  .sidebar{z-index:60!important;pointer-events:auto}
+  .sidebar.open{visibility:visible;pointer-events:auto}
+  .overlay{z-index:50!important;pointer-events:auto}
+  .modal{z-index:70!important}
+}
