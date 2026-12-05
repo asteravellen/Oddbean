@@ -4,6 +4,7 @@ import { parseAgentSkill, parseGitHubRepositoryUrl, safeRelativePath, validateMa
 const HEADERS = { "Accept": "application/vnd.github+json" };
 const MAX_BODY = 64 * 1024;
 const MAX_GITHUB_FILE = 64 * 1024;
+const MAX_GITHUB_RESPONSE = 128 * 1024;
 
 function assertSameOrigin(req) {
   const origin = req.headers?.origin;
@@ -23,7 +24,7 @@ async function githubGet(url) {
     throw error;
   }
   const length = Number(response.headers.get("content-length") || 0);
-  if (length > MAX_GITHUB_FILE) throw new Error("File extension melebihi batas 64 KB.");
+  if (length > MAX_GITHUB_RESPONSE) throw new Error("Respons GitHub melebihi batas ukuran.");
   return response.json();
 }
 
