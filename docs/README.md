@@ -27,6 +27,9 @@ A quick index for operators, contributors, and people evaluating the project.
 - The privacy template is a draft and must be completed and reviewed before publication.
 - No project-wide open-source license is currently declared.
 
-## Contributing to the docs
+## Contributing and community
+
+- [Contribution guide](../CONTRIBUTING.md) — development setup, coding expectations, tests, and pull-request guidance.
+- [Code of Conduct](../CODE_OF_CONDUCT.md) — expectations for respectful participation.
 
 When changing application behavior, update the relevant documentation in the same change. Keep security and privacy statements aligned with the implementation, and clearly label limitations that have not been verified.
