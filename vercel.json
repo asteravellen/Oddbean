@@ -4,6 +4,8 @@
     { "src": "api/extensions.js", "use": "@vercel/node" },
     { "src": "api/extensions-data.js", "use": "@vercel/node" },
     { "src": "api/auth-config.js", "use": "@vercel/node" },
+    { "src": "api/mcp-oauth-start.js", "use": "@vercel/node" },
+    { "src": "api/mcp-oauth-callback.js", "use": "@vercel/node" },
     { "src": "api/chat.js", "use": "@vercel/node" },
     { "src": "**", "use": "@vercel/static" }
   ],
@@ -11,6 +13,8 @@
     { "src": "/api/extensions", "dest": "/api/extensions.js", "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } },
     { "src": "/api/extensions-data", "dest": "/api/extensions-data.js", "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } },
     { "src": "/api/auth-config", "dest": "/api/auth-config.js", "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } },
+    { "src": "/api/mcp-oauth-start", "dest": "/api/mcp-oauth-start.js", "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } },
+    { "src": "/api/mcp-oauth-callback", "dest": "/api/mcp-oauth-callback.js", "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } },
     { "src": "/api/chat", "dest": "/api/chat.js", "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } },
     { "src": "/mascot.svg", "dest": "/public/mascot.svg", "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } },
     { "src": "/(.*)", "dest": "/$1", "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Strict-Transport-Security": "max-age=31536000; includeSubDomains" } }
