@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 test("MCP connection schema permits all lifecycle states used by the app", () => {
-  const migration = fs.readFileSync(new URL("../supabase/migrations/20261205124500_mcp_connection_recovery_statuses.sql", import.meta.url), "utf8");
+  const migration = fs.readFileSync(new URL("../supabase/migrations/20261205101623_mcp_connection_recovery_statuses.sql", import.meta.url), "utf8");
   for (const status of ["pending", "connected", "revoked", "error", "disconnected", "reauth_required"]) {
     assert.ok(migration.includes("'" + status + "'::text"), "missing status " + status);
   }
