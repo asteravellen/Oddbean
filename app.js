@@ -282,7 +282,7 @@ window.OddbeanChatStore = {
     const valid = next.filter(chat => chat && typeof chat.id === "string" && Array.isArray(chat.messages))
       .map(chat => ({...chat, title:String(chat.title || "New chat").slice(0,160), updated:Number(chat.updated)||Date.now(),
         messages:chat.messages.filter(message => message && ["user","assistant","system"].includes(message.role) &&
-          (typeof message.content === "string" || Array.isArray(message.content))).map(message => ({role:message.role,content:message.content}))}));
+          (typeof message.content === "string" || Array.isArray(message.content))).map(message => ({...message, role:message.role, content:message.content}))}));
     const previous = chats;
     chats = valid;
     if (!persistChats()) { chats = previous; return false; }
