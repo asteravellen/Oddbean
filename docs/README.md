@@ -9,21 +9,23 @@ A quick index for operators, contributors, and people evaluating the project.
 | Document | Use it when |
 |---|---|
 | [Self-hosting guide](SELF-HOSTING.md) | You want to deploy and operate your own Oddbean instance. |
+| [Supabase setup](EXTENSIONS_SUPABASE.md) | You are configuring Auth, account-backed Extensions, database migrations, or server-side secrets. |
 | [Security guide](SECURITY.md) | You need to understand request flow, safeguards, and deployment hardening. |
 | [Privacy policy template](PRIVACY-POLICY.md) | You are preparing a privacy notice for your own deployment. |
 | [License & asset audit](LICENSE-AUDIT.md) | You are reviewing dependencies, fonts, branding, and reuse permissions. |
 | [Audit status](AUDIT-STATUS.md) | You need the latest reviewed findings, completed fixes, and release blockers. |
-| [Launch kit](LAUNCH-KIT.md) | Honest launch checklist, announcement drafts, and first-week community plan. |
-| [Extensions](EXTENSIONS.md) | Manifest format, GitHub import, Agent Skills, MCP support, and security boundaries. |
-| [Extensions](EXTENSIONS.md) | You want the manifest format, GitHub import, Agent Skills, and MCP limitations. |
+| [Launch kit](LAUNCH-KIT.md) | You need the launch checklist, announcement drafts, and community plan. |
+| [Extensions](EXTENSIONS.md) | You want the manifest format, GitHub imports, Agent Skills, MCP, permissions, and OAuth boundaries. |
 
 ## Important project boundaries
 
 - Oddbean is designed for one owner per self-hosted deployment, not a shared API-key proxy.
-- API keys pass through the owner's backend before being forwarded to the selected provider.
-- Browser-local chats and project files do not automatically sync across devices.
+- Provider API keys pass through the owner's backend before being forwarded to the selected provider.
+- Chat history, projects, and project files are browser-local and do not automatically sync across devices.
+- Supabase-backed account features sync Extensions data, not the complete chat/project workspace.
+- MCP tools require an enabled extension, the mcp-tools permission grant, and explicit confirmation for each invocation.
 - The privacy template is a draft and must be completed and reviewed before publication.
-- The license audit is preliminary. No project-wide open-source license is granted by this documentation.
+- No project-wide open-source license is currently declared.
 
 ## Contributing to the docs
 
