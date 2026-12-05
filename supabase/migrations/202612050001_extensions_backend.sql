@@ -53,6 +53,8 @@ create table if not exists public.extension_oauth_transactions (
   created_at timestamptz not null default now()
 );
 
+alter table public.extension_installs add column if not exists mcp_tools jsonb not null default '[]'::jsonb;
+
 create index if not exists extension_installs_user_idx on public.extension_installs(user_id);
 create index if not exists mcp_connections_user_idx on public.mcp_connections(user_id);
 create index if not exists extension_oauth_transactions_expiry_idx on public.extension_oauth_transactions(expires_at);
