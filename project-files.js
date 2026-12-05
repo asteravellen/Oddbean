@@ -143,7 +143,7 @@
     $("#overlay")?.classList.remove("show"); document.querySelectorAll(".modal").forEach(modal => modal.classList.remove("show"));
     composer.focus();
   }
-  $("#projectFilesBtn")?.addEventListener("click", () => { loadProject(); $("#sidebar")?.classList.remove("open"); $("#sidebar")?.setAttribute("aria-hidden", "true"); $("#overlay")?.classList.add("show"); $("#projectFilesModal")?.classList.add("show"); $("#projectFileNew")?.focus(); });
+  $("#projectFilesBtn")?.addEventListener("click", () => { loadProject(); const sidebar = $("#sidebar"); sidebar?.classList.remove("open"); sidebar?.setAttribute("aria-hidden", String(window.matchMedia("(max-width: 760px)").matches)); $("#openSide")?.setAttribute("aria-expanded", "false"); $("#overlay")?.classList.add("show"); $("#projectFilesModal")?.classList.add("show"); $("#projectFileNew")?.focus(); });
   $("#projectFileNew")?.addEventListener("click", createFile);
   $("#projectFileRename")?.addEventListener("click", renameFile);
   $("#projectFileDelete")?.addEventListener("click", deleteFile);
