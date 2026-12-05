@@ -32,9 +32,10 @@
   function slug(value) { return String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 63); }
   function install(item) {
     const existing = installed.findIndex(entry => entry.manifest.id === item.manifest.id);
+    const previous = existing >= 0 ? installed[existing] : null;
     const record = { ...item, enabled: item.manifest.type === "mcp" ? false : item.enabled !== false, grantedPermissions: [], installedAt: Date.now(), updatedAt: Date.now() };
     if (existing >= 0) installed[existing] = record; else installed.push(record);
-    if (!persist()) { if (existing >= 0) installed.splice(existing, 1); else installed.pop(); return false; }
+    if (!persist()) { if (existing >= 0) installed[existing] = previous; else installed.pop(); return false; }
     render();
     return true;
   }
