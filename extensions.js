@@ -226,8 +226,8 @@
     if (item.manifest.type === "mcp" && item.source?.url) {
       const connection = mcpConnections.find(entry => entry.extension_id === item.manifest.id);
       const status = document.createElement("p"); status.className = "extension-note";
-      status.textContent = "OAuth connection: " + (connection?.status || "not connected");
-      const connect = document.createElement("button"); connect.type = "button"; connect.className = "primary"; connect.textContent = connection?.status === "connected" ? "Reconnect OAuth" : "Connect with OAuth";
+      status.textContent = "OAuth connection: " + (connection?.status === "reauth_required" ? "reauthentication required — reconnect to continue" : connection?.status || "not connected");
+      const connect = document.createElement("button"); connect.type = "button"; connect.className = "primary"; connect.textContent = connection?.status === "connected" || connection?.status === "reauth_required" ? "Reconnect OAuth" : "Connect with OAuth";
       connect.addEventListener("click", async () => {
         connect.disabled = true; connect.textContent = "Preparing secure connection…";
         try {
@@ -249,7 +249,7 @@
         finally { refresh.disabled = false; }
       });
       details.append(status, connect, refresh);
-      if (connection?.status === "connected") {
+      if (connection?.status === "connected" || connection?.status === "reauth_required") {
         const disconnect = document.createElement("button"); disconnect.type = "button"; disconnect.className = "danger-quiet"; disconnect.textContent = "Disconnect OAuth";
         disconnect.addEventListener("click", async () => {
           if (!confirm("Cabut koneksi OAuth untuk " + item.manifest.name + "?")) return;
