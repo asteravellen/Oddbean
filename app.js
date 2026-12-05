@@ -5,7 +5,7 @@ function attachCodeLabResponse(body,content){
  const button=document.createElement("button");button.type="button";button.className="codelab-response-action";button.textContent="Open in Code Lab";
  button.onclick=()=>{
   if(!window.OddbeanCodeLab?.stageAiResponse(content)){notify("Belum menemukan minimal dua code block HTML/CSS/JS berlabel.");return}
-  $("#overlay")?.classList.add("show");$("#codeLabModal")?.classList.add("show");
+  openModal("#codeLabModal");
  };
  actions.prepend(button);
 }
