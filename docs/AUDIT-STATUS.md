@@ -38,6 +38,8 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 - Clarified in the UI that image/PDF binary attachments are not restored from chat history after reload or regeneration.
 - Simplified the primary sidebar to New chat, Model hub, and Projects; moved archive/export actions into chat history and Project files into the Projects workspace.
 - Removed a stale workspace initialization call to the deleted prompt renderer and connected the Project files entry point from the Projects modal.
+- Added an initial Oddbean Extensions manager with GitHub manifest/Agent Skill import, local custom skills and commands, enable/disable/uninstall, update checks on opening the manager, and read-only MCP tool discovery behind an exact operator host allowlist.
+- Extension imports do not execute repository code; MCP tool invocation and OAuth credential storage remain explicitly out of scope pending a secure identity and persistence layer.
 - Updated privacy documentation to describe attachment handling accurately.
 
 ## Release blockers / operator actions
