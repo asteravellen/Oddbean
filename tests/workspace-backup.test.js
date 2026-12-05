@@ -137,5 +137,5 @@ test("workspace backup rejects future schema versions without modifying them", (
 
 test("new workspace exports advertise schema v2 and application version", () => {
   assert.match(source, /const VERSION = 2/);
-  assert.match(source, /schemaVersion:VERSION,[\\s\\S]*appVersion:"1\\.0\\.0"/);
+  assert.match(source, /schemaVersion:VERSION,[\s\S]*appVersion:"1\.0\.0"/);
 });
