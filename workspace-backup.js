@@ -48,17 +48,18 @@
     const projectIds = new Set();
     for (const project of projects) {
       if (!project || typeof project.id !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(project.id) ||
-          projectIds.has(project.id) || typeof project.name !== "string" ||
-          (project.description != null && typeof project.description !== "string") ||
-          (project.instructions != null && typeof project.instructions !== "string"))
+          projectIds.has(project.id) || typeof project.name !== "string" || !project.name.trim() || project.name.length > 60 ||
+          (project.description != null && (typeof project.description !== "string" || project.description.length > 180)) ||
+          (project.instructions != null && (typeof project.instructions !== "string" || project.instructions.length > 5000)))
         throw new Error("Ada data project yang tidak valid atau ID duplikat.");
       projectIds.add(project.id);
     }
-    if (activeProjectId && !projectIds.has(activeProjectId)) throw new Error("Project aktif di backup tidak ditemukan.");
+    if (typeof activeProjectId !== "string" || (activeProjectId && !projectIds.has(activeProjectId))) throw new Error("Project aktif di backup tidak valid atau tidak ditemukan.");
     const chatIds = new Set();
     for (const chat of chats) {
       if (!chat || typeof chat.id !== "string" || !chat.id || chatIds.has(chat.id) ||
-          !Array.isArray(chat.messages) || chat.messages.length > 20000)
+          !Array.isArray(chat.messages) || chat.messages.length > 20000 ||
+          (chat.title != null && (typeof chat.title !== "string" || chat.title.length > 160)))
         throw new Error("Ada percakapan yang tidak valid atau ID duplikat.");
       chatIds.add(chat.id);
       for (const message of chat.messages) {
