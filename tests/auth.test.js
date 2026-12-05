@@ -75,7 +75,7 @@ test("a late refresh response cannot overwrite a newer sign-in", async () => {
     };
     throw new Error("Unexpected fetch: " + target);
   };
-  const window = {location:{search:"",href:"https://oddbean.example/"}};
+  const window = {location:{search:"",href:"https://oddbean.example/"},addEventListener:()=>{}};
   vm.runInNewContext(source, {
     window, localStorage, sessionStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},
     fetch, URL, URLSearchParams, Date, JSON, Math, Promise, Uint8Array, TextEncoder,
