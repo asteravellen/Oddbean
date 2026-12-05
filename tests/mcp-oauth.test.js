@@ -64,6 +64,9 @@ test("starts MCP OAuth with metadata discovery, DCR, state, and PKCE S256", asyn
     assert.ok(authorization.searchParams.get("state"));
     assert.ok(authorization.searchParams.get("code_challenge"));
     assert.equal(authorization.searchParams.has("scope"),false);
+    const oldTransactions = calls.findIndex(call=>call.url.includes("/rest/v1/extension_oauth_transactions") && call.method==="DELETE");
+    const newTransaction = calls.findIndex(call=>call.url.includes("/rest/v1/extension_oauth_transactions") && call.method==="POST");
+    assert.ok(oldTransactions >= 0 && newTransaction > oldTransactions, "older pending OAuth states are invalidated before a new one is stored");
     assert.equal(calls.some(call=>call.url.includes("service-role-key")),false);
   } finally { globalThis.fetch=originalFetch; restore(); }
 });
