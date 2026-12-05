@@ -52,7 +52,7 @@ Oddbean is a useful self-hosted prototype, but it is **not yet ready to be prese
 
 ## Known product limitations
 
-- Chat, projects, project files, and usage estimates are stored locally in the browser; they do not sync across devices.
+- Chat, projects, and project files are stored locally in the browser; they do not sync across devices.
 - API keys pass through the deployment backend to reach the selected provider.
 - Image/PDF attachment binaries are not recoverable from the stored chat after a reload.
 - Patch validation is a limited structural check, not a full compiler or security review.
