@@ -23,6 +23,7 @@ Depending on how this instance is configured and used, information may include:
 - API keys and provider configuration submitted for a request.
 - Images, documents, and other supported attachments.
 - Browser-local chat history, projects, project files, and preferences.
+- If a user explicitly enables Cloud Sync, a snapshot of chats, Projects, project files, and active-project selection is stored in the operator’s Supabase project and associated with that authenticated account.
 - Hosting and security metadata such as IP address, timestamps, and request metadata, depending on provider configuration.
 - Requests to external interface resources, including Google Fonts if the operator continues to load fonts from Google's servers.
 
@@ -48,7 +49,8 @@ If relying on consent, explain how consent is requested, recorded, and withdrawn
 
 Describe the actual behavior of your deployed version:
 
-- **Browser workspace data:** the current app stores chats, projects, project files, and preferences in browser storage on the current device. This storage is not encrypted by Oddbean.
+- **Browser workspace data:** chats, Projects, and project files are stored in browser storage by default. This storage is not encrypted by Oddbean.
+- **Optional Cloud Sync:** only after a signed-in user enables the feature and chooses Upload or Restore, a workspace snapshot is stored in the operator’s Supabase database. The snapshot is account-scoped with RLS and revision checks. It is not end-to-end encrypted; database/project operators may be able to access it. Users can pause sync or delete the cloud copy from Settings.
 - **Text file context:** text file contents included in a chat may be part of the saved user message.
 - **Attachments:** image/PDF binary payloads are sent with the active provider request and are not restored from browser chat history after reload or regeneration in the current app. The hosting environment and selected AI provider still process the request and may retain data under their own logs, terms, and settings. Text extracted from text-file attachments is included in the saved chat message.
 - **API keys:** the app does not intentionally persist keys in browser storage; keys are transmitted to the backend for request handling.
