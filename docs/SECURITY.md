@@ -61,6 +61,14 @@ node --test
 
 Passing unit tests does not establish that a deployed environment is secure. Review the source, hosting configuration, and actual runtime behavior.
 
+## Extension security model
+
+The extension manager stores skill instructions and metadata in browser-local storage. Imported repository code is never evaluated or executed. A skill is injected into the model's system context only after the user enables it. Extension permissions are declarative; no arbitrary filesystem, shell, browser, or network capability is granted to a skill.
+
+GitHub import fetches only files from `api.github.com`, follows no redirects, validates a bounded JSON manifest and `SKILL.md` files, rejects unsafe paths, and limits file sizes. It does not clone or run repository code.
+
+MCP discovery is a limited read-only handshake using Streamable HTTP. The operator must configure exact hostnames in `ODDBEAN_ALLOWED_MCP_HOSTS`; only HTTPS `/mcp` endpoints are accepted. No Authorization header or token is stored, and remote tools are listed but not invoked. OAuth authorization, encrypted credential vaults, per-user permission grants, persistent audit logs, and tool execution are not included yet. Do not expose this prototype as a shared multi-user service.
+
 ## Operator hardening checklist
 
 - [ ] Deploy a reviewed revision to an account you control.
