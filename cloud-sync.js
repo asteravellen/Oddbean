@@ -10,6 +10,7 @@
   let saveTimer = null;
   let saving = false;
   let pendingSave = false;
+  let identityCheck = 0;
 
   function readState() {
     try {
@@ -226,7 +227,9 @@
     if (!state.enabled || !state.ready || !currentUser?.id || state.userId !== currentUser.id) return;
     try {
       const context = await authContext();
+      assertContextUser(context);
       const remote = await fetchRemote(context);
+      assertContextUser(context);
       if (!remote || Number(remote.revision) !== Number(state.revision)) {
         state.ready = false; writeState();
         status("Salinan cloud berubah atau tidak ditemukan. Pilih Restore atau Upload untuk menyelesaikan sinkronisasi.", true);
@@ -234,17 +237,54 @@
     } catch (error) { status("Cloud Sync belum dapat memeriksa data: " + error.message, true); }
   }
   async function handleIdentity() {
+    const check = ++identityCheck;
+    const previousUserId = currentUser?.id || "";
     try {
-      currentUser = await window.OddbeanAuth?.getUser?.() || null;
+      const nextUser = await window.OddbeanAuth?.getUser?.() || null;
+      if (check !== identityCheck) return;
+      currentUser = nextUser;
       if (currentUser?.id && state.userId && state.userId !== currentUser.id) {
+        clearTimeout(saveTimer);
+        pendingSave = false;
         state = { ...DEFAULT };
         writeState();
+      } else if (!currentUser && previousUserId) {
+        clearTimeout(saveTimer);
+        pendingSave = false;
+        if (state.enabled && state.ready) {
+          state.ready = false;
+          writeState();
+        }
       }
       render();
-      if (!currentUser) status("Masuk untuk menggunakan Cloud Sync. Data lokal tetap aman di perangkat ini.");
+      if (!currentUser) status("Masuk untuk menggunakan Cloud Sync. Data lokal tetap aman; sinkronisasi dijeda.");
       else if (state.enabled && state.ready) await checkRemoteRevision();
+      else if (state.enabled && state.userId === currentUser.id) status("Cloud Sync dijeda. Pilih Restore atau Upload untuk melanjutkan dengan aman.");
       else status("Cloud Sync nonaktif. Data hanya tersimpan di perangkat ini.");
-    } catch (error) { currentUser = null; render(); status(error.message, true); }
+    } catch (error) {
+      if (check !== identityCheck) return;
+      currentUser = null; render(); status(error.message, true);
+    }
+  }
+  function handleAuthSession(session) {
+    const previousUserId = currentUser?.id || "";
+    const nextUser = session?.user || null;
+    currentUser = nextUser;
+    if (nextUser?.id && state.userId && state.userId !== nextUser.id) {
+      clearTimeout(saveTimer);
+      pendingSave = false;
+      state = { ...DEFAULT };
+      writeState();
+    } else if (!nextUser && previousUserId) {
+      clearTimeout(saveTimer);
+      pendingSave = false;
+      if (state.enabled && state.ready) {
+        state.ready = false;
+        writeState();
+      }
+    }
+    render();
+    handleIdentity();
   }
   $("#cloudSyncEnabled")?.addEventListener("change", async event => {
     if (event.target.checked) {
@@ -286,6 +326,6 @@
   });
   window.addEventListener("oddbean:local-data-changed", queueSave);
   window.OddbeanCloudSync = { refresh:handleIdentity, upload:() => uploadLocal(false), restore:restoreRemote };
-  window.OddbeanAuth?.onChange?.(() => { handleIdentity(); });
+  window.OddbeanAuth?.onChange?.(handleAuthSession);
   handleIdentity();
 })();
